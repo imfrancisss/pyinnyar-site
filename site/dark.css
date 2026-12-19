@@ -5,15 +5,15 @@ html[data-theme="dark"] {
   --py-bg: #0C130F;        /* page canvas */
   --py-surface: #131D17;   /* cards, menus, bars */
   --py-raised: #1A2820;    /* chips, soft panels, inputs */
-  --py-band: #0F2A1B;      /* header, hero, footer: one deep green */
+  --py-band: #0B3D20;      /* header, hero, footer, status bar: the SAME green as light mode (the one accent) */
   --py-line: #26392D;
   --py-text: #E7F0EA;
   --py-muted: #A2B7AA;
   --py-faint: #7C9284;
-  --py-brand: #1B8F47;     /* filled buttons */
+  --py-brand: #167A3C;     /* filled buttons: same as light mode */
   --py-accent: #5FD08A;    /* green text and outlines */
   --py-mint: #A8E6BC;
-  background: var(--py-bg) !important;
+  background: var(--py-band) !important; /* status bar / pull-down area: same green as the header, like light mode */
 }
 html[data-theme="dark"] body,
 html[data-theme="dark"] #root,
@@ -164,3 +164,5 @@ html[data-theme="dark"] [style*="background:#A8E6BC"],
 html[data-theme="dark"] [style*="background:#A8E6BC"] * { color: #0B3D20 !important; }
 html[data-theme="dark"] body a[style*="background:#A8E6BC"], html[data-theme="dark"] body button[style*="background:#A8E6BC"],
 html[data-theme="dark"] body a[style*="background:#A8E6BC"] *, html[data-theme="dark"] body button[style*="background:#A8E6BC"] * { color: #0B3D20 !important; }
+/* The thin strip behind the phone's status bar: exactly the header green (never the page black) */
+html[data-theme="dark"] #root > div[aria-hidden="true"][style*="position:fixed"][style*="top:0"], html[data-theme="dark"] body div[aria-hidden="true"][style*="position:fixed"][style*="top:0"] { background: #0B3D20 !important; }

@@ -31,7 +31,7 @@ export async function onRequestGet({ env }) {
         schedule: d.schedule || ''
       };
     });
-    return json({ ok: true, listings });
+    return json({ ok: true, listings }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
   } catch (e) {
     return json({ ok: false, error: 'db_error' }, 500);
   }

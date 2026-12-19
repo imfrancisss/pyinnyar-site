@@ -464,8 +464,6 @@ button[style*="width:68px;height:68px"] { overflow: visible !important; }
 
 /* Gentle, fluid motion */
 html { scroll-behavior: smooth; }
-@keyframes py-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-#root > div > main, #root > div > section { animation: py-rise 0.32s ease both; }
 a, button, input, textarea, select { transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease; }
 #row-schools > div, #row-tgrade > div, #row-tsub > div, #row-texam > div, #row-thobby > div,
 #sponsored-schools button, #sponsored-classes button { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
@@ -480,7 +478,6 @@ a, button, input, textarea, select { transition: background-color 0.18s ease, bo
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  #root > div > main, #root > div > section { animation: none; }
   * { transition: none !important; }
 }
 
@@ -490,15 +487,14 @@ a, button, input, textarea, select { transition: background-color 0.18s ease, bo
  * height and a little more size than Latin text.
  * ------------------------------------------------------------------- */
 html[lang="my"] body { letter-spacing: 0.01em; word-break: normal; }
-html[lang="my"] #root :is(div, span, label, small, a, li, p, td, th, summary):not(svg *) { line-height: 1.9 !important; }
+html[lang="my"] #root :is(div, span, label, small, a, li, p, td, th, summary):not(svg *) { line-height: 1.8 !important; }
 html[lang="my"] #root :is(h1, h2, h3) { line-height: 1.75 !important; letter-spacing: 0 !important; }
 html[lang="my"] #root :is(button, [role="tab"], input, select, textarea) { line-height: 1.6 !important; letter-spacing: 0.01em; }
-html[lang="my"] #root [style*="font-size:10px"], html[lang="my"] #root [style*="font-size:11px"] { font-size: 13px !important; }
-html[lang="my"] #root [style*="font-size:12px"] { font-size: 14px !important; }
-html[lang="my"] #root [style*="font-size:13px"] { font-size: 15px !important; }
-html[lang="my"] #root [style*="font-size:14px"] { font-size: 15.5px !important; }
-html[lang="my"] #root [style*="font-size:15px"] { font-size: 16px !important; }
-html[lang="my"] #root main { gap: 20px !important; }
+/* only the tiniest text grows, and only a little: bigger type made Burmese feel more crowded, so space does the work instead */
+html[lang="my"] #root [style*="font-size:10px"], html[lang="my"] #root [style*="font-size:11px"] { font-size: 12px !important; }
+html[lang="my"] #root [style*="flex-wrap:wrap"][style*="gap:8px"] { gap: 10px 10px !important; }
+html[lang="my"] #root button[style*="border-radius:8px"][style*="padding:0 16px"] { padding-left: 18px !important; padding-right: 18px !important; }
+html[lang="my"] #root main { gap: 22px !important; }
 html[lang="my"] #root :is(p, li) { margin-bottom: 10px; }
 /* long words wrap instead of being cut */
 html[lang="my"] #root :is(div, span, a, button, label, h1, h2, h3, p, li) { overflow-wrap: anywhere; }
@@ -518,6 +514,6 @@ html[lang="my"] #row-schools > div *, html[lang="my"] #row-tgrade > div *, html[
 html[lang="my"] #row-texam > div *, html[lang="my"] #row-thobby > div *, html[lang="my"] #sponsored-schools button *, html[lang="my"] #sponsored-classes button * { white-space: normal !important; }
 /* bottom bar / sidebar labels */
 html[lang="my"] nav[aria-label="Main"] a { height: auto !important; min-height: 62px; padding-top: 6px; padding-bottom: 6px; text-align: center; }
-html[lang="my"] nav[aria-label="Main"] a span { font-size: 12.5px !important; line-height: 1.5 !important; }
+html[lang="my"] nav[aria-label="Main"] a span { font-size: 12px !important; line-height: 1.5 !important; }
 html[lang="my"] input, html[lang="my"] textarea { font-size: 16px !important; }
 html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-tgrade *):not(#row-tsub *):not(#row-texam *):not(#row-thobby *) { white-space: normal !important; }
