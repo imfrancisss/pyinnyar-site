@@ -51,7 +51,7 @@ export function validProfile(p) {
   return { role, name, phone, grades, subjects, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
 }
 export function userView(row) {
-  return { role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
+  return { id: row.id, role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
     grades: JSON.parse(row.grades || '[]'), subjects: JSON.parse(row.subjects || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {

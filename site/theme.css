@@ -128,9 +128,16 @@ html[data-theme="dark"] [style*="background:#EEEEEE"] {
   background: #1A2B21 !important;
 }
 html[data-theme="dark"] [style*="background:#EAF6EE"],
-html[data-theme="dark"] [style*="background:#E3EFE7"] {
+html[data-theme="dark"] [style*="background:#E3EFE7"],
+html[data-theme="dark"] [style*="background:#F4FBF6"] {
   background: #173323 !important;
   color: #B6ECC8 !important;
+}
+html[data-theme="dark"] [style*="border:1px solid #C2E5CD"] {
+  border-color: #2E5B3F !important;
+}
+html[data-theme="dark"] img[src="assets/logo-dad8046ac8.png"] {
+  content: url("assets/logo-0ea17f866e.png");
 }
 
 /* Status badges */
