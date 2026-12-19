@@ -3,6 +3,11 @@
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
+/* Lock crisp Noto Sans / Noto Sans Myanmar font everywhere (never fall back to serif) */
+body, button, input, select, textarea, nav[aria-label="Main"], nav[aria-label="Main"] a {
+  font-family: 'Noto Sans', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
 /* Fluid pressed button effect & click ripple wave */
 button, a.py-set-row, nav[aria-label="Main"] a, .py-set-card a {
   position: relative;
