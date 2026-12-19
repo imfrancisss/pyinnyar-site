@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Typing speed check</title>
+<style>
+body{margin:0;font-family:system-ui,Arial,sans-serif;color:#1A2B20;background:#FFFFFF;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0}
+.card{border:1px solid #BFE0CA;border-radius:12px;padding:12px;margin:12px 0;background:#F4F9F5}
+input.plain{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:2px solid #167A3C;border-radius:8px}
+iframe{width:100%;height:340px;border:2px solid #167A3C;border-radius:8px;background:#fff}
+.num{font-weight:700;color:#0B3D20}
+pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px dashed #6B7B70;border-radius:8px;padding:10px;font-size:13px}
+small{color:#4A5A50}
+</style></head><body><main>
+<h1>Typing speed check</h1>
+<p>This page measures how fast your device shows each letter you type. Type a few words in each of the two boxes, then send a screenshot of the numbers at the bottom.</p>
+<div class="card"><b>Box 1: a plain box (no Pyinnyar code)</b><br><input class="plain" id="plain" placeholder="Type here: hello how are you" autocomplete="off"><br>
+<small>Letters typed: <span class="num" id="n1">0</span> &middot; average delay: <span class="num" id="a1">-</span> ms &middot; slowest: <span class="num" id="m1">-</span> ms</small></div>
+<div class="card"><b>Box 2: the real Pyinnyar log-in page</b><br><small>Click the email box inside the frame and type a few letters.</small><br><iframe id="fr" src="Login.html?mode=login&lang=en" title="Pyinnyar log-in page"></iframe><br>
+<small>Letters typed: <span class="num" id="n2">0</span> &middot; average delay: <span class="num" id="a2">-</span> ms &middot; slowest: <span class="num" id="m2">-</span> ms</small></div>
+<div class="card"><b>Send me this (screenshot or copy)</b><pre id="out">Waiting for you to type...</pre></div>
+<script>
+(function(){
+  var data={1:[],2:[]}, long=0, longMax=0;
+  try{ new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ long++; if(e.duration>longMax) longMax=e.duration; }); }).observe({entryTypes:['longtask']}); }catch(e){}
+  function track(el,k){ var t0=0; el.addEventListener('keydown',function(){ t0=performance.now(); }); el.addEventListener('input',function(){ var s=t0||performance.now(); requestAnimationFrame(function(){ data[k].push(performance.now()-s); show(); }); }); }
+  function stat(a){ if(!a.length) return {n:0,avg:'-',max:'-'}; var s=0,m=0; a.forEach(function(v){ s+=v; if(v>m) m=v; }); return {n:a.length,avg:Math.round(s/a.length),max:Math.round(m)}; }
+  function show(){ var a=stat(data[1]), b=stat(data[2]); n1.textContent=a.n; a1.textContent=a.avg; m1.textContent=a.max; n2.textContent=b.n; a2.textContent=b.avg; m2.textContent=b.max;
+    var t='Plain box: '+a.n+' letters, average '+a.avg+' ms, slowest '+a.max+' ms\nPyinnyar log-in page: '+b.n+' letters, average '+b.avg+' ms, slowest '+b.max+' ms\nFreezes over 50 ms on this page: '+long+' (longest '+Math.round(longMax)+' ms)\n';
+    try{ var f=document.getElementById('fr').contentWindow, p=f.performance.timing; t+='Log-in page opened in: '+(p.domContentLoadedEventEnd-p.navigationStart)+' ms (fully loaded '+(p.loadEventEnd-p.navigationStart)+' ms)\n'; var fe=f.document.querySelectorAll('*').length; t+='Elements on the log-in page: '+fe+'\n'; }catch(e){}
+    t+='Device: '+navigator.userAgent+'\nCPU cores: '+(navigator.hardwareConcurrency||'?')+', memory (GB): '+(navigator.deviceMemory||'?')+', screen: '+screen.width+'x'+screen.height+', connection: '+((navigator.connection&&navigator.connection.effectiveType)||'?');
+    out.textContent=t; }
+  var n1=document.getElementById('n1'),a1=document.getElementById('a1'),m1=document.getElementById('m1'),n2=document.getElementById('n2'),a2=document.getElementById('a2'),m2=document.getElementById('m2'),out=document.getElementById('out');
+  track(document.getElementById('plain'),1);
+  var fr=document.getElementById('fr'); var tries=0;
+  fr.addEventListener('load',function(){ var iv=setInterval(function(){ tries++; try{ var i=fr.contentDocument.querySelector('input[type=email]'); if(i){ clearInterval(iv); track(i,2); } }catch(e){} if(tries>80) clearInterval(iv); },150); });
+  show();
+})();
+</script></main></body></html>
