@@ -9,7 +9,7 @@ a,button,select,input,textarea{-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #167A3C;outline-offset:2px;box-shadow:0 0 0 2px #FFFFFF}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-<script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#072413");}}catch(e){}</script><link rel="stylesheet" href="theme.css?v=ea84d6af"></head><body><div id="root"></div><script type="text/x-template" id="tpl"><div aria-hidden="true" style="position:fixed;left:0;top:0;right:0;height:env(safe-area-inset-top);background:#0B3D20;z-index:90;pointer-events:none"></div>
+<script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#072413");}}catch(e){}</script><link rel="stylesheet" href="theme.css?v=ac596abd"></head><body><div id="root"></div><script type="text/x-template" id="tpl"><div aria-hidden="true" style="position:fixed;left:0;top:0;right:0;height:env(safe-area-inset-top);background:#0B3D20;z-index:90;pointer-events:none"></div>
 <div lang="{{lang}}" style="width:100%;min-height:100vh;background:#FFFFFF;color:#1A2B20;font-family:'Noto Sans','Noto Sans Myanmar',sans-serif;font-size:14px;line-height:28px">
 <header style="background:#0B3D20;padding-top:env(safe-area-inset-top)">
 <div style="max-width:1120px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:space-between">
@@ -36,7 +36,17 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 </section>
 <section style="border:1px solid #D5E6DA;border-radius:12px;padding:10px 14px;background:#FFFFFF;display:flex;flex-direction:column">
 <div style="padding:8px 0;border-bottom:1px solid #E6F0E9"><div style="font-size:12px;line-height:20px;color:#4A5A50">{{profLabel}}</div><div style="font-size:15px;line-height:26px;color:#1A2B20;overflow-wrap:anywhere">{{profText}}</div></div>
-<sc-if value="{{showGoal}}"><div style="padding:8px 0"><div style="font-size:12px;line-height:20px;color:#4A5A50">{{t.goal}}</div><div style="font-size:15px;line-height:26px;color:#1A2B20;overflow-wrap:anywhere">{{goalText}}</div></div></sc-if>
+<sc-if value="{{showGoal}}"><div style="padding:10px 0"><div style="font-size:12px;line-height:20px;color:#4A5A50">{{t.goal}}</div><div style="font-size:15px;line-height:26px;color:#1A2B20;overflow-wrap:anywhere">{{goalText}}</div></div></sc-if>
+</section>
+<section style="border:1px solid #D5E6DA;border-radius:14px;padding:14px 16px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;line-height:26px;color:#0B3D20">{{t.schoolsTitle}}</h2>
+<sc-if value="{{hasSchools}}"><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{schools}}" as="s"><a href="{{s.href}}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:#F4F9F5;border:1px solid #DCE8DF;text-decoration:none;color:#0B3D20"><span style="font-weight:700;font-size:14px">{{s.name}}</span><span style="font-size:12px;color:#4A5A50">{{s.city}}</span></a></sc-for></div></sc-if>
+<sc-if value="{{noSchools}}"><div style="font-size:13px;line-height:22px;color:#4A5A50">{{t.noneSchools}}</div></sc-if>
+</section>
+<section style="border:1px solid #D5E6DA;border-radius:14px;padding:14px 16px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;line-height:26px;color:#0B3D20">{{t.tuitionsTitle}}</h2>
+<sc-if value="{{hasTuitions}}"><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{tuitions}}" as="c"><a href="{{c.href}}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:#F4F9F5;border:1px solid #DCE8DF;text-decoration:none;color:#0B3D20"><span style="font-weight:700;font-size:14px">{{c.name}}</span><span style="font-size:12px;color:#4A5A50">{{c.city}}</span></a></sc-for></div></sc-if>
+<sc-if value="{{noTuitions}}"><div style="font-size:13px;line-height:22px;color:#4A5A50">{{t.noneTuitions}}</div></sc-if>
 </section>
 <button type="button" onClick="{{copyLink}}" style="height:48px;border-radius:10px;border:2px solid #167A3C;background:#FFFFFF;color:#167A3C;font-weight:700;font-size:15px;cursor:pointer">{{copyLabel}}</button>
 <sc-if value="{{copied}}"><div role="status" style="text-align:center;font-size:13px;color:#167A3C;font-weight:700">{{t.copied}}</div></sc-if>
@@ -97,9 +107,9 @@ class Component extends DCLogic {
   renderVals() {
     const my = this.state.lang === 'my'; const lq = this._lq(); const p = this.state.profile; const teacher = !!p && p.role === 'teacher';
     const EN = { back: 'Back to Profile', loading: 'Loading profile...', notFound: 'This public profile could not be found.', idOk: 'ID verified', emailOk: 'Email verified',
-      publicNote: 'Public profile — your email address and ID card photo are kept private here.', goal: 'Learning goal', copy: 'Copy public profile link', copied: 'Link copied! Share it with teachers or anyone.' };
+      publicNote: 'Public profile — your email address and ID card photo are kept private here.', goal: 'Learning goal', copy: 'Copy public profile link', copied: 'Link copied! Share it with teachers or anyone.', schoolsTitle: 'Schools (attending / attended)', noneSchools: 'No schools listed yet.', tuitionsTitle: 'Tuitions & classes', noneTuitions: 'No tuition classes listed yet.' };
     const MY = { back: 'ပရိုဖိုင်သို့ ပြန်မည်', loading: 'ပရိုဖိုင် ဖွင့်နေသည်...', notFound: 'ဤအများမြင် ပရိုဖိုင်ကို မတွေ့ပါ။', idOk: 'မှတ်ပုံတင် စစ်ပြီး', emailOk: 'အီးမေးလ် အတည်ပြုပြီး',
-      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်နှင့် မှတ်ပုံတင်ပုံများကို ဤနေရာတွင် လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမည်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။' };
+      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်နှင့် မှတ်ပုံတင်ပုံများကို ဤနေရာတွင် လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမည်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။', schoolsTitle: 'တက်ရောက်နေသော / တက်ရောက်ခဲ့သော ကျောင်းများ', noneSchools: 'ကျောင်းစာရင်း မရှိသေးပါ။', tuitionsTitle: 'တက်ရောက်ခဲ့သော သင်တန်းများ', noneTuitions: 'သင်တန်းစာရင်း မရှိသေးပါ။' };
     const t = my ? MY : EN;
     return {
       nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
@@ -118,6 +128,10 @@ class Component extends DCLogic {
       profLabel: teacher ? (my ? 'သင်ကြားသည့် အဆင့်နှင့် ဘာသာရပ်များ' : 'Levels & subjects taught') : (my ? 'လေ့လာချင်သည့် အဆင့်နှင့် ဘာသာရပ်များ' : 'Levels & subjects of interest'),
       profText: this._profText(p, my),
       showGoal: !teacher, goalText: p && p.goal ? p.goal : '-',
+      schools: ((p && p.schools) || []).map((s) => ({ name: s.name, city: s.city, href: 'SchoolSpace?kind=listing&id=' + encodeURIComponent(s.id) + '&lang=' + (my ? 'my' : 'en') })),
+      hasSchools: !!((p && p.schools) && p.schools.length), noSchools: !((p && p.schools) && p.schools.length),
+      tuitions: ((p && p.tuitions) || []).map((c) => ({ name: c.name, city: c.city, href: 'SchoolSpace?kind=listing&id=' + encodeURIComponent(c.id) + '&lang=' + (my ? 'my' : 'en') })),
+      hasTuitions: !!((p && p.tuitions) && p.tuitions.length), noTuitions: !((p && p.tuitions) && p.tuitions.length),
       copyLabel: t.copy, copied: !!this.state.copied,
       copyLink: () => {
         const url = window.location.href;

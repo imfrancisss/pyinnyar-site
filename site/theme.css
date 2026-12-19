@@ -3,6 +3,25 @@
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
+/* Site-wide readability & anti-cramping spacing (especially for Myanmar script) */
+#root p, #root li {
+  line-height: 1.65 !important;
+  margin-bottom: 6px;
+}
+#root h1 {
+  line-height: 1.45 !important;
+  letter-spacing: -0.01em;
+}
+#root h2, #root h3 {
+  line-height: 1.5 !important;
+}
+#root main {
+  gap: 16px !important;
+}
+#root button, #root a {
+  box-sizing: border-box;
+}
+
 /* Fluid centered loading bar animation */
 @keyframes py-slide {
   0% { transform: translateX(-100%); }
