@@ -570,17 +570,21 @@ html[data-theme="dark"] textarea:focus-visible {
     box-shadow: 0 6px 18px rgba(11, 61, 32, 0.1);
   }
 
+  /* Compact, synchronized horizontal swipe rows for Tuition classes on desktop */
   #row-tgrade,
   #row-thobby {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
-    gap: 16px !important;
-    overflow-x: visible !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    padding-bottom: 10px !important;
   }
   #row-tgrade > div,
   #row-thobby > div {
-    width: 100% !important;
-    flex: initial !important;
+    width: 224px !important;
+    flex: 0 0 224px !important;
+    scroll-snap-align: start !important;
   }
 
   /* Desktop-only sidebar extras (Settings + Add your school button) */
