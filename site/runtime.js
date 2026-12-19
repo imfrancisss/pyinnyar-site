@@ -70,7 +70,7 @@
         fixLinks(root);
         var sels = root.querySelectorAll('select[value]'); for (var k = 0; k < sels.length; k++) sels[k].value = sels[k].getAttribute('value');
         var nodes = root.querySelectorAll('*'); for (var key in scr) { var el = key.charAt(0) === '#' ? nodes[+key.slice(1)] : document.getElementById(key); if (el) { el.scrollLeft = scr[key][0]; el.scrollTop = scr[key][1]; } }
-        if (idx >= 0) { var nc = root.querySelectorAll(sel)[idx]; if (nc) { nc.focus({ preventScroll: true }); try { if (selS != null) nc.setSelectionRange(selS, selE); } catch (e) {} } }
+        if (idx >= 0 && !(ae && ae.tagName === 'SELECT')) { var nc = root.querySelectorAll(sel)[idx]; if (nc) { nc.focus({ preventScroll: true }); try { if (selS != null) nc.setSelectionRange(selS, selE); } catch (e) {} } }
         window.scrollTo(sx, sy);
         document.documentElement.lang = inst.state.lang || 'en';
       };
