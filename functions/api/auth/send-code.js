@@ -7,7 +7,13 @@ export async function onRequestPost({ request, env }) {
   const email = normEmail(body.email); const mode = body.mode === 'login' ? 'login' : body.mode === 'signup' ? 'signup' : null;
   if (!email || !mode) return json({ ok: false, error: 'bad_email' }, 400);
   let payload = null;
-  if (mode === 'signup') { const p = validProfile(body.profile); if (!p) return json({ ok: false, error: 'bad_profile' }, 400); payload = JSON.stringify(p); }
+  if (mode === 'signup') {
+    const p = validProfile(body.profile); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
+    if (!p.username) return json({ ok: false, error: 'bad_username' }, 400);
+    const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(p.username).first();
+    if (taken) return json({ ok: false, error: 'username_taken' }, 409);
+    payload = JSON.stringify(p);
+  }
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const ipKey = 'ip:' + (await sha256(ip)).slice(0, 24); const emailKey = 'email:' + (await sha256(email)).slice(0, 24);

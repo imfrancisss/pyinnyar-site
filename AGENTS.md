@@ -27,3 +27,10 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - Cloudflare Pages Functions backed by Cloudflare D1 (`env.DB`, database `pyinnyar`) and Brevo transactional email.
 - All `POST` endpoints check `sameOrigin(request)` and return `{ ok, ... }` JSON.
 - Add database schema changes **only** as a new sequentially numbered file in `migrations/` (never modify already-applied migrations).
+
+## 3. Accounts, schools and display rules (added in Claude Code, Dec 2026)
+
+- **Sign-up / edit profile / Settings → Account** all use the same account fields: full name, `username` (unique, `[a-z0-9_]{3,24}`, **changeable once every 30 days**, enforced in `functions/api/me/profile.js` via `username_changed_at`), optional birthday with a "show on my profile" switch, phone (never verified), email (verified by a 6-digit Brevo code). Settings → Account shows only username, email and phone. Migration `0010_account_fields.sql`.
+- **Schools and tuition:** every submission gets automatic checks (`verifyListing` in `src/lib.js`: verified teacher email, phone shape, address, photo or working website, duplicate name). Admin sees them and can "Approve all ready". Setting the Pages variable `AUTO_APPROVE=on` publishes a listing at once only when a signed-in, email-verified teacher passes every check (off by default). Approved listings appear automatically on Home (filters for owner type and level, tuition rows by grade/subject) and get a public page: `School?id=<id>` / `Class?id=<id>` (data from `/api/listings/get`, pictures from `/api/listings/photo`).
+- **Burmese first:** pages open in Burmese unless the visitor chose English (`localStorage['kyaung.lang']`). **Light mode first:** pages always open light; the Settings dark toggle lasts only for the current browser session (`sessionStorage['pyinnyar.theme']`).
+- Any edit must be checked in Burmese too (line wrapping, button heights, dark mode). English sidebar/Admin strings are translated by the table at the top of `site/runtime.js` (`applyI18n`); add new English-only strings there.

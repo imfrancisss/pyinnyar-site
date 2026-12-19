@@ -37,6 +37,15 @@ export function normEmail(v) {
 }
 export const PROFILE_LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
 export const PROFILE_SUBJECTS = ['english', 'science', 'maths', 'geography', 'history'];
+export const USERNAME_COOLDOWN_MS = 30 * 24 * 3600 * 1000;
+export function validBirthday(v) {
+  const t = String(v == null ? '' : v).trim(); if (!t) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  if (+m[1] < 1920 || d.getTime() > Date.now()) return null;
+  return t;
+}
 export function validProfile(p) {
   if (!p || typeof p !== 'object') return null;
   const role = p.role === 'teacher' ? 'teacher' : p.role === 'student' ? 'student' : null;
@@ -48,7 +57,9 @@ export function validProfile(p) {
   const subjects = Array.isArray(p.subjects) ? [...new Set(p.subjects.filter((g) => PROFILE_SUBJECTS.includes(g)))] : [];
   const learnOther = String(p.learnOther || '').trim().slice(0, 200);
   if (role === 'teacher' && !grades.length && !subjects.length && !learnOther) return null;
-  return { role, name, phone, grades, subjects, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
+  const birthday = validBirthday(p.birthday); if (birthday === null) return null;
+  const un = validUsername(p.username); if (un === null) return null;
+  return { role, name, phone, username: un, birthday, birthdayPublic: p.birthdayPublic === true && !!birthday, grades, subjects, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
 }
 export function validUsername(v) {
   const u = String(v || '').trim().toLowerCase().replace(/^@+/, '');
@@ -56,7 +67,7 @@ export function validUsername(v) {
   return /^[a-z0-9_]{3,24}$/.test(u) ? u : null;
 }
 export function userView(row) {
-  return { id: row.id, username: row.username || '', city: row.city || '', role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
+  return { id: row.id, username: row.username || '', birthday: row.birthday || '', birthdayPublic: !!row.birthday_public, usernameNextAt: row.username && row.username_changed_at ? row.username_changed_at + USERNAME_COOLDOWN_MS : 0, city: row.city || '', role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
     grades: JSON.parse(row.grades || '[]'), subjects: JSON.parse(row.subjects || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
@@ -201,10 +212,38 @@ export function validPhotos(v) {
   const out = []; for (const x of v) { const img = dataImage(x, 260000); if (!img) return { error: 'bad_photos' }; out.push(img); }
   return { photos: out };
 }
+// Automatic checks run when a school or tuition is sent in. They do not decide anything by themselves:
+// they tell the admin which ones look safe (ready), and with AUTO_APPROVE=on a ready one is published straight away.
+export async function verifyListing(env, l, photoCount, user, ignoreId) {
+  const d = l.details || {}; const digits = String(l.phone || '').replace(/\D/g, '');
+  const c = {};
+  c.ownerVerified = !!(user && user.email_verified_at && String(user.email || '').toLowerCase() === l.ownerEmail);
+  c.ownerTeacher = c.ownerVerified && user.role === 'teacher';
+  c.phoneOk = /^(959|09|9)\d{7,10}$/.test(digits) || /^0[1-8]\d{5,9}$/.test(digits);
+  c.addressOk = !!l.address || d.mode === 'online';
+  c.aboutOk = String(d.about || '').length >= 20;
+  c.hasPhotos = photoCount > 0;
+  c.linkOk = null;
+  if (l.link) {
+    try {
+      const host = new URL(l.link).hostname.toLowerCase();
+      const r = await fetch(l.link, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(3500), headers: { 'User-Agent': 'PyinnyarCheck/1.0' } });
+      c.linkOk = r.status < 400 || (/(^|\.)facebook\.com$/.test(host) && r.status < 500);
+    } catch (e) { c.linkOk = false; }
+  }
+  try {
+    const dup = await env.DB.prepare("SELECT id FROM listings WHERE lower(name) = ? AND lower(city) = ? AND status != 'rejected' AND id != ? LIMIT 1").bind(l.name.toLowerCase(), l.city.toLowerCase(), ignoreId || '').first();
+    c.duplicate = !!dup;
+  } catch (e) { c.duplicate = false; }
+  c.ready = c.ownerVerified && c.phoneOk && c.addressOk && !c.duplicate && (c.hasPhotos || c.linkOk === true);
+  c.score = [c.ownerVerified, c.ownerTeacher, c.phoneOk, c.addressOk, c.aboutOk, c.hasPhotos, c.linkOk === true, !c.duplicate].filter(Boolean).length;
+  c.at = Date.now();
+  return c;
+}
 export function listingView(r) {
   let d = {}; try { d = JSON.parse(r.details || '{}'); } catch (e) {}
   return { id: r.id, kind: r.kind, status: r.status, name: r.name, city: r.city, address: r.address, phone: r.phone, email: r.email, link: r.link, role: r.role, details: d,
-    ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
+    checks: (() => { try { return JSON.parse(r.checks || '{}'); } catch (e) { return {}; } })(), ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
 }
 // The person's role inside a listing: owner (sent it, by email), manager (added by the owner) or null.
 export async function spaceRole(env, u, row) {

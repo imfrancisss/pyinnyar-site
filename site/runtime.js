@@ -77,6 +77,14 @@
     if (/^Pyin ?[Nn]yar ပညာ/.test(t)) return null;
     var m;
     if ((m = /^(.*) \((\d+)\)$/.exec(t)) && MY[m[1]]) return MY[m[1]] + ' (' + m[2] + ')';
+    if ((m = /^Approve all ready \((\d+)\)$/.exec(t))) return 'အဆင်သင့်ဖြစ်သည်များ အားလုံး အတည်ပြုမယ် (' + m[1] + ')';
+    if (/^Auto-check: /.test(t)) {
+      var yn = { yes: 'ဟုတ်', no: 'မဟုတ်', 'n/a': 'မရှိ' };
+      return t.replace('Auto-check: ', 'အလိုအလျောက် စစ်ဆေးမှု: ').replace('READY TO APPROVE', 'အတည်ပြုရန် အဆင်သင့်').replace('needs a look', 'ကိုယ်တိုင် ကြည့်ရန်လို')
+        .replace('owner email verified', 'ပိုင်ရှင် အီးမေးလ် အတည်ပြုပြီး').replace('teacher account', 'ဆရာ/ဆရာမ အကောင့်').replace('phone looks right', 'ဖုန်းနံပါတ် မှန်ပုံရ')
+        .replace('address', 'လိပ်စာ').replace('registration photo', 'မှတ်ပုံတင် ဓာတ်ပုံ').replace('website opens', 'ဝက်ဘ်ဆိုက် ဖွင့်လို့ရ').replace('duplicate name', 'အမည်ထပ်နေ')
+        .replace(/: (yes|no|n\/a)/g, function (x, k) { return ': ' + yn[k]; });
+    }
     if ((m = /^Show pictures \((\d+)\)$/.exec(t))) return 'ဓာတ်ပုံ ပြမယ် (' + m[1] + ')';
     if ((m = /^Approve (\d+) days$/.exec(t))) return m[1] + ' ရက် အတည်ပြုမယ်';
     if ((m = /^Could not save: (.+)\. Check the fields\.$/.exec(t))) return 'မသိမ်းနိုင်ပါ: ' + m[1] + '။ ကွက်လပ်များကို စစ်ပါ။';

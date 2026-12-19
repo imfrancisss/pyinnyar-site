@@ -10,7 +10,7 @@ iframe{width:100%;height:300px;border:2px solid #167A3C;border-radius:8px;backgr
 .num{font-weight:700;color:#0B3D20}
 pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px dashed #6B7B70;border-radius:8px;padding:10px;font-size:13px}
 small{color:#4A5A50}
-</style><script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#072413");}}catch(e){}</script><link rel="stylesheet" href="theme.css?v=4f9a6d07"><link rel="stylesheet" href="dark.css?v=2ff2db7f"></head><body><main>
+</style><script>try{localStorage.removeItem("pyinnyar.theme");if(sessionStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#072413");}}catch(e){}</script><link rel="stylesheet" href="theme.css?v=4f9a6d07"><link rel="stylesheet" href="dark.css?v=2ff2db7f"></head><body><main>
 <h1>Typing speed check (version 5)</h1>
 <p>Type a few words in each box, then send a screenshot of the numbers at the very bottom. If a box does not work, that is useful too, so tell me which one.</p>
 <div class="card"><b>Box 1: a plain box (no Pyin Nyar code)</b><br><input class="plain" id="plain" placeholder="Type here: hello how are you" autocomplete="off"><br>
@@ -21,7 +21,7 @@ small{color:#4A5A50}
 <small>Letters typed: <span class="num" id="n3">0</span> &middot; average delay: <span class="num" id="a3">-</span> ms &middot; slowest: <span class="num" id="m3">-</span> ms</small></div>
 <div class="card"><b>Send me this (screenshot or copy)</b><pre id="out">Waiting for you to type...</pre></div>
 <script type="text/x-template" id="tpl"><input class="plain" id="eng" value="{{v}}" onInput="{{set}}" placeholder="Type here too: good morning teacher" autocomplete="off"></script>
-<script src="runtime.js?v=6030ebc4"></script>
+<script src="runtime.js?v=f3af4340"></script>
 <script>
 (function(){
   var data={1:[],2:[],3:[]}, long=0, longMax=0, errors=[];

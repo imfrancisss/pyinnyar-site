@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, userView, validProfile, validUsername, sameOrigin } from '../../../src/lib.js';
+import { json, readJson, userFromSession, userView, validProfile, validUsername, validBirthday, sameOrigin, USERNAME_COOLDOWN_MS } from '../../../src/lib.js';
 // POST { name, phone, username?, city?, role?, grades, subjects, learnOther, goal } -> updates the signed-in person's own profile.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
@@ -8,12 +8,20 @@ export async function onRequestPost({ request, env }) {
   const p = validProfile({ ...b, role, phone: b.phone }); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
   const username = b.username === undefined ? (u.username || '') : validUsername(b.username);
   if (username === null) return json({ ok: false, error: 'bad_username' }, 400);
-  if (username) {
+  let changedAt = u.username_changed_at || 0;
+  if (username !== (u.username || '')) {
+    if (!username) return json({ ok: false, error: 'bad_username' }, 400);
+    // The first username is free; after that it can be changed once every 30 days.
+    if (u.username && changedAt && Date.now() - changedAt < USERNAME_COOLDOWN_MS) return json({ ok: false, error: 'username_cooldown', nextAt: changedAt + USERNAME_COOLDOWN_MS }, 429);
     const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ? AND id != ?').bind(username, u.id).first();
     if (taken) return json({ ok: false, error: 'username_taken' }, 409);
+    changedAt = Date.now();
   }
+  const birthday = b.birthday === undefined ? (u.birthday || '') : validBirthday(b.birthday);
+  if (birthday === null) return json({ ok: false, error: 'bad_birthday' }, 400);
+  const bpub = (b.birthdayPublic === undefined ? !!u.birthday_public : b.birthdayPublic === true) && !!birthday ? 1 : 0;
   const city = b.city === undefined ? (u.city || '') : String(b.city || '').trim().slice(0, 60);
-  await env.DB.prepare('UPDATE users SET role = ?, username = ?, city = ?, name = ?, phone = ?, grades = ?, subjects = ?, learn_other = ?, goal = ? WHERE id = ?')
-    .bind(p.role, username, city, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects), p.learnOther, p.goal, u.id).run();
+  await env.DB.prepare('UPDATE users SET role = ?, username = ?, username_changed_at = ?, birthday = ?, birthday_public = ?, city = ?, name = ?, phone = ?, grades = ?, subjects = ?, learn_other = ?, goal = ? WHERE id = ?')
+    .bind(p.role, username, changedAt, birthday, bpub, city, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects), p.learnOther, p.goal, u.id).run();
   return json({ ok: true, user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }

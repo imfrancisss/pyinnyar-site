@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, validListing, validPhotos, rateLimited, noteEvent, sameOrigin, sendMail } from '../../../src/lib.js';
+import { json, readJson, userFromSession, validListing, validPhotos, verifyListing, rateLimited, noteEvent, sameOrigin, sendMail } from '../../../src/lib.js';
 
 // POST -> saves a school or tuition as 'pending'. Anyone can send one, no account needed.
 // It belongs to ownerEmail: after an admin approves it, that email signs in to manage it.
@@ -13,9 +13,13 @@ export async function onRequestPost({ request, env }) {
   await noteEvent(env, kEmail); await noteEvent(env, kIp);
   const u = await userFromSession(request, env);
   const id = crypto.randomUUID(); const now = Date.now();
-  await env.DB.prepare('INSERT INTO listings (id, user_id, kind, status, name, city, address, phone, email, link, role, details, owner_name, owner_email, photos, photo_n, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, u ? u.id : null, l.kind, 'pending', l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, JSON.stringify(ph.photos), ph.photos.length, now, now).run();
+  const checks = await verifyListing(env, l, ph.photos.length, u, id);
+  // AUTO_APPROVE=on (a plain Pages variable) publishes a listing at once when every automatic check passes. Off by default.
+  const auto = String(env.AUTO_APPROVE || '').toLowerCase() === 'on' && checks.ready && checks.ownerTeacher;
+  await env.DB.prepare('INSERT INTO listings (id, user_id, kind, status, checks, name, city, address, phone, email, link, role, details, owner_name, owner_email, photos, photo_n, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, u ? u.id : null, l.kind, auto ? 'approved' : 'pending', JSON.stringify(checks), l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, JSON.stringify(ph.photos), ph.photos.length, now, now).run();
+  if (auto) await sendMail(env, l.ownerEmail, `Your ${l.kind} is live: ${l.name}`, `Hello ${l.ownerName},\n\nPyinnyar checked "${l.name}" automatically and it is now listed on pyinnyar.app.\n\nTo manage it, open pyinnyar.app, go to Profile and sign in as a teacher with this email (${l.ownerEmail}).`);
   const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
-  if (admin) await sendMail(env, admin, `New ${l.kind} to review: ${l.name}`, `${l.ownerName} (${l.ownerEmail}) sent a ${l.kind}.\n\nName: ${l.name}\nCity: ${l.city}\n\nOpen pyinnyar.app and sign in with your admin email to review it.`);
-  return json({ ok: true, id });
+  if (admin) await sendMail(env, admin, `${auto ? 'Auto-approved' : checks.ready ? 'Ready to approve' : 'New'} ${l.kind}: ${l.name}`, `${l.ownerName} (${l.ownerEmail}) sent a ${l.kind}.\n\nName: ${l.name}\nCity: ${l.city}\n\nOpen pyinnyar.app and sign in with your admin email to review it.`);
+  return json({ ok: true, id, status: auto ? 'approved' : 'pending', ready: !!checks.ready });
 }
