@@ -1,0 +1,283 @@
+/* Pyinnyar site-wide theme styles.
+ * Default is ALWAYS light mode. Dark mode activates only when html[data-theme="dark"] is set
+ * (controlled by the Dark Mode toggle inside Profile -> Settings).
+ */
+
+/* Toggle switch component */
+.py-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #C4D4C9;
+  cursor: pointer;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  transition: background 0.18s ease;
+}
+.py-toggle[aria-checked="true"] {
+  background: #1B8F47;
+}
+.py-toggle-knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+  display: block;
+}
+.py-toggle[aria-checked="true"] .py-toggle-knob {
+  transform: translateX(22px);
+}
+
+/* Settings accordion buttons */
+.py-set-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 700;
+  color: #0B3D20;
+  box-sizing: border-box;
+}
+.py-set-card {
+  border: 1px solid #D5E6DA;
+  border-radius: 12px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+/* Dark mode overrides */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #072413 !important;
+}
+html[data-theme="dark"] body {
+  background: #072413 !important;
+  color: #E8F3EC !important;
+}
+html[data-theme="dark"] a {
+  color: #62D48B;
+}
+html[data-theme="dark"] a:hover {
+  color: #8FE4AC;
+}
+
+/* Root page wrapper and main surfaces */
+html[data-theme="dark"] #root > div,
+html[data-theme="dark"] #root > div[style*="background:#FFFFFF"],
+html[data-theme="dark"] #root > div[style*="background: #FFFFFF"] {
+  background: #0D1611 !important;
+  color: #E8F3EC !important;
+}
+
+/* Header, safe-area bar, footer */
+html[data-theme="dark"] header,
+html[data-theme="dark"] div[aria-hidden="true"][style*="background:#0B3D20"] {
+  background: #072413 !important;
+}
+html[data-theme="dark"] footer,
+html[data-theme="dark"] div[style*="height:78px"][style*="background:#0F3D22"] {
+  background: #072413 !important;
+  color: #E8F3EC !important;
+}
+html[data-theme="dark"] footer a {
+  color: #CFEBD8 !important;
+}
+
+/* Bottom navigation bar */
+html[data-theme="dark"] nav[aria-label="Main"] {
+  background: #101B15 !important;
+  border-top-color: #253D2F !important;
+}
+html[data-theme="dark"] nav[aria-label="Main"] a {
+  color: #8FA897 !important;
+}
+html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
+  color: #62D48B !important;
+  border-top-color: #62D48B !important;
+}
+
+/* Generic light card/container backgrounds */
+html[data-theme="dark"] [style*="background:#FFFFFF"]:not(button[style*="background:#167A3C"]),
+html[data-theme="dark"] [style*="background: #FFFFFF"]:not(button[style*="background:#167A3C"]),
+html[data-theme="dark"] [style*="background:#FFF;"],
+html[data-theme="dark"] [style*="background:#fff"] {
+  background: #142119 !important;
+}
+
+/* Soft tinted light surfaces */
+html[data-theme="dark"] [style*="background:#F4F9F5"],
+html[data-theme="dark"] [style*="background:#F6FBF8"],
+html[data-theme="dark"] [style*="background:#F4F6F5"],
+html[data-theme="dark"] [style*="background:#EEEEEE"] {
+  background: #1A2B21 !important;
+}
+html[data-theme="dark"] [style*="background:#EAF6EE"],
+html[data-theme="dark"] [style*="background:#E3EFE7"] {
+  background: #173323 !important;
+  color: #B6ECC8 !important;
+}
+
+/* Status badges */
+html[data-theme="dark"] [style*="background:#FFF3D6"] {
+  background: #3A2B0D !important;
+  color: #FFD98A !important;
+}
+html[data-theme="dark"] [style*="background:#FBE9E7"] {
+  background: #3B1A18 !important;
+  color: #FFB4AB !important;
+}
+html[data-theme="dark"] [style*="background:#E8EEF8"] {
+  background: #1A2942 !important;
+  color: #B3CEFF !important;
+}
+
+/* Preserve white text on solid green/red buttons */
+html[data-theme="dark"] [style*="background:#167A3C"],
+html[data-theme="dark"] [style*="background:#145A30"],
+html[data-theme="dark"] [style*="background:#0F5A2B"] {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] [style*="background:#167A3C"] {
+  background: #1B8F47 !important;
+}
+
+/* Keep solid dark-green hero banners rich green */
+html[data-theme="dark"] [style*="background:#0B3D20"],
+html[data-theme="dark"] [style*="background:#0F3D22"] {
+  background: #0B351D !important;
+  color: #E8F3EC !important;
+}
+html[data-theme="dark"] [style*="background:#0B3D20"] a,
+html[data-theme="dark"] [style*="background:#0F3D22"] a {
+  color: #A8E6BC;
+}
+
+/* Text colors on dark backgrounds */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] [style*="color:#0B3D20"],
+html[data-theme="dark"] [style*="color:#0F3D22"],
+html[data-theme="dark"] [style*="color:#1A2B20"],
+html[data-theme="dark"] [style*="color:#2F4A39"],
+html[data-theme="dark"] [style*="color:#444444"] {
+  color: #E8F3EC !important;
+}
+html[data-theme="dark"] [style*="color:#4A5A50"],
+html[data-theme="dark"] [style*="color:#5A6A60"],
+html[data-theme="dark"] [style*="color:#6B7B70"] {
+  color: #9FB5A7 !important;
+}
+html[data-theme="dark"] [style*="color:#167A3C"],
+html[data-theme="dark"] [style*="color:#0F5A2B"] {
+  color: #62D48B !important;
+}
+html[data-theme="dark"] [style*="color:#B3261E"] {
+  color: #FF8A80 !important;
+}
+html[data-theme="dark"] [style*="color:#7A4B00"],
+html[data-theme="dark"] [style*="color:#5A3A00"] {
+  color: #FFD98A !important;
+}
+html[data-theme="dark"] [style*="color:#1F3A6B"] {
+  color: #B3CEFF !important;
+}
+
+/* Re-apply white text for elements with dark solid backgrounds */
+html[data-theme="dark"] button[style*="background:#167A3C"],
+html[data-theme="dark"] a[style*="background:#167A3C"],
+html[data-theme="dark"] button[style*="background:#B3261E"],
+html[data-theme="dark"] a[style*="background:#B3261E"],
+html[data-theme="dark"] button[style*="background:#1B8F47"],
+html[data-theme="dark"] a[style*="background:#1B8F47"] {
+  color: #FFFFFF !important;
+}
+
+/* Borders */
+html[data-theme="dark"] [style*="border:1px solid #D5E6DA"],
+html[data-theme="dark"] [style*="border:1px solid #BFE0CA"],
+html[data-theme="dark"] [style*="border:2px solid #BFE0CA"],
+html[data-theme="dark"] [style*="border:1px solid #E6F0E9"],
+html[data-theme="dark"] [style*="border:1px solid #CFEBD8"],
+html[data-theme="dark"] [style*="border:1px dashed #6B7B70"] {
+  border-color: #2B4635 !important;
+}
+html[data-theme="dark"] [style*="border-top:1px solid #D5E6DA"],
+html[data-theme="dark"] [style*="border-top:1px solid #E6F0E9"] {
+  border-top-color: #2B4635 !important;
+}
+html[data-theme="dark"] [style*="border-bottom:1px solid #E6F0E9"],
+html[data-theme="dark"] [style*="border-bottom:1px solid #D5E6DA"] {
+  border-bottom-color: #2B4635 !important;
+}
+html[data-theme="dark"] [style*="border:2px solid #167A3C"] {
+  border-color: #39A962 !important;
+}
+html[data-theme="dark"] [style*="border:2px solid #B3261E"] {
+  border-color: #E05A50 !important;
+}
+
+/* Inputs, selects, textareas */
+html[data-theme="dark"] input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: #101A14 !important;
+  color: #E8F3EC !important;
+  border-color: #2E4D3A !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #7E9687 !important;
+}
+
+/* Menus & dropdowns */
+html[data-theme="dark"] [role="menu"] {
+  background: #16241C !important;
+  border: 1px solid #2B4635 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] [role="menu"] button,
+html[data-theme="dark"] [role="menu"] label {
+  color: #E8F3EC !important;
+}
+
+/* Settings components in dark mode */
+html[data-theme="dark"] .py-set-card {
+  background: #142119;
+  border-color: #2B4635;
+}
+html[data-theme="dark"] .py-set-row {
+  color: #E8F3EC;
+}
+html[data-theme="dark"] .py-toggle {
+  background: #2C4335;
+}
+html[data-theme="dark"] .py-toggle[aria-checked="true"] {
+  background: #28A75A;
+}
+
+/* Focus outline */
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+  outline-color: #62D48B !important;
+  box-shadow: 0 0 0 2px #0D1611 !important;
+}
