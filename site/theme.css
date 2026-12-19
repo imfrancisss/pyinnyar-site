@@ -389,10 +389,33 @@ html[data-theme="dark"] textarea:focus-visible {
     box-sizing: border-box !important;
   }
 
-  /* Full-width header inside content area */
+  /* Unified desktop header docked at top of the left sidebar (Logo + Language) */
+  header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 232px !important;
+    height: 156px !important;
+    z-index: 50 !important;
+    background: #0B3D20 !important;
+    box-sizing: border-box !important;
+    border-right: 1px solid #09321A !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
   header > div {
-    max-width: 1280px !important;
-    padding: 8px 36px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+    max-width: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  header img {
+    height: 64px !important;
   }
 
   /* Full-width main container instead of narrow 560px/640px phone column */
@@ -410,20 +433,21 @@ html[data-theme="dark"] textarea:focus-visible {
     padding-right: 36px !important;
   }
 
-  /* Transform bottom mobile nav bar into a sleek fixed left desktop sidebar */
+  /* Transform bottom mobile nav bar into a sleek fixed left desktop sidebar right under the brand block */
   nav[aria-label="Main"] {
-    top: 0 !important;
+    top: 156px !important;
     bottom: 0 !important;
     left: 0 !important;
     right: auto !important;
     width: 232px !important;
-    height: 100vh !important;
+    height: calc(100vh - 156px) !important;
     border-top: 0 !important;
     border-right: 1px solid #D5E6DA !important;
-    padding: 96px 14px 24px !important;
+    padding: 18px 14px 24px !important;
     box-sizing: border-box !important;
     background: #F8FCF9 !important;
     z-index: 45 !important;
+    overflow-y: auto !important;
   }
   nav[aria-label="Main"] > div {
     flex-direction: column !important;
