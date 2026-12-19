@@ -15,7 +15,7 @@ small{color:#4A5A50}
 <p>This page measures how fast your device shows each letter you type. Type a few words in each of the two boxes, then send a screenshot of the numbers at the bottom.</p>
 <div class="card"><b>Box 1: a plain box (no Pyinnyar code)</b><br><input class="plain" id="plain" placeholder="Type here: hello how are you" autocomplete="off"><br>
 <small>Letters typed: <span class="num" id="n1">0</span> &middot; average delay: <span class="num" id="a1">-</span> ms &middot; slowest: <span class="num" id="m1">-</span> ms</small></div>
-<div class="card"><b>Box 2: the real Pyinnyar log-in page</b><br><small>Click the email box inside the frame and type a few letters.</small><br><iframe id="fr" src="Login.html?mode=login&lang=en" title="Pyinnyar log-in page"></iframe><br>
+<div class="card"><b>Box 2: a real Pyinnyar form</b><br><small>Click the first box inside the frame (it says "Your name") and type a few letters. If the frame looks empty, wait two seconds.</small><br><iframe id="fr" src="RegisterSchool.html?lang=en" title="Pyinnyar form"></iframe><br>
 <small>Letters typed: <span class="num" id="n2">0</span> &middot; average delay: <span class="num" id="a2">-</span> ms &middot; slowest: <span class="num" id="m2">-</span> ms</small></div>
 <div class="card"><b>Send me this (screenshot or copy)</b><pre id="out">Waiting for you to type...</pre></div>
 <script>
@@ -25,14 +25,14 @@ small{color:#4A5A50}
   function track(el,k){ var t0=0; el.addEventListener('keydown',function(){ t0=performance.now(); }); el.addEventListener('input',function(){ var s=t0||performance.now(); requestAnimationFrame(function(){ data[k].push(performance.now()-s); show(); }); }); }
   function stat(a){ if(!a.length) return {n:0,avg:'-',max:'-'}; var s=0,m=0; a.forEach(function(v){ s+=v; if(v>m) m=v; }); return {n:a.length,avg:Math.round(s/a.length),max:Math.round(m)}; }
   function show(){ var a=stat(data[1]), b=stat(data[2]); n1.textContent=a.n; a1.textContent=a.avg; m1.textContent=a.max; n2.textContent=b.n; a2.textContent=b.avg; m2.textContent=b.max;
-    var t='Plain box: '+a.n+' letters, average '+a.avg+' ms, slowest '+a.max+' ms\nPyinnyar log-in page: '+b.n+' letters, average '+b.avg+' ms, slowest '+b.max+' ms\nFreezes over 50 ms on this page: '+long+' (longest '+Math.round(longMax)+' ms)\n';
-    try{ var f=document.getElementById('fr').contentWindow, p=f.performance.timing; t+='Log-in page opened in: '+(p.domContentLoadedEventEnd-p.navigationStart)+' ms (fully loaded '+(p.loadEventEnd-p.navigationStart)+' ms)\n'; var fe=f.document.querySelectorAll('*').length; t+='Elements on the log-in page: '+fe+'\n'; }catch(e){}
+    var t='Plain box: '+a.n+' letters, average '+a.avg+' ms, slowest '+a.max+' ms\nPyinnyar form: '+b.n+' letters, average '+b.avg+' ms, slowest '+b.max+' ms\nFreezes over 50 ms on this page: '+long+' (longest '+Math.round(longMax)+' ms)\n';
+    try{ var f=document.getElementById('fr').contentWindow, p=f.performance.timing; t+='Form page opened in: '+(p.domContentLoadedEventEnd-p.navigationStart)+' ms (fully loaded '+(p.loadEventEnd-p.navigationStart)+' ms)\n'; var fe=f.document.querySelectorAll('*').length; t+='Elements on the form page: '+fe+'\n'; }catch(e){}
     t+='Device: '+navigator.userAgent+'\nCPU cores: '+(navigator.hardwareConcurrency||'?')+', memory (GB): '+(navigator.deviceMemory||'?')+', screen: '+screen.width+'x'+screen.height+', connection: '+((navigator.connection&&navigator.connection.effectiveType)||'?');
     out.textContent=t; }
   var n1=document.getElementById('n1'),a1=document.getElementById('a1'),m1=document.getElementById('m1'),n2=document.getElementById('n2'),a2=document.getElementById('a2'),m2=document.getElementById('m2'),out=document.getElementById('out');
   track(document.getElementById('plain'),1);
   var fr=document.getElementById('fr'); var tries=0;
-  fr.addEventListener('load',function(){ var iv=setInterval(function(){ tries++; try{ var i=fr.contentDocument.querySelector('input[type=email]'); if(i){ clearInterval(iv); track(i,2); } }catch(e){} if(tries>80) clearInterval(iv); },150); });
+  fr.addEventListener('load',function(){ var iv=setInterval(function(){ tries++; try{ var i=fr.contentDocument.querySelector('main input[type=text]'); if(i){ clearInterval(iv); track(i,2); } }catch(e){} if(tries>80) clearInterval(iv); },150); });
   show();
 })();
 </script></main></body></html>
