@@ -5,34 +5,49 @@ body{margin:0;font-family:system-ui,Arial,sans-serif;color:#1A2B20;background:#F
 main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:8px 0}
 .card{border:1px solid #BFE0CA;border-radius:12px;padding:12px;margin:12px 0;background:#F4F9F5}
-input.plain{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:2px solid #167A3C;border-radius:8px}
-iframe{width:100%;height:340px;border:2px solid #167A3C;border-radius:8px;background:#fff}
+input.plain{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:2px solid #167A3C;border-radius:8px;background:#fff}
+iframe{width:100%;height:300px;border:2px solid #167A3C;border-radius:8px;background:#fff}
 .num{font-weight:700;color:#0B3D20}
 pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px dashed #6B7B70;border-radius:8px;padding:10px;font-size:13px}
 small{color:#4A5A50}
 </style></head><body><main>
-<h1>Typing speed check</h1>
-<p>This page measures how fast your device shows each letter you type. Type a few words in each of the two boxes, then send a screenshot of the numbers at the bottom.</p>
+<h1>Typing speed check (version 4)</h1>
+<p>Type a few words in each box, then send a screenshot of the numbers at the very bottom. If a box does not work, that is useful too, so tell me which one.</p>
 <div class="card"><b>Box 1: a plain box (no Pyinnyar code)</b><br><input class="plain" id="plain" placeholder="Type here: hello how are you" autocomplete="off"><br>
 <small>Letters typed: <span class="num" id="n1">0</span> &middot; average delay: <span class="num" id="a1">-</span> ms &middot; slowest: <span class="num" id="m1">-</span> ms</small></div>
-<div class="card"><b>Box 2: a real Pyinnyar form</b><br><small>Click the first box inside the frame (it says "Your name") and type a few letters. If the frame looks empty, wait two seconds.</small><br><iframe id="fr" src="RegisterSchool.html?lang=en" title="Pyinnyar form"></iframe><br>
+<div class="card"><b>Box 2: a box made by Pyinnyar's own page engine</b><br><div id="root"></div>
 <small>Letters typed: <span class="num" id="n2">0</span> &middot; average delay: <span class="num" id="a2">-</span> ms &middot; slowest: <span class="num" id="m2">-</span> ms</small></div>
+<div class="card"><b>Box 3: a real Pyinnyar page</b><br><small>Click the first box in the frame (it says "Your name") and type.</small><br><iframe id="fr" src="RegisterSchool.html?lang=en" title="Pyinnyar form"></iframe><br>
+<small>Letters typed: <span class="num" id="n3">0</span> &middot; average delay: <span class="num" id="a3">-</span> ms &middot; slowest: <span class="num" id="m3">-</span> ms</small></div>
 <div class="card"><b>Send me this (screenshot or copy)</b><pre id="out">Waiting for you to type...</pre></div>
+<script type="text/x-template" id="tpl"><input class="plain" id="eng" value="{{v}}" onInput="{{set}}" placeholder="Type here too: good morning teacher" autocomplete="off"></script>
+<script src="runtime.js"></script>
 <script>
 (function(){
-  var data={1:[],2:[]}, long=0, longMax=0;
+  var data={1:[],2:[],3:[]}, long=0, longMax=0, errors=[];
+  window.addEventListener('error',function(e){ errors.push('page: '+(e.message||'error')+' '+(e.filename||'').split('/').pop()+':'+(e.lineno||'')); show(); });
+  window.addEventListener('unhandledrejection',function(e){ errors.push('promise: '+String(e.reason&&e.reason.message||e.reason)); show(); });
   try{ new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ long++; if(e.duration>longMax) longMax=e.duration; }); }).observe({entryTypes:['longtask']}); }catch(e){}
   function track(el,k){ var t0=0; el.addEventListener('keydown',function(){ t0=performance.now(); }); el.addEventListener('input',function(){ var s=t0||performance.now(); requestAnimationFrame(function(){ data[k].push(performance.now()-s); show(); }); }); }
   function stat(a){ if(!a.length) return {n:0,avg:'-',max:'-'}; var s=0,m=0; a.forEach(function(v){ s+=v; if(v>m) m=v; }); return {n:a.length,avg:Math.round(s/a.length),max:Math.round(m)}; }
-  function show(){ var a=stat(data[1]), b=stat(data[2]); n1.textContent=a.n; a1.textContent=a.avg; m1.textContent=a.max; n2.textContent=b.n; a2.textContent=b.avg; m2.textContent=b.max;
-    var t='Plain box: '+a.n+' letters, average '+a.avg+' ms, slowest '+a.max+' ms\nPyinnyar form: '+b.n+' letters, average '+b.avg+' ms, slowest '+b.max+' ms\nFreezes over 50 ms on this page: '+long+' (longest '+Math.round(longMax)+' ms)\n';
-    try{ var f=document.getElementById('fr').contentWindow, p=f.performance.timing; t+='Form page opened in: '+(p.domContentLoadedEventEnd-p.navigationStart)+' ms (fully loaded '+(p.loadEventEnd-p.navigationStart)+' ms)\n'; var fe=f.document.querySelectorAll('*').length; t+='Elements on the form page: '+fe+'\n'; }catch(e){}
-    t+='Device: '+navigator.userAgent+'\nCPU cores: '+(navigator.hardwareConcurrency||'?')+', memory (GB): '+(navigator.deviceMemory||'?')+', screen: '+screen.width+'x'+screen.height+', connection: '+((navigator.connection&&navigator.connection.effectiveType)||'?');
-    out.textContent=t; }
-  var n1=document.getElementById('n1'),a1=document.getElementById('a1'),m1=document.getElementById('m1'),n2=document.getElementById('n2'),a2=document.getElementById('a2'),m2=document.getElementById('m2'),out=document.getElementById('out');
-  track(document.getElementById('plain'),1);
-  var fr=document.getElementById('fr'); var tries=0;
-  fr.addEventListener('load',function(){ var iv=setInterval(function(){ tries++; try{ var i=fr.contentDocument.querySelector('main input[type=text]'); if(i){ clearInterval(iv); track(i,2); } }catch(e){} if(tries>80) clearInterval(iv); },150); });
-  show();
+  var $=function(i){return document.getElementById(i);};
+  function show(){ var s=[stat(data[1]),stat(data[2]),stat(data[3])];
+    for(var i=0;i<3;i++){ $('n'+(i+1)).textContent=s[i].n; $('a'+(i+1)).textContent=s[i].avg; $('m'+(i+1)).textContent=s[i].max; }
+    var t='Box 1 plain: '+s[0].n+' letters, average '+s[0].avg+' ms, slowest '+s[0].max+' ms\nBox 2 Pyinnyar engine: '+s[1].n+' letters, average '+s[1].avg+' ms, slowest '+s[1].max+' ms\nBox 3 real page: '+s[2].n+' letters, average '+s[2].avg+' ms, slowest '+s[2].max+' ms\nFreezes over 50 ms: '+long+' (longest '+Math.round(longMax)+' ms)\n';
+    t+='Box 2 shown: '+(document.getElementById('eng')?'yes':'NO (the engine did not start)')+'\n';
+    try{ var f=$('fr').contentWindow, d=$('fr').contentDocument; t+='Box 3 frame: '+f.location.pathname+', state '+d.readyState+', text length '+d.body.innerText.length+', boxes '+d.querySelectorAll('input').length+'\n'; var p=f.performance.timing; t+='Box 3 page opened in '+(p.domContentLoadedEventEnd-p.navigationStart)+' ms\n'; }catch(e){ t+='Box 3 frame: cannot read ('+e.message+')\n'; }
+    t+='Errors: '+(errors.length?errors.join(' | '):'none')+'\n';
+    t+='Browser: '+navigator.userAgent+'\nCPU cores: '+(navigator.hardwareConcurrency||'?')+', screen: '+screen.width+'x'+screen.height+', connection: '+((navigator.connection&&navigator.connection.effectiveType)||'?')+'\nSaved sign-in on this browser: '+(function(){try{return localStorage.getItem('pyinnyar.user')?'yes':'no'}catch(e){return 'blocked ('+e.message+')'}})();
+    $('out').textContent=t; }
+  track($('plain'),1);
+  try{
+    function Comp(p){ window.DCLogic.call(this,p); this.state={v:''}; }
+    Comp.prototype=Object.create(window.DCLogic.prototype); Comp.prototype.constructor=Comp;
+    Comp.prototype.renderVals=function(){ var self=this; return { v:this.state.v, set:function(e){ self.state.v=e.target.value; } }; };
+    window.DC.mount(Comp,$('tpl').textContent); track($('root'),2);
+  }catch(e){ errors.push('engine: '+e.message); }
+  var fr=$('fr'), tries=0;
+  fr.addEventListener('load',function(){ var iv=setInterval(function(){ tries++; try{ var i=fr.contentDocument.querySelector('main input[type=text]'); if(i){ clearInterval(iv); track(i,3); show(); } }catch(e){} if(tries>80){ clearInterval(iv); show(); } },150); });
+  setInterval(show,2000); show();
 })();
 </script></main></body></html>
