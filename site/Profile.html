@@ -203,7 +203,7 @@ class Component extends DCLogic {
         if (stt.eRole === 'teacher' && !stt.eGrades.length && !stt.eSubjects.length && !other) { this.setState({ eErr: t.eLearn, eOk: '' }); return; }
         this.setState({ saving: true, eErr: '', eOk: '' });
         this._post('/api/me/profile', { role: stt.eRole, username: (E.username || '').trim(), name: E.name.trim(), phone: E.phone.trim(), grades: stt.eGrades, subjects: stt.eSubjects, learnOther: other, goal: stt.eRole === 'teacher' ? '' : E.goal.trim() }).then((j) => {
-          if (j && j.user) { this._store(j.user); this.setState({ user: j.user, saving: false, eErr: '', eOk: t.savedOk }); } else this.setState({ saving: false, eErr: (j && j.error === 'bad_profile') ? t.eLearn : (my ? 'မသိမ်းဆည်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။' : 'Could not save. Try again.') });
+          if (j && j.user) { this._store(j.user); this.setState({ user: j.user, saving: false, eErr: '', eOk: t.savedOk }); } else { const err = j && j.error; const msg = err === 'username_taken' ? (my ? 'ဤ username ကို အခြားသူ သုံးထားပြီးဖြစ်ပါသည်။' : 'That username is already taken.') : err === 'bad_username' ? (my ? 'Username သည် စာလုံး၊ ဂဏန်းနှင့် _ သာ ၃–၂၄ လုံး ဖြစ်ရပါမည်။' : 'Username must be 3–24 letters, numbers, or underscores.') : err === 'bad_profile' ? t.eLearn : (my ? 'မသိမ်းဆည်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။' : 'Could not save. Try again.'); this.setState({ saving: false, eErr: msg }); }
         });
       },
       hasAvatar: !!(u && u.avatar), noAvatar: !(u && u.avatar), avatar: u && u.avatar ? u.avatar : '', menuOpen: !!this.state.menuOpen, menuStr: this.state.menuOpen ? 'true' : 'false', photoLabel: u && u.avatar ? t.photoChange : t.photoAdd,
