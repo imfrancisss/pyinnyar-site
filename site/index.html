@@ -96,7 +96,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this._bindLang(); const _c = this._readCity(); this.state = { lang: this._readLang(), langOpen: false, ssubs: [], mode: 'person', hobbies: [], instr: [], sports: [], exams: [], tab: 'schools', own: 'all', level: 'all', grade: 'all', tlevel: 'all', tgrade: 'all', subjects: [], esubs: [], city: _c, started: _c !== '', q: '', qInput: '', ads: null, bi: 0, adOpen: false, wantAuto: false, spItem: null };
+    this._bindLang(); const _c = this._readCity(); this.state = { lang: this._readLang(), langOpen: false, ssubs: [], mode: 'person', hobbies: [], instr: [], sports: [], exams: [], tab: 'schools', own: 'all', level: 'all', grade: 'all', tlevel: 'all', tgrade: 'all', subjects: [], esubs: [], city: _c, started: _c !== '', q: '', qInput: '', ads: null, bi: 0, adOpen: false, wantAuto: false, spItem: null, liveListings: [] };
     try { if (new URLSearchParams(window.location.search).get('advertise') === '1') this.state.adOpen = true; } catch (e) {}
     try { window.addEventListener('message', (e) => { if (e.origin === window.location.origin && e.data === 'pyinnyar-close-ad') this.setState({ adOpen: false }); }); } catch (e) {}
     if (this._backend()) this._loadAds();
@@ -105,6 +105,9 @@ class Component extends DCLogic {
   _loadAds() {
     return;
     let city = ''; try { city = this._readCity() || ''; } catch (e) {}
+    fetch('/api/listings/public', { credentials: 'same-origin' }).then((r) => r.ok ? r.json() : null).then((j) => {
+      if (j && Array.isArray(j.listings)) this.setState({ liveListings: j.listings });
+    }).catch(() => {});
     fetch('/api/ads?placements=banner,sponsored_school,sponsored_class&city=' + encodeURIComponent(city), { credentials: 'same-origin' }).then((r) => r.ok ? r.json() : null).then((j) => {
       if (!j || !j.ads) return; const a = j.ads; const bi = a.banner && a.banner.length ? Math.floor(Math.random() * a.banner.length) : 0;
       this.setState({ ads: a, bi: bi });
@@ -240,9 +243,16 @@ class Component extends DCLogic {
     const bl = this.state.ads && this.state.ads.banner ? this.state.ads.banner : [];
     const bn = bl.length ? bl[this.state.bi % bl.length] : null;
     const sponsoredSchools = (adsS || schoolsData.filter((x) => x.sponsored).map(mapSchool)).filter(qm);
-    const schools = schoolsData
+    const liveSch = (this.state.liveListings || []).filter((x) => x.kind === 'school' && (!this.state.city || !x.city || x.city.toLowerCase().indexOf(this.state.city.toLowerCase()) >= 0 || this.state.city.toLowerCase() === 'all')).map((x) => ({
+      spons: '', bg: '#FFFFFF', kind: (x.type ? (ownName[x.type] || x.type) : (my ? 'ကျောင်း' : 'School')) + (x.levels && x.levels[0] ? ' · ' + (typeName[x.levels[0]] || x.levels[0]) : ''),
+      name: x.name, meta: x.city + (x.address ? ' · ' + x.address : ''),
+      feeLead: '', feeBold: x.fees || (my ? 'ဆက်သွယ်မေးမြန်းပါ' : 'Contact for fees'), feeRest: '',
+      href: 'SchoolSpace?kind=listing&id=' + encodeURIComponent(x.id) + '&lang=' + (my ? 'my' : 'en'),
+      detail: x.about || '', open: () => { window.location.href = 'SchoolSpace?kind=listing&id=' + encodeURIComponent(x.id) + '&lang=' + (my ? 'my' : 'en'); }
+    }));
+    const schools = liveSch.concat(schoolsData
       .filter((x) => !x.sponsored && (this.state.own === 'all' || x.own === this.state.own) && (this.state.level === 'all' || x.level === this.state.level) && (this.state.grade === 'all' || x.grades.indexOf(this.state.grade) >= 0))
-      .map(mapSchool).filter(qm);
+      .map(mapSchool)).filter(qm);
     const tuitionData0 = [
       { subs: ['english'], esubs: ['speaking', 'listening'], level: 'middle', grades: [5, 6, 7, 8], sponsored: true },
       { subs: ['maths', 'computer'], esubs: [], level: 'high', grades: [9, 10], sponsored: false },
