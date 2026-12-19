@@ -50,7 +50,7 @@ class Component extends DCLogic {
   _square(file, size, q) { return new Promise((resolve) => { try { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight; const m = Math.min(w, h); const c = document.createElement('canvas'); c.width = size; c.height = size; c.getContext('2d').drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size); URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', q)); } catch (e) { resolve(''); } }; im.onerror = () => { URL.revokeObjectURL(url); resolve(''); }; im.src = url; } catch (e) { resolve(''); } }); }
   _post(path, body) { return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) }).then((r) => r.json().then((j) => j, () => ({}))).catch(() => ({})); }
   _isAdmin() { try { return window.localStorage.getItem('pyinnyar.admin') === '1'; } catch (e) { return false; } }
-  _lv(k, my) { const M = { preschool: ['Preschool', 'မူကြိုကျောင်း (Preschool)'], kg: ['Kindergarten (KG)', 'ကေဂျီ (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
+  _lv(k, my) { const M = { preschool: ['Preschool', 'မူကြို (Preschool)'], kg: ['Kindergarten (KG)', 'သူငယ်တန်း (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
       english: ['English', 'အင်္ဂလိပ်စာ'], science: ['Science', 'သိပ္ပံ'], maths: ['Maths', 'သင်္ချာ'], geography: ['Geography', 'ပထဝီဝင်'], history: ['History', 'သမိုင်း'] };
     if (M[k]) return M[k][my ? 1 : 0]; return my ? 'အတန်း ' + String(k).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : 'Grade ' + k; }
   _profText(u, my) { const a = (((u && u.grades) || []).concat((u && u.subjects) || [])).map((k) => this._lv(k, my)); if (u && u.learnOther) a.push(u.learnOther); return a.join(', '); }
@@ -286,7 +286,7 @@ class Component extends DCLogic {
           {
             "h": "၁၁။ အသက် (၁၈) နှစ်အောက် ကျောင်းသားများနှင့် မိဘအုပ်ထိန်းသူများ",
             "paras": [
-              "Pyinnyar ကို အသုံးပြုသူအများစုတွင် မူလတန်း၊ အလယ်တန်းနှင့် အထက်တန်းအဆင့် အသက် (၁၈) နှစ်အောက် ကျောင်းသား၊ ကျောင်းသူများ ပါဝင်နိုင်သဖြင့် အသက် (၁၈) နှစ်အောက် အသုံးပြုသူများအနေဖြင့် မိဘ သို့မဟုတ် တရားဝင်အုပ်ထိန်းသူ၏ သိရှိသဘောတူညီမှုနှင့် လမ်းညွှန်မှုဖြင့်သာ အကောင့်ဖွင့်လှစ်အသုံးပြုသင့်ပါသည်။ မိဘ သို့မဟုတ် အုပ်ထိန်းသူများက မိမိတို့ကလေး၏ အကောင့်အား စစ်ဆေးပေးရန် သို့မဟုတ် ပယ်ဖျက်ပေးရန် အချိန်မရွေး ဆက်သွယ်တောင်းဆိုနိုင်ပါသည်။"
+              "Pyinnyar ကို အသုံးပြုသူအများစုတွင် မူလတန်း၊ အလယ်တန်းနှင့် အထက်တန်းအဆင့် အသက် (၁၈) နှစ်အောက် ကျောင်းသား၊ ကျောင်းသူများ ပါဝင်နိုင်သဖြင့် အသက် (၁၈) နှစ်အောက် အသုံးပြုသူများအနေဖြင့် မိဘ သို့မဟုတ် တရားဝင်အုပ်ထိန်းသူ၏ သိရှိသဘောတူညီမှုနှင့် လမ်းညွှန်မှုဖြင့်သာ အကောင့်ဖွင့်လှစ်အသုံးပြုသင့်ပါသည်။ မိဘ သို့မဟုတ် အုပ်ထိန်းသူများက မိမိတို့သားသမီး၏ အကောင့်အား စစ်ဆေးပေးရန် သို့မဟုတ် ပယ်ဖျက်ပေးရန် အချိန်မရွေး ဆက်သွယ်တောင်းဆိုနိုင်ပါသည်။"
             ],
             "items": []
           },

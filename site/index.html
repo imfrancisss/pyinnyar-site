@@ -142,16 +142,16 @@ class Component extends DCLogic {
     const my = this.state.lang === 'my';
     const G = '#167A3C';
     const T = my ? {
-      mark: 'ပညာ', brand: 'ပညာ', by: 'ဗစ်တိုးရီးယားမှ', footBrand: 'ပညာ · ဗစ်တိုးရီးယားမှ',
+      mark: 'ပညာ', brand: 'ပညာ', by: 'Victoria မှ', footBrand: 'ပညာ · Victoria မှ',
       navSchools: 'ကျောင်းများ', navTuition: 'သင်တန်းများ', login: 'ဝင်ရန်',
-      heroTitle: 'ကျောင်းအကြောင်း အားလုံး တစ်နေရာတည်း',
-      heroSub: 'ကျောင်းရှာပါ။ ကြေညာချက်၊ ရက်စွဲ၊ ကျောင်းလခ အားလုံး ကြည့်ပါ။',
-      searchBox: 'ကျောင်း၊ သင်တန်း ရှာမယ်', searchBtn: 'ရှာမယ်', searchAll: 'ကျောင်း၊ သင်တန်း ရှာမယ် (အမည်၊ မြို့၊ ဘာသာရပ်)', schoolsWord: 'ကျောင်း', classesWord: 'သင်တန်း', noResultsFor: 'ရလဒ် မတွေ့ပါ -', clearSearch: 'ရှင်းမယ်', adInvite: 'သင့်ကြော်ငြာကို ဒီမှာ ထည့်ပါ',
+      heroTitle: 'ကျောင်းဆိုင်ရာ အချက်အလက်အားလုံး တစ်နေရာတည်းတွင်',
+      heroSub: 'ကျောင်းနှင့် သင်တန်းများကို ရှာဖွေပါ။ ကြေညာချက်၊ ရက်စွဲနှင့် ကျောင်းလခများကို တစ်နေရာတည်းတွင် ကြည့်ရှုပါ။',
+      searchBox: 'ကျောင်း၊ သင်တန်း ရှာမည်', searchBtn: 'ရှာမည်', searchAll: 'ကျောင်း၊ သင်တန်း ရှာမည် (အမည်၊ မြို့၊ ဘာသာရပ်)', schoolsWord: 'ကျောင်း', classesWord: 'သင်တန်း', noResultsFor: 'ရလဒ် မတွေ့ပါ -', clearSearch: 'ရှင်းမယ်', adInvite: 'သင့်ကြော်ငြာကို ဤနေရာတွင် ထည့်ပါ',
       schoolsTitle: 'ကျောင်းများ', tuitionTitle: 'သင်တန်းများ', sponsoredTitle: 'ပံ့ပိုးထားသော ကျောင်းများ', sponsoredClsTitle: 'ပံ့ပိုးထားသော သင်တန်းများ', inPerson: 'ကိုယ်တိုင်တက်သင်တန်း', online: 'အွန်လိုင်းသင်တန်း', onlineWord: 'အွန်လိုင်း', gradeSecTitle: 'အတန်းအလိုက် သင်တန်းများ', subjSecTitle: 'ဘာသာရပ်အလိုက် သင်တန်းများ', examSecTitle: 'စာမေးပွဲ ပြင်ဆင်ရန်', hobbySecTitle: 'ဝါသနာအလိုက် သင်တန်းများ', allSchoolsTitle: 'ကျောင်းအားလုံး', byGrade: 'အတန်းအလိုက်', bySubject: 'ဘာသာရပ်အလိုက်',
-      cityTitle: 'ဘယ်မြို့မှာ ပညာသင်ချင်ပါသလဲ', citySub: 'ရွေးထားတဲ့ မြို့က ကျောင်းတွေကို ပြပေးဖို့ပါ။', citySelect: 'မြို့ ရွေးပါ', cityBtn: 'ဆက်သွားမယ်', cityChange: 'ပြောင်းမယ်',
-      none: 'မရှိသေးပါ', view: 'ကြည့်မယ်', sponsored: 'ပံ့ပိုးထားသည်', sponsoredSchoolsTitle: 'ပံ့ပိုးထားသော ကျောင်းများ', sponsoredClassesTitle: 'ပံ့ပိုးထားသော သင်တန်းများ', close: 'ပိတ်မယ်',
+      cityTitle: 'မည်သည့်မြို့တွင် ပညာသင်ယူလိုပါသလဲ', citySub: 'သင်ရွေးချယ်ထားသည့် မြို့ရှိ ကျောင်းနှင့် သင်တန်းများကို ပြသပေးရန် ဖြစ်ပါသည်။', citySelect: 'မြို့ ရွေးပါ', cityBtn: 'ဆက်သွားမည်', cityChange: 'ပြောင်းမည်',
+      none: 'မရှိသေးပါ', view: 'ကြည့်မည်', sponsored: 'ပံ့ပိုးထားသည်', sponsoredSchoolsTitle: 'ပံ့ပိုးထားသော ကျောင်းများ', sponsoredClassesTitle: 'ပံ့ပိုးထားသော သင်တန်းများ', close: 'ပိတ်မည်',
       howTitle: 'ကျောင်းက လက်ခံပြီးနောက်',
-      forTitle: 'ကျောင်း (သို့) သင်တန်း ဖွင့်ထားပါသလား', forSub: 'ကြေညာချက် တစ်ခါတင်၊ မိဘအားလုံး ရပါမယ်။', forBtn: 'ကျောင်း (သို့) သင်တန်း ထည့်မယ်',
+      forTitle: 'ကျောင်း (သို့) သင်တန်း ဖွင့်ထားပါသလား', forSub: 'ကြေညာချက် တစ်ကြိမ်တင်ရုံဖြင့် မိဘအားလုံးထံ ရောက်ရှိပါမည်။', forBtn: 'ကျောင်း (သို့) သင်တန်း ထည့်မည်',
       adLabel: 'ကြော်ငြာ', adBody: '[ကြော်ငြာနေရာ]',
       about: 'အကြောင်း', contact: 'ဆက်သွယ်ရန်', privacy: 'ကိုယ်ရေးအချက်အလက်'
     } : {
@@ -283,9 +283,9 @@ class Component extends DCLogic {
       spons: T.sponsored, name: x.name, kind: x.kind,
       open: () => this.setState({ spItem: { spons: T.sponsored, name: x.name, kind: x.kind, detail: x.detail, href: 'Class?lang=' + (my ? 'my' : 'en') } })
     })).filter(qm);
-    const hobbyList = [['all', my ? 'အားလုံး' : 'All'], ['chess', my ? 'စစ်တုရင်' : 'Chess'], ['coding', my ? 'ကုဒ်ရေး' : 'Coding'], ['music', my ? 'တူရိယာ' : 'Instruments'], ['sports', my ? 'အားကစား' : 'Sports']];
+    const hobbyList = [['all', my ? 'အားလုံး' : 'All'], ['chess', my ? 'စစ်တုရင်' : 'Chess'], ['coding', my ? 'ကုဒ်ရေးသားခြင်း' : 'Coding'], ['music', my ? 'တူရိယာ' : 'Instruments'], ['sports', my ? 'အားကစား' : 'Sports']];
     const instrList = [['violin', my ? 'တယော' : 'Violin'], ['guitar', my ? 'ဂစ်တာ' : 'Guitar'], ['piano', my ? 'ပီယာနို' : 'Piano'], ['drums', my ? 'ဒရမ်' : 'Drums']];
-    const sportList = [['football', my ? 'ဘောလုံး' : 'Football'], ['basketball', my ? 'ဘတ်စကက်ဘော' : 'Basketball'], ['badminton', my ? 'ကြက်တောင်' : 'Badminton']];
+    const sportList = [['football', my ? 'ဘောလုံး' : 'Football'], ['basketball', my ? 'ဘတ်စကက်ဘော' : 'Basketball'], ['badminton', my ? 'ကြက်တောင်ရိုက်' : 'Badminton']];
     const hobbyName = {}; hobbyList.forEach((x) => { hobbyName[x[0]] = x[1]; });
     const instrName = {}; instrList.forEach((x) => { instrName[x[0]] = x[1]; });
     const sportName = {}; sportList.forEach((x) => { sportName[x[0]] = x[1]; });
@@ -354,7 +354,7 @@ class Component extends DCLogic {
       resultsText: (scount + ccount > 0) ? T.schoolsWord + ' ' + scount + ' \u00b7 ' + T.classesWord + ' ' + ccount + '  \u201c' + this.state.q + '\u201d' : T.noResultsFor + ' \u201c' + this.state.q + '\u201d',
       hasBanner: !!bn, noBanner: !bn, banner: bn ? { title: bn.title, body: bn.body, btn: bn.buttonText, go: bn.go, image: bn.imageUrl || '', hasImage: !!bn.imageUrl, business: bn.business } : {},
       adOpen: this.state.adOpen === true, openAd: () => this.setState({ adOpen: true }), closeAd: () => this.setState({ adOpen: false }), stopClick: (e) => { try { e.stopPropagation(); } catch (x) {} },
-      adSheetTitle: my ? 'ကြော်ငြာထည့်ရန်' : 'Advertise on Pyinnyar', adClose: my ? 'ပိတ်မယ်' : 'Close', adFrame: 'Advertise.html?embed=1&lang=' + (my ? 'my' : 'en'),
+      adSheetTitle: my ? 'ကြော်ငြာထည့်ရန်' : 'Advertise on Pyinnyar', adClose: my ? 'ပိတ်မည်' : 'Close', adFrame: 'Advertise.html?embed=1&lang=' + (my ? 'my' : 'en'),
       contStyle: 'width:100%;height:52px;border:0;border-radius:8px;font-size:16px;line-height:28px;font-weight:700;cursor:' + (this.state.city === '' ? 'not-allowed' : 'pointer') + ';background:' + (this.state.city === '' ? '#C9D8CE' : '#167A3C') + ';color:' + (this.state.city === '' ? '#4A5A50' : '#FFFFFF'),
       popMyStyle: 'width:58px;height:36px;padding:0;border:0;cursor:pointer;font-size:13px;line-height:26px;font-weight:700;background:' + (my ? '#167A3C' : '#FFFFFF') + ';color:' + (my ? '#FFFFFF' : '#0B3D20'),
       popEnStyle: 'width:58px;height:36px;padding:0;border:0;cursor:pointer;font-size:13px;line-height:26px;font-weight:700;background:' + (my ? '#FFFFFF' : '#167A3C') + ';color:' + (my ? '#0B3D20' : '#FFFFFF'),

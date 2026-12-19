@@ -51,7 +51,7 @@ class Component extends DCLogic {
   _square(file, size, q) { return new Promise((resolve) => { try { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight; const m = Math.min(w, h); const c = document.createElement('canvas'); c.width = size; c.height = size; c.getContext('2d').drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size); URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', q)); } catch (e) { resolve(''); } }; im.onerror = () => { URL.revokeObjectURL(url); resolve(''); }; im.src = url; } catch (e) { resolve(''); } }); }
   _post(path, body) { return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) }).then((r) => r.json().then((j) => j, () => ({}))).catch(() => ({})); }
   _isAdmin() { try { return window.localStorage.getItem('pyinnyar.admin') === '1'; } catch (e) { return false; } }
-  _lv(k, my) { const M = { preschool: ['Preschool', 'မူကြိုကျောင်း (Preschool)'], kg: ['Kindergarten (KG)', 'ကေဂျီ (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
+  _lv(k, my) { const M = { preschool: ['Preschool', 'မူကြို (Preschool)'], kg: ['Kindergarten (KG)', 'သူငယ်တန်း (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
       english: ['English', 'အင်္ဂလိပ်စာ'], science: ['Science', 'သိပ္ပံ'], maths: ['Maths', 'သင်္ချာ'], geography: ['Geography', 'ပထဝီဝင်'], history: ['History', 'သမိုင်း'] };
     if (M[k]) return M[k][my ? 1 : 0]; return my ? 'အတန်း ' + String(k).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : 'Grade ' + k; }
   _profText(u, my) { const a = (((u && u.grades) || []).concat((u && u.subjects) || [])).map((k) => this._lv(k, my)); if (u && u.learnOther) a.push(u.learnOther); return a.join(', '); }
@@ -63,11 +63,11 @@ class Component extends DCLogic {
     const my = this.state.lang === 'my'; const lq = this._lq(); const st = this.state; const u = st.user; const teacher = !!u && u.role === 'teacher';
     const dg = (n) => my ? String(n).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : String(n);
     const gl = (g) => g === 'kg' ? (my ? 'မူကြို' : 'KG') : (my ? 'အတန်း ' + dg(g) : 'Grade ' + g);
-    const MY = { title: 'ကျွန်ုပ်၏ ကျောင်းများ', loginFirst: 'ကျောင်း ထည့်ရန် အရင်ဝင်ပါ။', asTeacher: 'ဆရာ/ဆရာမ အဖြစ် ဝင်မယ်', asStudent: 'ကျောင်းသား/ကျောင်းသူ အဖြစ် ဝင်မယ်',
-      emptyTitle: 'ကျောင်း မရှိသေးပါ', emptyText: 'ကျောင်းတစ်ခု ထည့်ပါ။ ကျောင်းက သင့်ကို အတည်ပြုပြီးမှ ဤနေရာတွင် ပေါ်လာပါမယ်။', add: 'ကျောင်း ထည့်မယ်', addAnother: 'နောက်ကျောင်း ထပ်ထည့်မယ်',
+    const MY = { title: 'ကျွန်ုပ်၏ ကျောင်းများ', loginFirst: 'ကျောင်း ထည့်ရန် အရင်ဝင်ပါ။', asTeacher: 'ဆရာ/ဆရာမ အဖြစ် ဝင်မည်', asStudent: 'ကျောင်းသား/ကျောင်းသူ အဖြစ် ဝင်မည်',
+      emptyTitle: 'ကျောင်း မရှိသေးပါ', emptyText: 'ကျောင်းတစ်ခု ထည့်ပါ။ ကျောင်းက သင့်ကို အတည်ပြုပြီးမှ ဤနေရာတွင် ပေါ်လာပါမယ်။', add: 'ကျောင်း ထည့်မည်', addAnother: 'နောက်ကျောင်း ထပ်ထည့်မည်',
       pending: 'ကျောင်းက အတည်ပြုဖို့ စောင့်နေသည်', back: 'နောက်သို့', findTitle: 'သင့်ကျောင်းကို ရှာပါ', searchPh: 'ကျောင်းအမည် (သို့) မြို့', noResults: 'မတွေ့ပါ။',
-      formTitle: 'အသေးစိတ် ပို့မယ်', yourName: 'သင့်အမည်', youAre: 'သင်သည်', note: 'ကျောင်းအတွက် မှတ်ချက် (မရေးလည်းရသည်)', submit: 'ကျောင်းသို့ ပို့မယ်',
-      doneTitle: 'ပို့ပြီးပါပြီ', doneText: 'ကျောင်းက သင့်အချက်အလက်ကို စစ်ပါမယ်။ အတည်ပြုပြီးတဲ့အခါ ကျောင်းက ဤနေရာတွင် ပေါ်လာပါမယ်။', backToList: 'ကျွန်ုပ်၏ ကျောင်းများသို့', classesTitle: 'သင်တန်းများ', ownedTitle: 'သင်ထည့်ထားသော ကျောင်း/သင်တန်း', ownedStatus: 'Pyinnyar က စစ်ဆေးနေသည်', registerSchool: 'ကျောင်း (သို့) သင်တန်း ထည့်မယ်' };
+      formTitle: 'အသေးစိတ် ပို့မည်', yourName: 'သင့်အမည်', youAre: 'သင်သည်', note: 'ကျောင်းအတွက် မှတ်ချက် (မရေးလည်းရသည်)', submit: 'ကျောင်းသို့ ပို့မည်',
+      doneTitle: 'ပို့ပြီးပါပြီ', doneText: 'ကျောင်းက သင့်အချက်အလက်ကို စစ်ပါမယ်။ အတည်ပြုပြီးတဲ့အခါ ကျောင်းက ဤနေရာတွင် ပေါ်လာပါမယ်။', backToList: 'ကျွန်ုပ်၏ ကျောင်းများသို့', classesTitle: 'သင်တန်းများ', ownedTitle: 'သင်ထည့်ထားသော ကျောင်း/သင်တန်း', ownedStatus: 'Pyinnyar က စစ်ဆေးနေသည်', registerSchool: 'ကျောင်း (သို့) သင်တန်း ထည့်မည်' };
     const EN = { title: 'My schools', loginFirst: 'Log in first to add a school.', asTeacher: 'Sign in as a teacher', asStudent: 'Sign in as a student',
       emptyTitle: 'No school yet', emptyText: 'Add a school. It will show up here after the school verifies you.', add: 'Add a school', addAnother: 'Add another school',
       pending: 'Waiting for the school to verify you', back: 'Back', findTitle: 'Find your school', searchPh: 'School name or city', noResults: 'No schools found.',

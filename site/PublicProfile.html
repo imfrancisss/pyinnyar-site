@@ -86,7 +86,7 @@ class Component extends DCLogic {
   _isAdmin() { try { return window.localStorage.getItem('pyinnyar.admin') === '1'; } catch (e) { return false; } }
   _lq() { return '?lang=' + (this.state.lang === 'my' ? 'my' : 'en'); }
   _lv(k, my) {
-    const M = { preschool: ['Preschool', 'မူကြိုကျောင်း (Preschool)'], kg: ['Kindergarten (KG)', 'ကေဂျီ (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
+    const M = { preschool: ['Preschool', 'မူကြို (Preschool)'], kg: ['Kindergarten (KG)', 'သူငယ်တန်း (KG)'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'],
       english: ['English', 'အင်္ဂလိပ်စာ'], science: ['Science', 'သိပ္ပံ'], maths: ['Maths', 'သင်္ချာ'], geography: ['Geography', 'ပထဝီဝင်'], history: ['History', 'သမိုင်း'] };
     if (M[k]) return M[k][my ? 1 : 0];
     return my ? 'အတန်း ' + String(k).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : 'Grade ' + k;
@@ -96,8 +96,8 @@ class Component extends DCLogic {
     const my = this.state.lang === 'my'; const lq = this._lq(); const p = this.state.profile; const teacher = !!p && p.role === 'teacher';
     const EN = { back: 'Back to Profile', loading: 'Loading profile...', notFound: 'This public profile could not be found.', idOk: 'ID verified', emailOk: 'Email verified',
       publicNote: 'Public profile — your email address, phone number, and ID photo are always kept private.', goal: 'Learning goal', copy: 'Copy public profile link', copied: 'Link copied! Share it with teachers or anyone.' };
-    const MY = { back: 'ပရိုဖိုင်သို့ ပြန်မယ်', loading: 'ပရိုဖိုင် ဖွင့်နေသည်...', notFound: 'ဤအများမြင် ပရိုဖိုင်ကို မတွေ့ပါ။', idOk: 'မှတ်ပုံတင် စစ်ပြီး', emailOk: 'အီးမေးလ် အတည်ပြုပြီး',
-      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်၊ ဖုန်းနံပါတ်နှင့် မှတ်ပုံတင်ပုံများကို အမြဲတမ်း လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမယ်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။' };
+    const MY = { back: 'ပရိုဖိုင်သို့ ပြန်မည်', loading: 'ပရိုဖိုင် ဖွင့်နေသည်...', notFound: 'ဤအများမြင် ပရိုဖိုင်ကို မတွေ့ပါ။', idOk: 'မှတ်ပုံတင် စစ်ပြီး', emailOk: 'အီးမေးလ် အတည်ပြုပြီး',
+      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်၊ ဖုန်းနံပါတ်နှင့် မှတ်ပုံတင်ပုံများကို အမြဲတမ်း လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမည်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။' };
     const t = my ? MY : EN;
     return {
       nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
