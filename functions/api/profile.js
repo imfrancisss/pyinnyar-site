@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   const id = String(url.searchParams.get('id') || '').trim();
   if (!AD_ID.test(id)) return json({ ok: false, error: 'not_found' }, 404);
   const row = await env.DB.prepare(
-    'SELECT id, username, role, name, email, phone, grades, subjects, learn_other, goal, id_status, email_verified_at, avatar FROM users WHERE id = ?'
+    'SELECT id, username, city, role, name, email, phone, grades, subjects, learn_other, goal, id_status, email_verified_at, avatar FROM users WHERE id = ?'
   ).bind(id).first();
   if (!row) return json({ ok: false, error: 'not_found' }, 404);
 
@@ -30,6 +30,7 @@ export async function onRequestGet({ request, env }) {
     profile: {
       id: row.id,
       username: row.username || '',
+      city: row.city || '',
       role: row.role,
       name: row.name,
       phone: row.phone || '',

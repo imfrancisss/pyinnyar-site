@@ -27,6 +27,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 <h1 style="margin:0;font-size:24px;line-height:36px;color:#0B3D20;overflow-wrap:anywhere">{{name}}</h1>
 <sc-if value="{{hasUsername}}"><div style="font-size:14px;line-height:20px;color:#167A3C;font-weight:700">@{{username}}</div></sc-if>
 <sc-if value="{{hasPhone}}"><div style="font-size:14px;line-height:22px;color:#4A5A50">{{phone}}</div></sc-if>
+<sc-if value="{{hasCity}}"><div style="font-size:13px;line-height:20px;color:#4A5A50">{{city}}</div></sc-if>
 <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
 <span style="display:inline-block;height:28px;line-height:28px;padding:0 12px;border-radius:999px;background:#EAF6EE;color:#0F3D22;font-size:12px;font-weight:700">{{roleLabel}}</span>
 <sc-if value="{{idVerified}}"><span style="display:inline-block;height:28px;line-height:28px;padding:0 12px;border-radius:999px;background:#EAF6EE;color:#167A3C;font-size:12px;font-weight:700">&#10003; {{t.idOk}}</span></sc-if>
@@ -122,6 +123,7 @@ class Component extends DCLogic {
       name: p ? p.name : '', initial: p && p.name ? Array.from(p.name)[0] : '',
       hasUsername: !!(p && p.username), username: p && p.username ? p.username : '',
       hasPhone: !!(p && p.phone), phone: p && p.phone ? p.phone : '',
+      hasCity: !!(p && p.city), city: p && p.city ? p.city : '',
       hasAvatar: !!(p && p.avatar), noAvatar: !(p && p.avatar), avatar: p && p.avatar ? p.avatar : '',
       roleLabel: teacher ? (my ? 'ဆရာ/ဆရာမ' : 'Teacher') : (my ? 'ကျောင်းသား/ကျောင်းသူ' : 'Student'),
       idVerified: !!(p && p.idVerified), emailVerified: !!(p && p.emailVerified),

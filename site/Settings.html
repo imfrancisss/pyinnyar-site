@@ -45,6 +45,7 @@ input,textarea{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:13px;line-height:24px;font-weight:700;color:#0F3D22">{{t.fName}}</label><input type="text" autocomplete="name" value="{{eName}}" onInput="{{setEName}}" style="width:100%;height:46px;box-sizing:border-box;border:2px solid #BFE0CA;border-radius:8px;padding:0 12px;font-size:16px;line-height:28px;color:#1A2B20;background:#FFFFFF"></div>
 <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:13px;line-height:24px;font-weight:700;color:#0F3D22">Username (@)</label><input type="text" autocomplete="username" value="{{eUsername}}" onInput="{{setEUsername}}" placeholder="e.g. kenji_mm" style="width:100%;height:46px;box-sizing:border-box;border:2px solid #BFE0CA;border-radius:8px;padding:0 12px;font-size:16px;line-height:28px;color:#1A2B20;background:#FFFFFF"></div>
 <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:13px;line-height:24px;font-weight:700;color:#0F3D22">{{t.phone}}</label><input type="tel" autocomplete="tel" inputmode="tel" value="{{ePhone}}" onInput="{{setEPhone}}" style="width:100%;height:46px;box-sizing:border-box;border:2px solid #BFE0CA;border-radius:8px;padding:0 12px;font-size:16px;line-height:28px;color:#1A2B20;background:#FFFFFF"></div>
+<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:13px;line-height:24px;font-weight:700;color:#0F3D22">{{t.city}}</label><input type="text" value="{{eCity}}" onInput="{{setECity}}" placeholder="{{t.cityPh}}" style="width:100%;height:46px;box-sizing:border-box;border:2px solid #BFE0CA;border-radius:8px;padding:0 12px;font-size:16px;line-height:28px;color:#1A2B20;background:#FFFFFF"></div>
 <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:13px;line-height:24px;font-weight:700;color:#0F3D22">{{t.accountRole}}</label><div style="display:flex;gap:8px"><button type="button" aria-pressed="{{eRoleStudentStr}}" onClick="{{pickRoleStudent}}" style="{{eRoleStudentStyle}}">{{t.roleStudent}}</button><button type="button" aria-pressed="{{eRoleTeacherStr}}" onClick="{{pickRoleTeacher}}" style="{{eRoleTeacherStyle}}">{{t.roleTeacher}}</button></div></div>
 <sc-if value="{{eErr}}"><div role="alert" style="font-size:12px;line-height:20px;color:#B3261E">{{eErr}}</div></sc-if>
 <sc-if value="{{eOk}}"><div role="status" style="font-size:12px;line-height:20px;color:#167A3C;font-weight:700">{{eOk}}</div></sc-if>
@@ -164,7 +165,7 @@ class Component extends DCLogic {
     super(props);
     this._bindLang();
     const u = this._user();
-    this.E = { name: (u && u.name) || '', username: (u && u.username) || '', phone: (u && u.phone) || '', newEmail: '', emCode: '' };
+    this.E = { name: (u && u.name) || '', username: (u && u.username) || '', city: (u && u.city) || '', phone: (u && u.phone) || '', newEmail: '', emCode: '' };
     let sec = '';
     try { sec = new URLSearchParams(window.location.search).get('section') || ''; } catch (e) {}
     if (['account', 'privacy', 'appearance', 'notifications', 'security', 'help'].indexOf(sec) < 0) sec = '';
@@ -201,7 +202,7 @@ class Component extends DCLogic {
       if (j && j.user) {
         this._store(j.user);
         try { if (j.isAdmin) window.localStorage.setItem('pyinnyar.admin', '1'); else window.localStorage.removeItem('pyinnyar.admin'); } catch (e) {}
-        this.E.name = j.user.name || ''; this.E.username = j.user.username || ''; this.E.phone = j.user.phone || '';
+        this.E.name = j.user.name || ''; this.E.username = j.user.username || ''; this.E.city = j.user.city || ''; this.E.phone = j.user.phone || '';
         this.setState({ user: j.user, eRole: j.user.role || 'student' });
       } else {
         try { window.localStorage.removeItem('pyinnyar.user'); window.localStorage.removeItem('pyinnyar.admin'); } catch (e) {}
@@ -237,7 +238,7 @@ class Component extends DCLogic {
       sAccount: 'Account', sPrivacy: 'Privacy', sAppearance: 'Appearance', sNotifications: 'Notifications', sSecurity: 'Security', sHelp: 'Help & Legal',
       signInNote: 'Sign in on your Profile page to manage your personal account details.', goSignIn: 'Go to Profile',
       accountSub: 'Manage your personal information, ID verification, and email address.',
-      fName: 'Full name', phone: 'Phone number', accountRole: 'Account type', roleStudent: 'Student', roleTeacher: 'Teacher',
+      fName: 'Full name', phone: 'Phone number', city: 'City', cityPh: 'e.g. Yangon', accountRole: 'Account type', roleStudent: 'Student', roleTeacher: 'Teacher',
       save: 'Save changes', saving: 'Saving...', savedOk: 'Personal details updated.',
       eName: 'Enter your full name.', ePhone: 'Enter a valid phone number.', saveErr: 'Could not save. Please try again.',
       idCard: 'ID card verification', idNone: 'Not added yet', idApproved: 'Verified ✓', idRejected: 'Not accepted', idReview: 'Under review',
@@ -259,7 +260,7 @@ class Component extends DCLogic {
       sAccount: 'အကောင့်', sPrivacy: 'ကိုယ်ရေးအချက်အလက်နှင့် လုံခြုံမှု', sAppearance: 'အပြင်အဆင်နှင့် ဘာသာစကား', sNotifications: 'အသိပေးချက်များ', sSecurity: 'လုံခြုံရေး', sHelp: 'အကူအညီနှင့် မူဝါဒများ',
       signInNote: 'သင့်ကိုယ်ရေးအချက်အလက်များကို ပြင်ဆင်ရန် ပရိုဖိုင်စာမျက်နှာတွင် အရင်ဝင်ရောက်ပါ။', goSignIn: 'ပရိုဖိုင်သို့ သွားမည်',
       accountSub: 'သင့်ကိုယ်ရေးအချက်အလက်၊ သက်သေခံကတ် စိစစ်မှုနှင့် အီးမေးလ်လိပ်စာတို့ကို စီမံနိုင်ပါသည်။',
-      fName: 'အမည်အပြည့်အစုံ', phone: 'ဖုန်းနံပါတ်', accountRole: 'အကောင့်အမျိုးအစား', roleStudent: 'ကျောင်းသား/ကျောင်းသူ', roleTeacher: 'ဆရာ/ဆရာမ',
+      fName: 'အမည်အပြည့်အစုံ', phone: 'ဖုန်းနံပါတ်', city: 'မြို့', cityPh: 'ဥပမာ - ရန်ကုန်', accountRole: 'အကောင့်အမျိုးအစား', roleStudent: 'ကျောင်းသား/ကျောင်းသူ', roleTeacher: 'ဆရာ/ဆရာမ',
       save: 'ပြောင်းလဲမှုများ သိမ်းမည်', saving: 'သိမ်းနေပါသည်...', savedOk: 'ကိုယ်ရေးအချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ။',
       eName: 'အမည်အပြည့်အစုံ ဖြည့်သွင်းပါ။', ePhone: 'ဆက်သွယ်နိုင်သည့် ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်သွင်းပါ။', saveErr: 'မသိမ်းဆည်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။',
       idCard: 'သက်သေခံကတ်ပြား စိစစ်မှု', idNone: 'မတင်ရသေးပါ', idApproved: 'စိစစ်အတည်ပြုပြီး ✓', idRejected: 'ပြန်လည်တင်ပြရန် လိုအပ်ပါသည်', idReview: 'စိစစ်နေဆဲဖြစ်ပါသည်',
@@ -315,8 +316,8 @@ class Component extends DCLogic {
       toggleNAnn: () => { const v = !this.state.nAnn; this._saveFlag('pyinnyar.notif.announce', v); this.setState({ nAnn: v }); },
       toggleNSch: () => { const v = !this.state.nSch; this._saveFlag('pyinnyar.notif.schedule', v); this.setState({ nSch: v }); },
       toggleNEm: () => { const v = !this.state.nEm; this._saveFlag('pyinnyar.notif.email', v); this.setState({ nEm: v }); },
-      eName: this.E.name, eUsername: this.E.username || '', ePhone: this.E.phone,
-      setEName: (e) => { this.E.name = e.target.value; }, setEUsername: (e) => { this.E.username = e.target.value; }, setEPhone: (e) => { this.E.phone = e.target.value; },
+      eName: this.E.name, eUsername: this.E.username || '', eCity: this.E.city || '', ePhone: this.E.phone,
+      setEName: (e) => { this.E.name = e.target.value; }, setEUsername: (e) => { this.E.username = e.target.value; }, setECity: (e) => { this.E.city = e.target.value; }, setEPhone: (e) => { this.E.phone = e.target.value; },
       eRoleStudentStr: this.state.eRole !== 'teacher' ? 'true' : 'false', eRoleTeacherStr: this.state.eRole === 'teacher' ? 'true' : 'false',
       eRoleStudentStyle: pchip(this.state.eRole !== 'teacher'), eRoleTeacherStyle: pchip(this.state.eRole === 'teacher'),
       pickRoleStudent: () => this.setState({ eRole: 'student', eErr: '', eOk: '' }),
@@ -331,7 +332,7 @@ class Component extends DCLogic {
         const cur = this.state.user;
         this.setState({ saving: true, eErr: '', eOk: '' });
         this._post('/api/me/profile', {
-          role: this.state.eRole, username: String(this.E.username || '').trim(), name, phone,
+          role: this.state.eRole, username: String(this.E.username || '').trim(), city: String(this.E.city || '').trim(), name, phone,
           grades: cur.grades || [], subjects: cur.subjects || [], learnOther: cur.learnOther || '',
           goal: this.state.eRole === 'teacher' ? '' : (cur.goal || '')
         }).then((j) => {

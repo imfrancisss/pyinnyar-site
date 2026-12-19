@@ -56,7 +56,7 @@ export function validUsername(v) {
   return /^[a-z0-9_]{3,24}$/.test(u) ? u : null;
 }
 export function userView(row) {
-  return { id: row.id, username: row.username || '', role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
+  return { id: row.id, username: row.username || '', city: row.city || '', role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
     grades: JSON.parse(row.grades || '[]'), subjects: JSON.parse(row.subjects || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
