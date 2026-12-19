@@ -47,7 +47,7 @@ class Component extends DCLogic {
   }
   _user() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.user') || 'null'); return v && v.name ? v : null; } catch (e) { return null; } }
   _lq() { return '?lang=' + (this.state.lang === 'my' ? 'my' : 'en'); }
-  _backend() { return false; }
+  _backend() { return true; }
   renderVals() {
     const my = this.state.lang === 'my'; const lq = this._lq();
     const C = {"en": {"title": "Contact", "intro": "Questions, ideas or problems? We would like to hear from you.", "updated": "", "back": "Home", "sections": [{"h": "Get in touch", "paras": ["Our contact details will be added here soon."], "items": []}]}, "my": {"title": "ဆက်သွယ်ရန်", "intro": "မေးခွန်း၊ အကြံပြုချက် (သို့) ပြဿနာ ရှိပါက ကျွန်ုပ်တို့ကို ပြောပြပါ။", "updated": "", "back": "ပင်မ", "sections": [{"h": "ဆက်သွယ်ပါ", "paras": ["ကျွန်ုပ်တို့၏ ဆက်သွယ်ရန် အချက်အလက်များကို မကြာမီ ဤနေရာတွင် ထည့်ပေးပါမည်။"], "items": []}]}};

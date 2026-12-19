@@ -1,9 +1,13 @@
 name = "pyinnyar"
 pages_build_output_dir = "site"
-compatibility_date = "2026-12-01"
+compatibility_date = "2025-07-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "pyinnyar"
 # Replace with the real id printed by `wrangler d1 create pyinnyar`
 database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+MAIL_FROM = "noreply@pyinnyar.app"
+MAIL_FROM_NAME = "Pyinnyar"
