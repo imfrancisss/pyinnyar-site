@@ -1,0 +1,21 @@
+import { json, readJson, userFromSession, validListing, validPhotos, rateLimited, noteEvent, sameOrigin, sendMail } from '../../../src/lib.js';
+
+// POST -> saves a school or tuition as 'pending'. Anyone can send one, no account needed.
+// It belongs to ownerEmail: after an admin approves it, that email signs in to manage it.
+export async function onRequestPost({ request, env }) {
+  if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
+  const body = await readJson(request, 1400000); if (!body) return json({ ok: false, error: 'bad_request' }, 400);
+  const v = validListing(body); if (v.error) return json({ ok: false, error: v.error }, 400);
+  const ph = validPhotos(body.photos); if (ph.error) return json({ ok: false, error: ph.error }, 400);
+  const l = v.listing; const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const kEmail = 'listing-email:' + l.ownerEmail, kIp = 'listing-ip:' + ip;
+  if (await rateLimited(env, kEmail, 4, 24 * 3600 * 1000) || await rateLimited(env, kIp, 12, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  await noteEvent(env, kEmail); await noteEvent(env, kIp);
+  const u = await userFromSession(request, env);
+  const id = crypto.randomUUID(); const now = Date.now();
+  await env.DB.prepare('INSERT INTO listings (id, user_id, kind, status, name, city, address, phone, email, link, role, details, owner_name, owner_email, photos, photo_n, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, u ? u.id : null, l.kind, 'pending', l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, JSON.stringify(ph.photos), ph.photos.length, now, now).run();
+  const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
+  if (admin) await sendMail(env, admin, `New ${l.kind} to review: ${l.name}`, `${l.ownerName} (${l.ownerEmail}) sent a ${l.kind}.\n\nName: ${l.name}\nCity: ${l.city}\n\nOpen pyinnyar.app and sign in with your admin email to review it.`);
+  return json({ ok: true, id });
+}

@@ -46,7 +46,7 @@
     return out;
   }
   function DCLogic(props) { this.props = props || {}; this.state = {}; this.__mounted = false; }
-  DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render) this.__render(); };
+  DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render && !this.__quiet) this.__render(); };
   window.DCLogic = DCLogic;
 
   window.DC = {
@@ -65,7 +65,7 @@
         if (ae && root.contains(ae)) { idx = Array.prototype.indexOf.call(controls, ae); try { selS = ae.selectionStart; selE = ae.selectionEnd; } catch (e) {} }
         var sx = window.scrollX, sy = window.scrollY, scr = {}, all = root.querySelectorAll('*');
         for (var i = 0; i < all.length; i++) if (all[i].scrollLeft || all[i].scrollTop) scr[all[i].id || ('#' + i)] = [all[i].scrollLeft, all[i].scrollTop];
-        handlers = []; var vals = inst.renderVals();
+        handlers = []; inst.__dirty = false; var vals = inst.renderVals();
         root.innerHTML = render(tree, vals, handlers);
         fixLinks(root);
         var sels = root.querySelectorAll('select[value]'); for (var k = 0; k < sels.length; k++) sels[k].value = sels[k].getAttribute('value');
@@ -78,7 +78,11 @@
       ['click', 'change', 'input', 'keydown'].forEach(function (ev) {
         root.addEventListener(ev, function (e) {
           var t = e.target.closest ? e.target.closest('[data-h-' + ev + ']') : null;
-          if (t && root.contains(t)) { var fn = handlers[+t.getAttribute('data-h-' + ev)]; if (fn) fn(e); }
+          if (t && root.contains(t)) {
+            if (ev !== 'input' && inst.__dirty) { var h2 = []; try { render(tree, inst.renderVals(), h2); handlers = h2; } catch (x) {} }
+            var fn = handlers[+t.getAttribute('data-h-' + ev)];
+            if (fn) { if (ev === 'input') { inst.__quiet = true; inst.__dirty = true; } try { fn(e); } finally { inst.__quiet = false; } }
+          }
         });
       });
       inst.__render();

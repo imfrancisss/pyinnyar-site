@@ -8,8 +8,8 @@ const GRADES = ['kg', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 }
-export async function readJson(request) {
-  try { const t = await request.text(); if (t.length > 20000) return null; return JSON.parse(t); } catch (e) { return null; }
+export async function readJson(request, max = 20000) {
+  try { const t = await request.text(); if (t.length > max) return null; return JSON.parse(t); } catch (e) { return null; }
 }
 export async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -45,11 +45,11 @@ export function validProfile(p) {
   const grades = Array.isArray(p.grades) ? p.grades.filter((g) => GRADES.includes(g)) : [];
   const learnOther = String(p.learnOther || '').trim().slice(0, 200);
   if (role === 'teacher' && !grades.length && !learnOther) return null;
-  return { role, name, phone, grades, learnOther, goal: String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
+  return { role, name, phone, grades, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
 }
 export function userView(row) {
   return { role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
-    grades: JSON.parse(row.grades || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status };
+    grades: JSON.parse(row.grades || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
   const m = (request.headers.get('Cookie') || '').split(';').map((s) => s.trim()).find((s) => s.startsWith(name + '='));
@@ -147,4 +147,69 @@ export async function sendMail(env, to, subject, text) {
       body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyinnyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text }) });
     return r.ok;
   } catch (e) { return false; }
+}
+
+// ---------------------------------------------------------------- schools & tuition listings
+export const LISTING_KINDS = ['school', 'tuition'];
+const SCHOOL_TYPES = ['public', 'private'];
+const LEVELS = ['kg', 'primary', 'middle', 'high'];
+const SCHOOL_CATS = ['general', 'english', 'computer', 'arts', 'sports', 'exam', 'skills'];
+const SUBJECTS = ['english', 'maths', 'science', 'computer', 'music', 'art', 'exam', 'language'];
+const MODES = ['person', 'online', 'both'];
+const ALL_ROLES = ['owner', 'principal', 'staff', 'teacher', 'manager'];
+const pickList = (v, allowed) => (Array.isArray(v) ? [...new Set(v.filter((x) => allowed.includes(x)))] : []);
+export function validListing(b) {
+  if (!b || typeof b !== 'object') return { error: 'bad_request' };
+  const kind = LISTING_KINDS.includes(b.kind) ? b.kind : null; if (!kind) return { error: 'bad_kind' };
+  const name = clean(b.name, 120), city = clean(b.city, 80), address = clean(b.address, 200), phone = clean(b.phone, 30);
+  const ownerName = clean(b.ownerName, 80), ownerEmail = normEmail(b.ownerEmail);
+  const link = clean(b.link, 500) ? httpUrl(b.link) : ''; const emailRaw = clean(b.email, 254); const email = emailRaw ? normEmail(emailRaw) : '';
+  const role = ALL_ROLES.includes(b.role) ? b.role : 'owner';
+  if (!ownerName) return { error: 'bad_owner_name' };
+  if (!ownerEmail) return { error: 'bad_owner_email' };
+  if (!name) return { error: 'bad_name' };
+  if (!city) return { error: 'bad_city' };
+  if (phone.replace(/\D/g, '').length < 7) return { error: 'bad_phone' };
+  if (link === null) return { error: 'bad_link' };
+  if (emailRaw && !email) return { error: 'bad_email' };
+  const d = { about: clean(b.about, 800), fees: clean(b.fees, 200), other: clean(b.other, 100) };
+  if (kind === 'school') {
+    d.type = SCHOOL_TYPES.includes(b.type) ? b.type : null; d.levels = pickList(b.levels, LEVELS); d.categories = pickList(b.categories, SCHOOL_CATS);
+    if (!d.type) return { error: 'bad_type' }; if (!d.levels.length) return { error: 'bad_levels' };
+    if (!address) return { error: 'bad_address' };
+  } else {
+    d.mode = MODES.includes(b.mode) ? b.mode : null; d.subjects = pickList(b.subjects, SUBJECTS);
+    d.grades = Array.isArray(b.grades) ? [...new Set(b.grades.filter((g) => ['kg', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(g)))] : [];
+    d.schedule = clean(b.schedule, 200); d.teachers = clean(b.teachers, 200);
+    if (!d.mode) return { error: 'bad_mode' }; if (!d.subjects.length && !d.other) return { error: 'bad_subjects' }; if (!d.grades.length) return { error: 'bad_grades' };
+    if (d.mode !== 'online' && !address) return { error: 'bad_address' };
+  }
+  return { listing: { kind, name, city, address, phone, email: email || '', link: link || '', role, details: d, ownerName, ownerEmail } };
+}
+// photos: up to 4 small images (data URLs) or an error
+export function validPhotos(v) {
+  if (v == null) return { photos: [] };
+  if (!Array.isArray(v) || v.length > 4) return { error: 'bad_photos' };
+  const out = []; for (const x of v) { const img = dataImage(x, 260000); if (!img) return { error: 'bad_photos' }; out.push(img); }
+  return { photos: out };
+}
+export function listingView(r) {
+  let d = {}; try { d = JSON.parse(r.details || '{}'); } catch (e) {}
+  return { id: r.id, kind: r.kind, status: r.status, name: r.name, city: r.city, address: r.address, phone: r.phone, email: r.email, link: r.link, role: r.role, details: d,
+    ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
+}
+// The person's role inside a listing: owner (sent it, by email), manager (added by the owner) or null.
+export async function spaceRole(env, u, row) {
+  if (!u || !row) return null;
+  const em = String(u.email || '').toLowerCase();
+  if ((row.owner_email && row.owner_email === em) || (row.user_id && row.user_id === u.id)) return 'owner';
+  const m = await env.DB.prepare('SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, em).first();
+  return m ? 'manager' : null;
+}
+
+// ---------------------------------------------------------------- photos
+// A picture sent as a data URL: jpeg, png or webp only, and not larger than `max` characters.
+export function dataImage(v, max) {
+  const s = String(v || ''); if (s.length > max) return null;
+  return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(s) ? s : null;
 }
