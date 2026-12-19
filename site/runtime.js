@@ -45,6 +45,60 @@
     }
     return out;
   }
+
+  /* Burmese for the few strings that live in page templates as plain English (sidebar, Admin page).
+     Runs after every render, only when the page language is Burmese. Exact words are replaced; numbers and names are kept. */
+  var MY = {
+    'Settings': 'ဆက်တင်များ', '+ Add your school': '+ ကျောင်း (သို့) သင်တန်း ထည့်မယ်', 'About': 'အကြောင်း', 'Contact': 'ဆက်သွယ်ရန်', 'Privacy': 'ကိုယ်ရေးအချက်အလက်',
+    'Home': 'ပင်မ', 'School': 'ကျောင်း', 'Profile': 'ပရိုဖိုင်', 'Admin': 'စီမံခန့်ခွဲရေး', 'Teacher': 'ဆရာ/ဆရာမ', 'Student': 'ကျောင်းသား/ကျောင်းသူ', 'Tuition': 'သင်တန်း',
+    'Pyinnyar Admin': 'Pyinnyar စီမံခန့်ခွဲရေး', 'Pyin Nyar Admin': 'Pyin Nyar စီမံခန့်ခွဲရေး', 'Sign in with your admin email first.': 'စီမံခန့်ခွဲသူ အီးမေးလ်ဖြင့် အရင်ဝင်ပါ။', 'Go to Profile': 'ပရိုဖိုင်သို့ သွားမယ်',
+    'This account is not an admin.': 'ဤအကောင့်သည် စီမံခန့်ခွဲသူ မဟုတ်ပါ။', 'Log out': 'ထွက်မယ်', 'Could not load. Check your connection.': 'မဖွင့်နိုင်ပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ပါ။',
+    'Overview': 'အနှစ်ချုပ်', 'Schools & tuition': 'ကျောင်းနှင့် သင်တန်းများ', 'ID cards': 'မှတ်ပုံတင်ကတ်များ', 'Accounts': 'အကောင့်များ',
+    'Schools & tuition waiting': 'စောင့်ဆိုင်းနေသော ကျောင်း/သင်တန်းများ', 'ID cards waiting': 'စစ်ရန်စောင့်နေသော မှတ်ပုံတင်ကတ်များ', 'Approved schools & tuition': 'အတည်ပြုပြီး ကျောင်း/သင်တန်းများ',
+    'Teachers': 'ဆရာ/ဆရာမများ', 'Students': 'ကျောင်းသား/ကျောင်းသူများ', 'New accounts this week': 'ဤအပတ် အကောင့်သစ်များ', 'Rejected schools & tuition': 'ငြင်းပယ်ထားသော ကျောင်း/သင်တန်းများ',
+    'Waiting': 'စောင့်ဆိုင်းနေသည်', 'Approved': 'အတည်ပြုပြီး', 'Rejected': 'ငြင်းပယ်ပြီး', 'All': 'အားလုံး', 'waiting': 'စောင့်နေသည်', 'approved': 'အတည်ပြုပြီး', 'rejected': 'ငြင်းပယ်ပြီး',
+    'Note to the owner (sent by email if you reject)': 'ပိုင်ရှင်သို့ မှတ်ချက် (ငြင်းပယ်ပါက အီးမေးလ်ဖြင့် ပို့မည်)', 'Note to the person (shown to them if you reject)': 'သူတို့သို့ မှတ်ချက် (ငြင်းပယ်ပါက ပြမည်)',
+    'Nothing here.': 'ဤနေရာတွင် မရှိသေးပါ။', 'No photo on file.': 'ဓာတ်ပုံ မရှိပါ။', 'The newest 200 accounts.': 'နောက်ဆုံး အကောင့် ၂၀၀ ခု။',
+    'ID photos are private. Open one only when you are about to decide. After you approve or reject, the photo is deleted from our database.': 'မှတ်ပုံတင်ကတ် ဓာတ်ပုံများသည် ကိုယ်ပိုင်အချက်အလက် ဖြစ်သည်။ ဆုံးဖြတ်ရန်ရှိမှသာ ဖွင့်ကြည့်ပါ။ အတည်ပြု (သို့) ငြင်းပယ်ပြီးနောက် ဓာတ်ပုံကို ဒေတာဘေ့စ်မှ ဖျက်ပစ်မည်။',
+    'Show details': 'အသေးစိတ် ပြမယ်', 'Hide details': 'အသေးစိတ် ဖျောက်မယ်', 'Hide pictures': 'ဓာတ်ပုံ ဖျောက်မယ်', 'Edit details': 'အသေးစိတ် ပြင်မယ်', 'Approve and email': 'အတည်ပြုပြီး အီးမေးလ်ပို့မယ်',
+    'Reject': 'ငြင်းပယ်မယ်', 'Move back to waiting': 'စောင့်ဆိုင်းရန် ပြန်ထားမယ်', 'Save changes': 'ပြင်ဆင်ချက် သိမ်းမယ်', 'Cancel': 'မလုပ်တော့ပါ', 'Show ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ပြမယ်',
+    'Hide ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ဖျောက်မယ်', 'Approve': 'အတည်ပြုမယ်', 'Saved.': 'သိမ်းပြီးပါပြီ။', 'Moved back to waiting.': 'စောင့်ဆိုင်းရန် ပြန်ထားပြီးပါပြီ။', 'Could not update.': 'မပြင်နိုင်ပါ။',
+    'Approved. The owner was emailed.': 'အတည်ပြုပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Approved. Email could not be sent, tell them yourself.': 'အတည်ပြုပြီးပါပြီ။ အီးမေးလ် မပို့နိုင်ပါ၊ ကိုယ်တိုင် အသိပေးပါ။',
+    'Rejected. The owner was emailed.': 'ငြင်းပယ်ပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Rejected.': 'ငြင်းပယ်ပြီးပါပြီ။',
+    'Owner name': 'ပိုင်ရှင်အမည်', 'Owner sign-in email': 'ပိုင်ရှင် ဝင်သည့် အီးမေးလ်', 'Name': 'အမည်', 'City': 'မြို့', 'Address': 'လိပ်စာ', 'Phone': 'ဖုန်း', 'Public email': 'အများမြင် အီးမေးလ်',
+    'Website or Facebook': 'ဝက်ဘ်ဆိုက် (သို့) Facebook', 'Days and times': 'ရက်နှင့်အချိန်', 'Other (written by the owner)': 'အခြား (ပိုင်ရှင် ရေးထားသည်)', 'Fees': 'ကျောင်းလခ', 'Description': 'အကြောင်းအရာ',
+    'Type (public or private)': 'အမျိုးအစား (public သို့ private)', 'Levels (kg, primary, middle, high)': 'အဆင့်များ (kg, primary, middle, high)', 'Held (person, online, both)': 'ပုံစံ (person, online, both)',
+    'Grades (kg, 1 to 12)': 'အတန်းများ (kg, 1 မှ 12)'
+  };
+  var MYKEYS = { 'Name': 'အမည်', 'City': 'မြို့', 'Address': 'လိပ်စာ', 'Phone': 'ဖုန်း', 'Public email': 'အများမြင် အီးမေးလ်', 'Link': 'လင့်ခ်', 'Type': 'အမျိုးအစား', 'Levels': 'အဆင့်များ', 'Teaches': 'သင်ကြားသည်များ',
+    'Held': 'ပုံစံ', 'Subjects': 'ဘာသာရပ်များ', 'Grades': 'အတန်းများ', 'Schedule': 'အချိန်ဇယား', 'Teachers': 'ဆရာ/ဆရာမများ', 'Other': 'အခြား', 'Fees': 'ကျောင်းလခ', 'About': 'အကြောင်း', 'Pictures': 'ဓာတ်ပုံများ', 'Account': 'အကောင့်' };
+  function trMy(t) {
+    if (MY[t]) return MY[t];
+    if (/^Pyin ?[Nn]yar ပညာ/.test(t)) return null;
+    var m;
+    if ((m = /^(.*) \((\d+)\)$/.exec(t)) && MY[m[1]]) return MY[m[1]] + ' (' + m[2] + ')';
+    if ((m = /^Show pictures \((\d+)\)$/.exec(t))) return 'ဓာတ်ပုံ ပြမယ် (' + m[1] + ')';
+    if ((m = /^Approve (\d+) days$/.exec(t))) return m[1] + ' ရက် အတည်ပြုမယ်';
+    if ((m = /^Could not save: (.+)\. Check the fields\.$/.exec(t))) return 'မသိမ်းနိုင်ပါ: ' + m[1] + '။ ကွက်လပ်များကို စစ်ပါ။';
+    if ((m = /^Note sent: (.*)$/.exec(t))) return 'ပို့ထားသော မှတ်ချက်: ' + m[1];
+    if ((m = /^([A-Za-z ]+): (.*)$/.exec(t)) && MYKEYS[m[1]]) return MYKEYS[m[1]] + ': ' + m[2];
+    if (/ · (sent|joined|by) | · ID: /.test(t) || /^(School|Tuition|Teacher|Student) · /.test(t)) {
+      return t.replace(/^School · /, 'ကျောင်း · ').replace(/^Tuition · /, 'သင်တန်း · ').replace(/^Teacher · /, 'ဆရာ/ဆရာမ · ').replace(/^Student · /, 'ကျောင်းသား/ကျောင်းသူ · ')
+        .replace(' · sent ', ' · ပို့သည့်ရက် ').replace(' · by ', ' · ပို့သူ ').replace(' · joined ', ' · ဝင်သည့်ရက် ').replace(' · ID: waiting', ' · မှတ်ပုံတင်: စောင့်နေသည်')
+        .replace(' · ID: not added', ' · မှတ်ပုံတင်: မထည့်ရသေးပါ').replace(' · ID: approved', ' · မှတ်ပုံတင်: အတည်ပြုပြီး').replace(' · ID: rejected', ' · မှတ်ပုံတင်: ငြင်းပယ်ပြီး');
+    }
+    return null;
+  }
+  function applyI18n(root, lang) {
+    if (lang !== 'my') return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    for (var i = 0; i < list.length; i++) {
+      var node = list[i], raw = node.nodeValue, t = raw.trim();
+      if (!t || !/[A-Za-z]/.test(t) || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(node.parentNode.nodeName)) continue;
+      var r = trMy(t); if (r && r !== t) node.nodeValue = raw.replace(t, r);
+    }
+  }
   function DCLogic(props) { this.props = props || {}; this.state = {}; this.__mounted = false; }
   DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render && !this.__quiet) this.__render(); };
   window.DCLogic = DCLogic;
@@ -83,6 +137,7 @@
         handlers = []; inst.__dirty = false; var vals = inst.renderVals();
         root.innerHTML = render(tree, vals, handlers);
         fixLinks(root);
+        applyI18n(root, inst.state.lang);
         var sels = root.querySelectorAll('select[value]'); for (var k = 0; k < sels.length; k++) sels[k].value = sels[k].getAttribute('value');
         var tas = root.querySelectorAll('textarea[value]'); for (var q = 0; q < tas.length; q++) tas[q].value = tas[q].getAttribute('value');
         var nodes = root.querySelectorAll('*'); for (var key in scr) { var el = key.charAt(0) === '#' ? nodes[+key.slice(1)] : document.getElementById(key); if (el) { el.scrollLeft = scr[key][0]; el.scrollTop = scr[key][1]; } }

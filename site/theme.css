@@ -79,9 +79,6 @@ button:active, a.py-set-row:active, nav[aria-label="Main"] a:active, .py-set-car
   animation: py-ripple-wave 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   z-index: 2;
 }
-html[data-theme="dark"] .py-ripple {
-  background: rgba(255, 255, 255, 0.22);
-}
 
 /* Site-wide readability & anti-cramping spacing (especially for Myanmar script) */
 #root p, #root li {
@@ -124,12 +121,6 @@ html[data-theme="dark"] .py-ripple {
   border-radius: 999px;
   background: #167A3C;
   animation: py-slide 1.1s ease-in-out infinite;
-}
-html[data-theme="dark"] .py-loader {
-  background: #22382B;
-}
-html[data-theme="dark"] .py-loader::after {
-  background: #62D48B;
 }
 
 /* Eye-friendly modern light mode canvas (soft off-white reduces glare & eye strain) */
@@ -206,234 +197,6 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
   border-radius: 12px;
   background: #FFFFFF;
   overflow: hidden;
-}
-
-/* Dark mode overrides */
-html[data-theme="dark"] {
-  color-scheme: dark;
-  background: #072413 !important;
-}
-html[data-theme="dark"] body {
-  background: #072413 !important;
-  color: #E8F3EC !important;
-}
-html[data-theme="dark"] a {
-  color: #62D48B;
-}
-html[data-theme="dark"] a:hover {
-  color: #8FE4AC;
-}
-
-/* Root page wrapper and main surfaces */
-html[data-theme="dark"] #root > div,
-html[data-theme="dark"] #root > div[style*="background:#FFFFFF"],
-html[data-theme="dark"] #root > div[style*="background: #FFFFFF"] {
-  background: #0D1611 !important;
-  color: #E8F3EC !important;
-}
-
-/* Header, safe-area bar, footer */
-html[data-theme="dark"] header,
-html[data-theme="dark"] div[aria-hidden="true"][style*="background:#0B3D20"] {
-  background: #072413 !important;
-}
-html[data-theme="dark"] footer,
-html[data-theme="dark"] div[style*="height:78px"][style*="background:#0F3D22"] {
-  background: #072413 !important;
-  color: #E8F3EC !important;
-}
-html[data-theme="dark"] footer a {
-  color: #CFEBD8 !important;
-}
-
-/* Bottom navigation bar */
-html[data-theme="dark"] nav[aria-label="Main"] {
-  background: #101B15 !important;
-  border-top-color: #253D2F !important;
-}
-html[data-theme="dark"] nav[aria-label="Main"] a {
-  color: #8FA897 !important;
-}
-html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
-  color: #62D48B !important;
-  border-top-color: #62D48B !important;
-}
-
-/* Generic light card/container backgrounds */
-html[data-theme="dark"] [style*="background:#FFFFFF"]:not(button[style*="background:#167A3C"]),
-html[data-theme="dark"] [style*="background: #FFFFFF"]:not(button[style*="background:#167A3C"]),
-html[data-theme="dark"] [style*="background:#FFF;"],
-html[data-theme="dark"] [style*="background:#fff"] {
-  background: #142119 !important;
-}
-
-/* Soft tinted light surfaces */
-html[data-theme="dark"] [style*="background:#F4F9F5"],
-html[data-theme="dark"] [style*="background:#F6FBF8"],
-html[data-theme="dark"] [style*="background:#F4F6F5"],
-html[data-theme="dark"] [style*="background:#EEEEEE"] {
-  background: #1A2B21 !important;
-}
-html[data-theme="dark"] [style*="background:#EAF6EE"],
-html[data-theme="dark"] [style*="background:#E3EFE7"],
-html[data-theme="dark"] [style*="background:#F4FBF6"] {
-  background: #173323 !important;
-  color: #B6ECC8 !important;
-}
-html[data-theme="dark"] [style*="border:1px solid #C2E5CD"] {
-  border-color: #2E5B3F !important;
-}
-html[data-theme="dark"] img[src="assets/logo-dad8046ac8.png"] {
-  content: url("assets/logo-0ea17f866e.png");
-}
-
-/* Status badges */
-html[data-theme="dark"] [style*="background:#FFF3D6"] {
-  background: #3A2B0D !important;
-  color: #FFD98A !important;
-}
-html[data-theme="dark"] [style*="background:#FBE9E7"] {
-  background: #3B1A18 !important;
-  color: #FFB4AB !important;
-}
-html[data-theme="dark"] [style*="background:#E8EEF8"] {
-  background: #1A2942 !important;
-  color: #B3CEFF !important;
-}
-
-/* Preserve white text on solid green/red buttons */
-html[data-theme="dark"] [style*="background:#167A3C"],
-html[data-theme="dark"] [style*="background:#145A30"],
-html[data-theme="dark"] [style*="background:#0F5A2B"] {
-  color: #FFFFFF !important;
-}
-html[data-theme="dark"] [style*="background:#167A3C"] {
-  background: #1B8F47 !important;
-}
-
-/* Keep solid dark-green hero banners rich green */
-html[data-theme="dark"] [style*="background:#0B3D20"],
-html[data-theme="dark"] [style*="background:#0F3D22"] {
-  background: #0B351D !important;
-  color: #E8F3EC !important;
-}
-html[data-theme="dark"] [style*="background:#0B3D20"] a,
-html[data-theme="dark"] [style*="background:#0F3D22"] a {
-  color: #A8E6BC;
-}
-
-/* Text colors on dark backgrounds */
-html[data-theme="dark"] h1,
-html[data-theme="dark"] h2,
-html[data-theme="dark"] h3,
-html[data-theme="dark"] [style*="color:#0B3D20"],
-html[data-theme="dark"] [style*="color:#0F3D22"],
-html[data-theme="dark"] [style*="color:#1A2B20"],
-html[data-theme="dark"] [style*="color:#2F4A39"],
-html[data-theme="dark"] [style*="color:#444444"] {
-  color: #E8F3EC !important;
-}
-html[data-theme="dark"] [style*="color:#4A5A50"],
-html[data-theme="dark"] [style*="color:#5A6A60"],
-html[data-theme="dark"] [style*="color:#6B7B70"] {
-  color: #9FB5A7 !important;
-}
-html[data-theme="dark"] [style*="color:#167A3C"],
-html[data-theme="dark"] [style*="color:#0F5A2B"] {
-  color: #62D48B !important;
-}
-html[data-theme="dark"] [style*="color:#B3261E"] {
-  color: #FF8A80 !important;
-}
-html[data-theme="dark"] [style*="color:#7A4B00"],
-html[data-theme="dark"] [style*="color:#5A3A00"] {
-  color: #FFD98A !important;
-}
-html[data-theme="dark"] [style*="color:#1F3A6B"] {
-  color: #B3CEFF !important;
-}
-
-/* Re-apply white text for elements with dark solid backgrounds */
-html[data-theme="dark"] button[style*="background:#167A3C"],
-html[data-theme="dark"] a[style*="background:#167A3C"],
-html[data-theme="dark"] button[style*="background:#B3261E"],
-html[data-theme="dark"] a[style*="background:#B3261E"],
-html[data-theme="dark"] button[style*="background:#1B8F47"],
-html[data-theme="dark"] a[style*="background:#1B8F47"] {
-  color: #FFFFFF !important;
-}
-
-/* Borders */
-html[data-theme="dark"] [style*="border:1px solid #D5E6DA"],
-html[data-theme="dark"] [style*="border:1px solid #BFE0CA"],
-html[data-theme="dark"] [style*="border:2px solid #BFE0CA"],
-html[data-theme="dark"] [style*="border:1px solid #E6F0E9"],
-html[data-theme="dark"] [style*="border:1px solid #CFEBD8"],
-html[data-theme="dark"] [style*="border:1px dashed #6B7B70"] {
-  border-color: #2B4635 !important;
-}
-html[data-theme="dark"] [style*="border-top:1px solid #D5E6DA"],
-html[data-theme="dark"] [style*="border-top:1px solid #E6F0E9"] {
-  border-top-color: #2B4635 !important;
-}
-html[data-theme="dark"] [style*="border-bottom:1px solid #E6F0E9"],
-html[data-theme="dark"] [style*="border-bottom:1px solid #D5E6DA"] {
-  border-bottom-color: #2B4635 !important;
-}
-html[data-theme="dark"] [style*="border:2px solid #167A3C"] {
-  border-color: #39A962 !important;
-}
-html[data-theme="dark"] [style*="border:2px solid #B3261E"] {
-  border-color: #E05A50 !important;
-}
-
-/* Inputs, selects, textareas */
-html[data-theme="dark"] input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
-html[data-theme="dark"] textarea,
-html[data-theme="dark"] select {
-  background: #101A14 !important;
-  color: #E8F3EC !important;
-  border-color: #2E4D3A !important;
-}
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder {
-  color: #7E9687 !important;
-}
-
-/* Menus & dropdowns */
-html[data-theme="dark"] [role="menu"] {
-  background: #16241C !important;
-  border: 1px solid #2B4635 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
-}
-html[data-theme="dark"] [role="menu"] button,
-html[data-theme="dark"] [role="menu"] label {
-  color: #E8F3EC !important;
-}
-
-/* Settings components in dark mode */
-html[data-theme="dark"] .py-set-card {
-  background: #142119;
-  border-color: #2B4635;
-}
-html[data-theme="dark"] .py-set-row {
-  color: #E8F3EC;
-}
-html[data-theme="dark"] .py-toggle {
-  background: #2C4335;
-}
-html[data-theme="dark"] .py-toggle[aria-checked="true"] {
-  background: #28A75A;
-}
-
-/* Focus outline */
-html[data-theme="dark"] a:focus-visible,
-html[data-theme="dark"] button:focus-visible,
-html[data-theme="dark"] select:focus-visible,
-html[data-theme="dark"] input:focus-visible,
-html[data-theme="dark"] textarea:focus-visible {
-  outline-color: #62D48B !important;
-  box-shadow: 0 0 0 2px #0D1611 !important;
 }
 
 /* =====================================================================
@@ -596,20 +359,6 @@ html[data-theme="dark"] textarea:focus-visible {
     border-left: 3px solid #167A3C !important;
   }
 
-  /* Desktop sidebar in dark mode */
-  html[data-theme="dark"] nav[aria-label="Main"] {
-    background: #0E1812 !important;
-    border-right-color: #253D2F !important;
-  }
-  html[data-theme="dark"] nav[aria-label="Main"] a:hover,
-  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
-    background: #173323 !important;
-    color: #E8F3EC !important;
-  }
-  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
-    border-left-color: #62D48B !important;
-  }
-
   /* Multi-column responsive grids for card rows on desktop Home */
   #sponsored-schools > div,
   #sponsored-classes > div {
@@ -689,11 +438,6 @@ html[data-theme="dark"] textarea:focus-visible {
     background: #0F5A2B !important;
     color: #FFFFFF !important;
   }
-  html[data-theme="dark"] nav[aria-label="Main"] a.py-desk-add-btn,
-  html[data-theme="dark"] .py-desk-add-btn {
-    background: #1B8F47 !important;
-    color: #FFFFFF !important;
-  }
 
   /* Desktop Settings & cards hover polish */
   .py-set-card {
@@ -709,8 +453,71 @@ html[data-theme="dark"] textarea:focus-visible {
   a.py-set-row:hover {
     background: #F4F9F5;
   }
-  html[data-theme="dark"] button.py-set-row:hover,
-  html[data-theme="dark"] a.py-set-row:hover {
-    background: #1A2B21;
-  }
 }
+
+
+/* =====================================================================
+ * Shared polish (light + dark): profile photo badge, motion, Burmese comfort
+ * ===================================================================== */
+/* The "+" badge on the profile photo hangs outside the circle, so the button must not clip it */
+button[style*="width:68px;height:68px"] { overflow: visible !important; }
+
+/* Gentle, fluid motion */
+html { scroll-behavior: smooth; }
+@keyframes py-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#root > div > main, #root > div > section { animation: py-rise 0.32s ease both; }
+a, button, input, textarea, select { transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease; }
+#row-schools > div, #row-tgrade > div, #row-tsub > div, #row-texam > div, #row-thobby > div,
+#sponsored-schools button, #sponsored-classes button { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+@media (hover: hover) {
+  #row-schools > div:hover, #row-tgrade > div:hover, #row-tsub > div:hover, #row-texam > div:hover, #row-thobby > div:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(11, 61, 32, 0.12);
+    border-color: #A8D8B8 !important;
+  }
+  html[data-theme="dark"] #row-schools > div:hover, html[data-theme="dark"] #row-tgrade > div:hover, html[data-theme="dark"] #row-tsub > div:hover,
+  html[data-theme="dark"] #row-texam > div:hover, html[data-theme="dark"] #row-thobby > div:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); border-color: #3E9F64 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #root > div > main, #root > div > section { animation: none; }
+  * { transition: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+ * Burmese comfort: roomier lines, larger small text, no clipped words.
+ * Burmese letters stack marks above and below the line, so they need more
+ * height and a little more size than Latin text.
+ * ------------------------------------------------------------------- */
+html[lang="my"] body { letter-spacing: 0.01em; word-break: normal; }
+html[lang="my"] #root :is(div, span, label, small, a, li, p, td, th, summary):not(svg *) { line-height: 1.9 !important; }
+html[lang="my"] #root :is(h1, h2, h3) { line-height: 1.75 !important; letter-spacing: 0 !important; }
+html[lang="my"] #root :is(button, [role="tab"], input, select, textarea) { line-height: 1.6 !important; letter-spacing: 0.01em; }
+html[lang="my"] #root [style*="font-size:10px"], html[lang="my"] #root [style*="font-size:11px"] { font-size: 13px !important; }
+html[lang="my"] #root [style*="font-size:12px"] { font-size: 14px !important; }
+html[lang="my"] #root [style*="font-size:13px"] { font-size: 15px !important; }
+html[lang="my"] #root [style*="font-size:14px"] { font-size: 15.5px !important; }
+html[lang="my"] #root [style*="font-size:15px"] { font-size: 16px !important; }
+html[lang="my"] #root main { gap: 20px !important; }
+html[lang="my"] #root :is(p, li) { margin-bottom: 10px; }
+/* long words wrap instead of being cut */
+html[lang="my"] #root :is(div, span, a, button, label, h1, h2, h3, p, li) { overflow-wrap: anywhere; }
+/* chips and buttons grow with their text */
+html[lang="my"] #root button[style*="height:42px"], html[lang="my"] #root button[style*="height:38px"],
+html[lang="my"] #root button[style*="height:40px"], html[lang="my"] #root button[style*="height:44px"] {
+  height: auto !important; min-height: 44px; padding-top: 6px !important; padding-bottom: 6px !important; white-space: normal !important;
+}
+html[lang="my"] #root :is(a, button)[style*="height:46px"], html[lang="my"] #root :is(a, button)[style*="height:48px"],
+html[lang="my"] #root :is(a, button)[style*="height:52px"], html[lang="my"] #root :is(a, button)[style*="height:56px"] {
+  height: auto !important; min-height: 48px; padding-top: 8px !important; padding-bottom: 8px !important; white-space: normal !important; text-align: center;
+}
+/* cards: names and details may wrap, card grows (all cards in a row stay equal) */
+html[lang="my"] #row-schools > div, html[lang="my"] #row-tgrade > div, html[lang="my"] #row-tsub > div,
+html[lang="my"] #row-texam > div, html[lang="my"] #row-thobby > div { height: auto !important; min-height: 228px !important; }
+html[lang="my"] #row-schools > div *, html[lang="my"] #row-tgrade > div *, html[lang="my"] #row-tsub > div *,
+html[lang="my"] #row-texam > div *, html[lang="my"] #row-thobby > div *, html[lang="my"] #sponsored-schools button *, html[lang="my"] #sponsored-classes button * { white-space: normal !important; }
+/* bottom bar / sidebar labels */
+html[lang="my"] nav[aria-label="Main"] a { height: auto !important; min-height: 62px; padding-top: 6px; padding-bottom: 6px; text-align: center; }
+html[lang="my"] nav[aria-label="Main"] a span { font-size: 12.5px !important; line-height: 1.5 !important; }
+html[lang="my"] input, html[lang="my"] textarea { font-size: 16px !important; }
+html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-tgrade *):not(#row-tsub *):not(#row-texam *):not(#row-thobby *) { white-space: normal !important; }

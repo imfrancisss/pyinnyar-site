@@ -1,0 +1,166 @@
+/* Pyinnyar dark mode: one calm palette used everywhere (loaded after theme.css).
+ * Only active when html[data-theme="dark"] is set (Profile -> Settings -> Dark mode). */
+html[data-theme="dark"] {
+  color-scheme: dark !important;
+  --py-bg: #0C130F;        /* page canvas */
+  --py-surface: #131D17;   /* cards, menus, bars */
+  --py-raised: #1A2820;    /* chips, soft panels, inputs */
+  --py-band: #0F2A1B;      /* header, hero, footer: one deep green */
+  --py-line: #26392D;
+  --py-text: #E7F0EA;
+  --py-muted: #A2B7AA;
+  --py-faint: #7C9284;
+  --py-brand: #1B8F47;     /* filled buttons */
+  --py-accent: #5FD08A;    /* green text and outlines */
+  --py-mint: #A8E6BC;
+  background: var(--py-bg) !important;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] #root > div {
+  background: var(--py-bg) !important;
+  color: var(--py-text) !important;
+}
+html[data-theme="dark"] a { color: var(--py-accent); }
+html[data-theme="dark"] a:hover { color: #8FE4AC; }
+
+/* ---- surfaces ---- */
+html[data-theme="dark"] [style*="background:#FFFFFF"],
+html[data-theme="dark"] [style*="background: #FFFFFF"] {
+  background: var(--py-surface) !important;
+}
+html[data-theme="dark"] [style*="background:#F4F9F5"],
+html[data-theme="dark"] [style*="background:#F6FBF8"],
+html[data-theme="dark"] [style*="background:#F4FBF6"],
+html[data-theme="dark"] [style*="background:#F4FAF6"],
+html[data-theme="dark"] [style*="background:#F4F6F5"],
+html[data-theme="dark"] [style*="background:#EAF6EE"],
+html[data-theme="dark"] [style*="background:#E3EFE7"] {
+  background: var(--py-raised) !important;
+  color: var(--py-text) !important;
+}
+/* one deep green for every band: header, hero, footer, spacer under the footer, avatar */
+html[data-theme="dark"] header,
+html[data-theme="dark"] footer,
+html[data-theme="dark"] [style*="background:#0B3D20"],
+html[data-theme="dark"] [style*="background:#0F3D22"] {
+  background: var(--py-band) !important;
+}
+html[data-theme="dark"] footer a,
+html[data-theme="dark"] [style*="background:#0B3D20"] a,
+html[data-theme="dark"] [style*="background:#0F3D22"] a { color: var(--py-mint) !important; }
+html[data-theme="dark"] [style*="background:#0B3D20"] { color: #E7F0EA; }
+html[data-theme="dark"] [style*="background:#145A30"] { background: #174A2B !important; }
+/* filled green buttons and selected chips */
+html[data-theme="dark"] [style*="background:#167A3C"] {
+  background: var(--py-brand) !important;
+  color: #FFFFFF !important;
+  border-color: var(--py-brand) !important;
+}
+/* mint buttons (Search, Apply) stay mint with dark text */
+html[data-theme="dark"] [style*="background:#A8E6BC"] {
+  background: var(--py-mint) !important;
+  color: #0B3D20 !important;
+}
+/* status chips keep their meaning */
+html[data-theme="dark"] [style*="background:#FFF3D6"] { background: #3A2B0D !important; color: #FFD98A !important; }
+html[data-theme="dark"] [style*="background:#FBE9E7"] { background: #3B1A18 !important; color: #FFB4AB !important; }
+html[data-theme="dark"] [style*="background:#E8EEF8"] { background: #1A2942 !important; color: #B3CEFF !important; }
+
+/* ---- text ---- */
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3,
+html[data-theme="dark"] [style*="color:#0B3D20"],
+html[data-theme="dark"] [style*="color:#0F3D22"],
+html[data-theme="dark"] [style*="color:#1A2B20"],
+html[data-theme="dark"] [style*="color:#2F4A39"] { color: var(--py-text) !important; }
+html[data-theme="dark"] [style*="color:#4A5A50"],
+html[data-theme="dark"] [style*="color:#5A6A60"] { color: var(--py-muted) !important; }
+html[data-theme="dark"] [style*="color:#7E9687"],
+html[data-theme="dark"] [style*="color:#6B7B70"] { color: var(--py-faint) !important; }
+html[data-theme="dark"] [style*="color:#167A3C"],
+html[data-theme="dark"] [style*="color:#0F5A2B"] { color: var(--py-accent) !important; }
+html[data-theme="dark"] [style*="color:#B3261E"] { color: #FF8A80 !important; }
+html[data-theme="dark"] [style*="color:#7A4B00"], html[data-theme="dark"] [style*="color:#5A3A00"] { color: #FFD98A !important; }
+html[data-theme="dark"] [style*="color:#1F3A6B"] { color: #B3CEFF !important; }
+html[data-theme="dark"] [style*="color:#CFEBD8"], html[data-theme="dark"] [style*="color:#A8E6BC"] { color: var(--py-mint) !important; }
+html[data-theme="dark"] [style*="color:#FFFFFF"] { color: #FFFFFF !important; }
+/* text on the filled/mint buttons wins over the generic text rules above */
+html[data-theme="dark"] [style*="background:#167A3C"] * { color: inherit; }
+
+/* ---- lines ---- */
+html[data-theme="dark"] [style*="#D5E6DA"], html[data-theme="dark"] [style*="#BFE0CA"],
+html[data-theme="dark"] [style*="#E6F0E9"], html[data-theme="dark"] [style*="#E3EFE7"],
+html[data-theme="dark"] [style*="#DCE8DF"], html[data-theme="dark"] [style*="#C2E5CD"],
+html[data-theme="dark"] [style*="#CFE3D6"] { border-color: var(--py-line) !important; }
+html[data-theme="dark"] [style*="border:2px solid #167A3C"],
+html[data-theme="dark"] [style*="border:2px dashed #167A3C"],
+html[data-theme="dark"] [style*="border:2px solid #A8E6BC"] { border-color: #3E9F64 !important; }
+html[data-theme="dark"] [style*="background:#167A3C"][style*="border"] { border-color: var(--py-brand) !important; }
+html[data-theme="dark"] [style*="border:2px solid #FFFFFF"] { border-color: var(--py-bg) !important; }
+html[data-theme="dark"] [style*="border:2px solid #B3261E"] { border-color: #E05A50 !important; }
+html[data-theme="dark"] [style*="border-left:3px solid #167A3C"] { border-left-color: var(--py-accent) !important; }
+html[data-theme="dark"] hr { border-color: var(--py-line); }
+
+/* ---- forms ---- */
+html[data-theme="dark"] input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: var(--py-raised) !important;
+  color: var(--py-text) !important;
+  border-color: #2F4A3A !important;
+}
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: var(--py-faint) !important; }
+html[data-theme="dark"] input:focus, html[data-theme="dark"] textarea:focus, html[data-theme="dark"] select:focus {
+  border-color: var(--py-accent) !important;
+}
+html[data-theme="dark"] option { background: #131D17; color: #E7F0EA; }
+html[data-theme="dark"] a:focus-visible, html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] input:focus-visible, html[data-theme="dark"] textarea:focus-visible, html[data-theme="dark"] select:focus-visible {
+  outline-color: var(--py-accent) !important;
+  box-shadow: 0 0 0 2px var(--py-bg) !important;
+}
+
+/* ---- navigation ---- */
+html[data-theme="dark"] nav[aria-label="Main"] {
+  background: var(--py-surface) !important;
+  border-color: var(--py-line) !important;
+}
+html[data-theme="dark"] nav[aria-label="Main"] a { color: var(--py-faint) !important; }
+html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] { color: var(--py-accent) !important; border-top-color: var(--py-accent) !important; }
+html[data-theme="dark"] [role="menu"] {
+  background: var(--py-surface) !important;
+  border: 1px solid var(--py-line) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] [role="menu"] button, html[data-theme="dark"] [role="menu"] label { color: var(--py-text) !important; }
+html[data-theme="dark"] [role="menu"] button:hover, html[data-theme="dark"] [role="menu"] label:hover { background: var(--py-raised) !important; }
+
+/* ---- settings page pieces ---- */
+html[data-theme="dark"] .py-set-card { background: var(--py-surface) !important; border-color: var(--py-line) !important; box-shadow: none !important; }
+html[data-theme="dark"] .py-set-row { color: var(--py-text) !important; }
+html[data-theme="dark"] .py-toggle { background: #2C4335 !important; }
+html[data-theme="dark"] .py-toggle[aria-checked="true"] { background: #28A75A !important; }
+html[data-theme="dark"] .py-ripple { background: rgba(255, 255, 255, 0.22); }
+html[data-theme="dark"] .py-loader { background: #22382B; }
+html[data-theme="dark"] .py-loader::after { background: var(--py-accent); }
+html[data-theme="dark"] img[src*="logo-dad8046ac8"] { content: url("assets/logo-0ea17f866e.png"); }
+/* photos and ID images keep their own look but get a soft frame */
+html[data-theme="dark"] img { border-color: var(--py-line); }
+html[data-theme="dark"] ::selection { background: #1F6B3E; color: #fff; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2C4335; border-radius: 8px; }
+
+/* ---- desktop sidebar ---- */
+@media (min-width: 960px) {
+  html[data-theme="dark"] nav[aria-label="Main"] { background: #0F1812 !important; border-right-color: var(--py-line) !important; }
+  html[data-theme="dark"] nav[aria-label="Main"] a:hover,
+  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] { background: #173323 !important; color: var(--py-text) !important; }
+  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] { border-left-color: var(--py-accent) !important; }
+  html[data-theme="dark"] nav[aria-label="Main"] a.py-desk-add-btn, html[data-theme="dark"] .py-desk-add-btn { background: var(--py-brand) !important; color: #FFFFFF !important; }
+  html[data-theme="dark"] button.py-set-row:hover, html[data-theme="dark"] a.py-set-row:hover { background: var(--py-raised) !important; }
+}
+
+/* Keep dark text on mint buttons (Search, Apply): must come after the generic text rules */
+html[data-theme="dark"] [style*="background:#A8E6BC"],
+html[data-theme="dark"] [style*="background:#A8E6BC"] * { color: #0B3D20 !important; }
+html[data-theme="dark"] body a[style*="background:#A8E6BC"], html[data-theme="dark"] body button[style*="background:#A8E6BC"],
+html[data-theme="dark"] body a[style*="background:#A8E6BC"] *, html[data-theme="dark"] body button[style*="background:#A8E6BC"] * { color: #0B3D20 !important; }
