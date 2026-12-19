@@ -25,6 +25,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 <section style="border:1px solid #D5E6DA;border-radius:14px;padding:20px 18px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
 <span style="width:88px;height:88px;border-radius:44px;background:#0B3D20;color:#A8E6BC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:36px;line-height:88px;overflow:hidden"><sc-if value="{{hasAvatar}}"><img src="{{avatar}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{noAvatar}}">{{initial}}</sc-if></span>
 <h1 style="margin:0;font-size:24px;line-height:36px;color:#0B3D20;overflow-wrap:anywhere">{{name}}</h1>
+<sc-if value="{{hasUsername}}"><div style="font-size:14px;line-height:20px;color:#167A3C;font-weight:700">@{{username}}</div></sc-if>
+<sc-if value="{{hasPhone}}"><div style="font-size:14px;line-height:22px;color:#4A5A50">{{phone}}</div></sc-if>
 <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
 <span style="display:inline-block;height:28px;line-height:28px;padding:0 12px;border-radius:999px;background:#EAF6EE;color:#0F3D22;font-size:12px;font-weight:700">{{roleLabel}}</span>
 <sc-if value="{{idVerified}}"><span style="display:inline-block;height:28px;line-height:28px;padding:0 12px;border-radius:999px;background:#EAF6EE;color:#167A3C;font-size:12px;font-weight:700">&#10003; {{t.idOk}}</span></sc-if>
@@ -95,9 +97,9 @@ class Component extends DCLogic {
   renderVals() {
     const my = this.state.lang === 'my'; const lq = this._lq(); const p = this.state.profile; const teacher = !!p && p.role === 'teacher';
     const EN = { back: 'Back to Profile', loading: 'Loading profile...', notFound: 'This public profile could not be found.', idOk: 'ID verified', emailOk: 'Email verified',
-      publicNote: 'Public profile — your email address, phone number, and ID photo are always kept private.', goal: 'Learning goal', copy: 'Copy public profile link', copied: 'Link copied! Share it with teachers or anyone.' };
+      publicNote: 'Public profile — your email address and ID card photo are kept private here.', goal: 'Learning goal', copy: 'Copy public profile link', copied: 'Link copied! Share it with teachers or anyone.' };
     const MY = { back: 'ပရိုဖိုင်သို့ ပြန်မည်', loading: 'ပရိုဖိုင် ဖွင့်နေသည်...', notFound: 'ဤအများမြင် ပရိုဖိုင်ကို မတွေ့ပါ။', idOk: 'မှတ်ပုံတင် စစ်ပြီး', emailOk: 'အီးမေးလ် အတည်ပြုပြီး',
-      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်၊ ဖုန်းနံပါတ်နှင့် မှတ်ပုံတင်ပုံများကို အမြဲတမ်း လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမည်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။' };
+      publicNote: 'အများမြင် ပရိုဖိုင် — သင့်အီးမေးလ်နှင့် မှတ်ပုံတင်ပုံများကို ဤနေရာတွင် လျှို့ဝှက်ထားပါသည်။', goal: 'ပညာရေးရည်မှန်းချက်', copy: 'အများမြင် ပရိုဖိုင်လင့်ခ် ကူးမည်', copied: 'လင့်ခ်ကူးပြီးပါပြီ။ ဆရာ/ဆရာမများထံ မျှဝေနိုင်ပါသည်။' };
     const t = my ? MY : EN;
     return {
       nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
@@ -108,6 +110,8 @@ class Component extends DCLogic {
       setEn: () => { this._saveLang('en'); this.setState({ lang: 'en', langOpen: false }); },
       t: t, loading: !!this.state.loading, notFound: !this.state.loading && !!this.state.notFound, ready: !this.state.loading && !!p,
       name: p ? p.name : '', initial: p && p.name ? Array.from(p.name)[0] : '',
+      hasUsername: !!(p && p.username), username: p && p.username ? p.username : '',
+      hasPhone: !!(p && p.phone), phone: p && p.phone ? p.phone : '',
       hasAvatar: !!(p && p.avatar), noAvatar: !(p && p.avatar), avatar: p && p.avatar ? p.avatar : '',
       roleLabel: teacher ? (my ? 'ဆရာ/ဆရာမ' : 'Teacher') : (my ? 'ကျောင်းသား/ကျောင်းသူ' : 'Student'),
       idVerified: !!(p && p.idVerified), emailVerified: !!(p && p.emailVerified),
