@@ -3,6 +3,21 @@
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
+/* Eye-friendly modern light mode canvas (soft off-white reduces glare & eye strain) */
+html:not([data-theme="dark"]) #root > div[style*="background:#FFFFFF"],
+html:not([data-theme="dark"]) #root > div[style*="background: #FFFFFF"] {
+  background: #F6F9F7 !important;
+}
+html:not([data-theme="dark"]) .py-set-card {
+  border-color: #DCE8DF;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(11, 61, 32, 0.04);
+}
+html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
+  border-color: #DCE8DF !important;
+  box-shadow: 0 1px 4px rgba(11, 61, 32, 0.03);
+}
+
 /* Toggle switch component */
 .py-desk-only {
   display: none;
