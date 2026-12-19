@@ -36,7 +36,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 <option value="{{o.v}}">{{o.label}}</option>
 </sc-for>
 </select></sc-if>
-<button type="button" disabled="{{noCity}}" onClick="{{startApp}}" style="{{contStyle}}">{{t.cityBtn}}</button>
+<button type="button" data-city-continue disabled="{{noCity}}" onClick="{{startApp}}" style="{{contStyle}}">{{t.cityBtn}}</button>
 </div>
 </div>
 </sc-if>
@@ -313,7 +313,7 @@ class Component extends DCLogic {
       cityName: cityShown,
       noCity: this.state.city === '',
       cityOptions: CITIES.map((c) => ({ v: c[0], label: cityLabel(c) })),
-      pickCity: (e) => this.setState({ city: e.target.value }),
+      pickCity: (e) => { const v = e.target.value; this.state.city = v; const b = document.querySelector('[data-city-continue]'); if (b) { b.disabled = v === ''; b.style.cursor = v === '' ? 'not-allowed' : 'pointer'; b.style.background = v === '' ? '#C9D8CE' : '#167A3C'; b.style.color = v === '' ? '#4A5A50' : '#FFFFFF'; } },
       startApp: () => { if (this.state.city !== '') { this._saveCity(this.state.city); this.setState({ started: true }); } },
       reopenCity: () => this.setState({ started: false }),
       contStyle: 'width:100%;height:52px;border:0;border-radius:8px;font-size:16px;line-height:28px;font-weight:700;cursor:' + (this.state.city === '' ? 'not-allowed' : 'pointer') + ';background:' + (this.state.city === '' ? '#C9D8CE' : '#167A3C') + ';color:' + (this.state.city === '' ? '#4A5A50' : '#FFFFFF'),
