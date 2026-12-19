@@ -434,14 +434,14 @@ html[data-theme="dark"] textarea:focus-visible {
     border-right: 1px solid #09321A !important;
     display: flex !important;
     align-items: center !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
   }
   header > div {
     flex-direction: column !important;
     justify-content: center !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     gap: 10px !important;
-    padding: 14px 16px !important;
+    padding: 14px 18px !important;
     max-width: none !important;
     width: 100% !important;
     box-sizing: border-box !important;
