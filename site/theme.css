@@ -3,6 +3,38 @@
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
+/* Fluid pressed button effect & click ripple wave */
+button, a.py-set-row, nav[aria-label="Main"] a, .py-set-card a {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), filter 0.12s ease, background 0.15s ease;
+}
+button:active, a.py-set-row:active, nav[aria-label="Main"] a:active, .py-set-card a:active {
+  transform: scale(0.97);
+  filter: brightness(0.91);
+}
+@keyframes py-ripple-wave {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+.py-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.22);
+  animation: py-ripple-wave 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  z-index: 2;
+}
+html[data-theme="dark"] .py-ripple {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 /* Site-wide readability & anti-cramping spacing (especially for Myanmar script) */
 #root p, #root li {
   line-height: 1.65 !important;

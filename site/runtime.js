@@ -49,6 +49,21 @@
   DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render && !this.__quiet) this.__render(); };
   window.DCLogic = DCLogic;
 
+  /* Fluid click ripple wave on buttons and tappable links */
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('button, a.py-set-row, nav[aria-label="Main"] a, .py-set-card a') : null;
+    if (!el || el.disabled) return;
+    var r = el.getBoundingClientRect();
+    var size = Math.max(r.width, r.height) * 0.9;
+    var sp = document.createElement('span');
+    sp.className = 'py-ripple';
+    sp.style.width = sp.style.height = size + 'px';
+    sp.style.left = (e.clientX - r.left) + 'px';
+    sp.style.top = (e.clientY - r.top) + 'px';
+    el.appendChild(sp);
+    setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 560);
+  }, { passive: true });
+
   window.DC = {
     mount: function (Comp, templateSrc) {
       var inst = new Comp({}), tree = parse(templateSrc), root = document.getElementById('root'), handlers = [];
