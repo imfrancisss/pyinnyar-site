@@ -1,9 +1,13 @@
+.lang-desk { display: none !important; }
+#sponsored-schools > div, #sponsored-classes > div { padding: 0 0 10px !important; margin: 0 !important; gap: 12px !important; }
+#sponsored-schools button, #sponsored-classes button { width: 224px !important; flex: 0 0 224px !important; }
 /* Pyinnyar site-wide theme styles.
  * Default is ALWAYS light mode. Dark mode activates only when html[data-theme="dark"] is set
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
 /* Identical, synchronized horizontal swipe cards for ALL Tuition rows (mobile + desktop, in-person + online) */
+#row-schools,
 #row-tgrade,
 #row-tsub,
 #row-texam,
@@ -17,6 +21,7 @@
   padding: 0 0 10px !important;
   margin: 0 !important;
 }
+#row-schools > div,
 #row-tgrade > div,
 #row-tsub > div,
 #row-texam > div,
@@ -33,6 +38,7 @@
   box-sizing: border-box !important;
   scroll-snap-align: start !important;
 }
+#row-schools > div > a,
 #row-tgrade > div > a,
 #row-tsub > div > a,
 #row-texam > div > a,
@@ -497,10 +503,13 @@ html[data-theme="dark"] textarea:focus-visible {
   /* Language flag scrolls naturally with the page (never floats when scrolling or on other tabs) */
   header > div > div:last-child {
     position: absolute !important;
-    top: 86px !important;
-    right: 36px !important;
+    top: 14px !important;
+    right: 16px !important;
     z-index: 30 !important;
   }
+  /* Home: the flag lives in the search row (right corner, same height as the search box) */
+  .lang-mob { display: none !important; }
+  .lang-desk { display: flex !important; }
   header > div > div:last-child button[aria-label="Language"] {
     height: 46px !important;
   }
@@ -511,7 +520,14 @@ html[data-theme="dark"] textarea:focus-visible {
   /* Keep search row clean and unclipped without double-height padding */
   section[style*="background:#0B3D20"] {
     box-sizing: border-box !important;
-    padding-right: 96px !important;
+    padding-right: 0 !important;
+  }
+  /* Hero text, search row and tabs all share the same left and right edges */
+  section[style*="background:#0B3D20"] > div {
+    max-width: 1280px !important;
+    padding-left: 36px !important;
+    padding-right: 36px !important;
+    box-sizing: content-box !important;
   }
   section[style*="background:#0B3D20"] form,
   section[style*="background:#0B3D20"] input {
@@ -597,15 +613,17 @@ html[data-theme="dark"] textarea:focus-visible {
   /* Multi-column responsive grids for card rows on desktop Home */
   #sponsored-schools > div,
   #sponsored-classes > div {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-    gap: 14px !important;
-    overflow-x: visible !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    overflow-x: auto !important;
+    padding: 0 0 10px !important;
+    margin: 0 !important;
   }
   #sponsored-schools button,
   #sponsored-classes button {
-    width: 100% !important;
-    flex: initial !important;
+    width: 224px !important;
+    flex: 0 0 224px !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   #sponsored-schools button:hover,
@@ -615,8 +633,9 @@ html[data-theme="dark"] textarea:focus-visible {
   }
 
   /* Compact, synchronized horizontal swipe rows for ALL Tuition class sections */
+  #row-schools,
   #row-tgrade,
-  #row-tsubj,
+  #row-tsub,
   #row-texam,
   #row-thobby {
     display: flex !important;
@@ -626,8 +645,9 @@ html[data-theme="dark"] textarea:focus-visible {
     scroll-snap-type: x mandatory !important;
     padding-bottom: 10px !important;
   }
+  #row-schools > div,
   #row-tgrade > div,
-  #row-tsubj > div,
+  #row-tsub > div,
   #row-texam > div,
   #row-thobby > div {
     width: 224px !important;
