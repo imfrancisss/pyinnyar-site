@@ -288,3 +288,169 @@ html[data-theme="dark"] textarea:focus-visible {
   outline-color: #62D48B !important;
   box-shadow: 0 0 0 2px #0D1611 !important;
 }
+
+/* =====================================================================
+ * MOBILE POLISH (< 960px)
+ * Keeps the crisp mobile-app feel with bottom tab bar and smooth touch.
+ * ===================================================================== */
+@media (max-width: 959px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  .py-set-card {
+    border-radius: 12px;
+  }
+}
+
+/* =====================================================================
+ * DESKTOP DESIGN (>= 960px)
+ * Transforms Pyinnyar into a full desktop web app:
+ * - Sleek fixed left navigation sidebar (replaces the mobile bottom bar)
+ * - Full-width spacious main content (no narrow phone column in the middle)
+ * - Multi-column responsive card grids on Home
+ * - Polished desktop-style Settings layout
+ * ===================================================================== */
+@media (min-width: 960px) {
+  /* Hide mobile bottom-bar spacer */
+  #root > div > div[style*="height:78px"] {
+    display: none !important;
+  }
+
+  /* Shift main app shell to make room for the sleek left sidebar */
+  #root > div {
+    padding-left: 232px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Full-width header inside content area */
+  header > div {
+    max-width: 1280px !important;
+    padding: 8px 36px !important;
+  }
+
+  /* Full-width main container instead of narrow 560px/640px phone column */
+  main {
+    max-width: 1120px !important;
+    margin: 0 auto !important;
+    padding: 28px 36px 56px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Widen home sections */
+  section[style*="max-width:1120px"] {
+    max-width: 1280px !important;
+    padding-left: 36px !important;
+    padding-right: 36px !important;
+  }
+
+  /* Transform bottom mobile nav bar into a sleek fixed left desktop sidebar */
+  nav[aria-label="Main"] {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 232px !important;
+    height: 100vh !important;
+    border-top: 0 !important;
+    border-right: 1px solid #D5E6DA !important;
+    padding: 96px 14px 24px !important;
+    box-sizing: border-box !important;
+    background: #F8FCF9 !important;
+    z-index: 45 !important;
+  }
+  nav[aria-label="Main"] > div {
+    flex-direction: column !important;
+    max-width: none !important;
+    gap: 6px !important;
+  }
+  nav[aria-label="Main"] a {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    height: 48px !important;
+    padding: 0 14px !important;
+    gap: 12px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    border-top: 0 !important;
+    border-left: 3px solid transparent !important;
+    border-radius: 10px !important;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  nav[aria-label="Main"] a:hover {
+    background: #EAF6EE !important;
+    color: #0B3D20 !important;
+  }
+  nav[aria-label="Main"] a[aria-current="page"] {
+    background: #EAF6EE !important;
+    color: #0B3D20 !important;
+    border-top: 0 !important;
+    border-left: 3px solid #167A3C !important;
+  }
+
+  /* Desktop sidebar in dark mode */
+  html[data-theme="dark"] nav[aria-label="Main"] {
+    background: #0E1812 !important;
+    border-right-color: #253D2F !important;
+  }
+  html[data-theme="dark"] nav[aria-label="Main"] a:hover,
+  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
+    background: #173323 !important;
+    color: #E8F3EC !important;
+  }
+  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"] {
+    border-left-color: #62D48B !important;
+  }
+
+  /* Multi-column responsive grids for card rows on desktop Home */
+  #sponsored-schools > div,
+  #sponsored-classes > div {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+    gap: 14px !important;
+    overflow-x: visible !important;
+  }
+  #sponsored-schools button,
+  #sponsored-classes button {
+    width: 100% !important;
+    flex: initial !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  #sponsored-schools button:hover,
+  #sponsored-classes button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(11, 61, 32, 0.1);
+  }
+
+  #row-tgrade,
+  #row-thobby {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+    gap: 16px !important;
+    overflow-x: visible !important;
+  }
+  #row-tgrade > div,
+  #row-thobby > div {
+    width: 100% !important;
+    flex: initial !important;
+  }
+
+  /* Desktop Settings & cards hover polish */
+  .py-set-card {
+    border-radius: 14px;
+    box-shadow: 0 1px 4px rgba(11, 61, 32, 0.04);
+  }
+  .py-set-row {
+    padding: 16px 20px;
+    font-size: 16px;
+    transition: background 0.15s ease;
+  }
+  button.py-set-row:hover,
+  a.py-set-row:hover {
+    background: #F4F9F5;
+  }
+  html[data-theme="dark"] button.py-set-row:hover,
+  html[data-theme="dark"] a.py-set-row:hover {
+    background: #1A2B21;
+  }
+}
