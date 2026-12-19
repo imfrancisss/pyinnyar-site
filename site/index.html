@@ -224,8 +224,8 @@ class Component extends DCLogic {
       bg: x.sponsored ? '#F6FBF8' : '#FFFFFF',
       kind: ownName[x.own] + ' · ' + typeName[x.level],
       detail: (my ? (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '။ အချိန်ဇယား၊ ကျောင်းလခနှင့် ဆက်သွယ်ရန် အသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်။') : (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '. Open to view schedule, fees, announcements and contact details.')),
-      href: 'School' + lq,
-      open: () => this.setState({ spItem: { spons: T.sponsored, name: my ? '[ကျောင်းအမည်]' : '[School name]', kind: ownName[x.own] + ' · ' + typeName[x.level], detail: (my ? (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '။ အချိန်ဇယား၊ ကျောင်းလခနှင့် ဆက်သွယ်ရန် အသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်။') : (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '. Open to view schedule, fees, announcements and contact details.')), href: 'School' + lq } }),
+      href: 'School' + this._lq(),
+      open: () => this.setState({ spItem: { spons: T.sponsored, name: my ? '[ကျောင်းအမည်]' : '[School name]', kind: ownName[x.own] + ' · ' + typeName[x.level], detail: (my ? (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '။ အချိန်ဇယား၊ ကျောင်းလခနှင့် ဆက်သွယ်ရန် အသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်။') : (cityShown + ' · ' + ownName[x.own] + ' · ' + typeName[x.level] + '. Open to view schedule, fees, announcements and contact details.')), href: 'School' + this._lq() } }),
       name: my ? '[ကျောင်းအမည်]' : '[School name]',
       meta: cityShown + ' · ' + range(x.level, x.grades),
       feeLead: feeLead, feeBold: feeBold, feeRest: feeRest,
@@ -281,7 +281,7 @@ class Component extends DCLogic {
       : [{ name: my ? '[သင်တန်းအမည်]' : '[Class name]', kind: my ? 'အင်္ဂလိပ် · စကားပြော' : 'English · Speaking', detail: my ? (placeShown + ' · အပြင်သင်တန်း · စာသင်ချိန်နှင့် သင်တန်းကြေး အသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်။') : (placeShown + ' · In-person · Open to view class schedule, fees and how to apply.') }];
     const sponsoredClasses = sponsoredClassData.map((x) => ({
       spons: T.sponsored, name: x.name, kind: x.kind,
-      open: () => this.setState({ spItem: { spons: T.sponsored, name: x.name, kind: x.kind, detail: x.detail, href: 'Class' + lq } })
+      open: () => this.setState({ spItem: { spons: T.sponsored, name: x.name, kind: x.kind, detail: x.detail, href: 'Class' + this._lq() } })
     })).filter(qm);
     const hobbyList = [['all', my ? 'အားလုံး' : 'All'], ['chess', my ? 'စစ်တုရင်' : 'Chess'], ['coding', my ? 'ကုဒ်ရေး' : 'Coding'], ['music', my ? 'တူရိယာ' : 'Instruments'], ['sports', my ? 'အားကစား' : 'Sports']];
     const instrList = [['violin', my ? 'တယော' : 'Violin'], ['guitar', my ? 'ဂစ်တာ' : 'Guitar'], ['piano', my ? 'ပီယာနို' : 'Piano'], ['drums', my ? 'ဒရမ်' : 'Drums']];
@@ -389,7 +389,7 @@ class Component extends DCLogic {
       }),
       sponsoredSchools: sponsoredSchools, hasSponsoredSchools: sponsoredSchools.length > 0,
       sponsoredClasses: sponsoredClasses, hasSponsoredClasses: sponsoredClasses.length > 0,
-      spOpen: !!this.state.spItem, spItem: this.state.spItem || { spons: '', name: '', kind: '', detail: '', href: 'School' + lq },
+      spOpen: !!this.state.spItem, spItem: this.state.spItem || { spons: '', name: '', kind: '', detail: '', href: 'School' + this._lq() },
       closeSp: () => this.setState({ spItem: null }), stopSp: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
       prevTH: go('row-thobby', -1), nextTH: go('row-thobby', 1),
       hobbyClasses: hobbyClasses.filter(qm), noTH: hobbyClasses.length === 0,
