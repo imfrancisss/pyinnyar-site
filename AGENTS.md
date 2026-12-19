@@ -1,23 +1,29 @@
 # Pyinnyar (`pyinnyar.app`) — Shared Agent Guidelines
 
-**Pyinnyar** (https://pyinnyar.app) connects students and teachers in Myanmar with schools and school services.
+**Pyinnyar ပညာ — "by Victoria"** (https://pyinnyar.app) is a mobile-first bilingual (Burmese + English) platform for finding schools and tuition classes in Myanmar and managing approved institutional workspaces.
 
-This repository (`https://github.com/imfrancisss/pyinnyar-site`) is managed jointly from **both Claude Code and Google Antigravity**.
+This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public** repository managed jointly from **Claude Code** and **Google Antigravity**.
 
-## Mandatory Sync Workflow (Claude Code + Antigravity)
+## 0. Standing Working Rules
 
-Because the owner gives prompts in both **Claude Code** and **Antigravity** interchangeably:
+- **Owner:** Kenji (`they/them`). **Start every reply to Kenji with the word "Kenji".**
+- Explain everything in plain, non-technical language. Report honestly what you tested and what you could not test (e.g. native Burmese speaker review, physical iPhone testing, live email inbox).
+- **Public repo — zero secrets:** Never commit tokens, API keys, peppers, or admin email addresses into this repository.
+- **Never** touch DNS records or custom domains, and never delete or recreate the Cloudflare Pages project `pyinnyar`.
+- **Direct `main` workflow:** Do not open pull requests unless asked. Always `git pull --rebase origin main` before editing, then commit and `git push origin main`. GitHub Actions (`.github/workflows/deploy.yml`) applies remote D1 migrations and deploys live to `pyinnyar.app`.
 
-1. **Pull First (Always):** Before reading or editing any file, run `git pull --rebase origin main` so you always start from the latest changes made by the other agent.
-2. **Never Deploy Dirty State:** Never deploy uncommitted local changes without pushing them to `origin/main`. Everything live on `pyinnyar.app` must be committed and pushed to `main` on GitHub.
-3. **Push to Deploy:** Commit your changes and run `git push origin main`.
-   - Pushing to `main` automatically triggers GitHub Actions (`.github/workflows/deploy.yml`), which:
-     1. Applies any new D1 SQL migrations (`npx wrangler d1 migrations apply pyinnyar --remote`).
-     2. Deploys `site/` and `functions/` live to Cloudflare Pages (`pyinnyar` -> `https://pyinnyar.app`) in ~30 seconds.
+## 1. Front-End Architecture (`site/`)
 
-## Codebase Structure
+- `site/*.html` are the **source of truth** (edit directly). Each page includes `runtime.js?v=<hash>`, a `<script type="text/x-template" id="tpl">` template, and an inline `class Component extends DCLogic`.
+- Keep `<sc-if>` / `</sc-if>` and `<sc-for>` / `</sc-for>` tags strictly balanced.
+- **Typing latency rule:** `onInput` handlers run in quiet mode (`setState` does not re-render per keystroke). Keep `onInput` handlers trivial.
+- **Bilingual (`my` / `en`):** Every user-facing page supports Burmese and English (`?lang=my|en` and `localStorage['kyaung.lang']`).
+- **Clean URLs:** Link to `/`, `About`, `Privacy`, `Contact`, `Login`, `Profile`, `MySchool`, `RegisterSchool`, etc. (without `.html`, to avoid Cloudflare Pages 308 redirects).
+- **Self-hosted fonts & immutable runtime:** Fonts live in `site/fonts/` (never link Google Fonts). If `site/runtime.js` ever changes, update `runtime.js?v=<new8charhash>` across all `site/*.html`.
+- **No ads:** Keep dormant advertising routes/tables hidden unless Kenji explicitly requests ads again.
 
-- `site/` — Static HTML pages (`index.html`, `School.html`, `MySchool.html`, `RegisterSchool.html`, `SchoolSpace.html`, `Class.html`, `Apply.html`, `Message.html`, `Profile.html`, `Login.html`, `Admin.html`, `About.html`, `Contact.html`, `Privacy.html`), clean URLs (no `.html` suffix in links), and `site/runtime.js` (`window.DC` / `DCLogic`, `<sc-if>` and `<sc-for>` templates).
-- `functions/api/` & `src/lib.js` — Cloudflare Pages Functions API routes backed by Cloudflare D1 (`env.DB`, database `pyinnyar`) and Brevo transactional email (`BREVO_API_KEY`, `MAIL_FROM`).
-- `migrations/` — Numbered D1 SQL migrations (`0001_init.sql`, `0002_ads.sql`, ...). Add new database changes as a new sequentially numbered `.sql` file; never rewrite already-applied migrations.
-- `wrangler.toml` — Cloudflare Pages + D1 configuration (`pages_build_output_dir = "site"`).
+## 2. Backend & Database (`functions/api/**`, `src/lib.js`, `migrations/`)
+
+- Cloudflare Pages Functions backed by Cloudflare D1 (`env.DB`, database `pyinnyar`) and Brevo transactional email.
+- All `POST` endpoints check `sameOrigin(request)` and return `{ ok, ... }` JSON.
+- Add database schema changes **only** as a new sequentially numbered file in `migrations/` (never modify already-applied migrations).
