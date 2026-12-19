@@ -79,7 +79,8 @@
         root.addEventListener(ev, function (e) {
           var t = e.target.closest ? e.target.closest('[data-h-' + ev + ']') : null;
           if (t && root.contains(t)) {
-            if (ev !== 'input' && inst.__dirty) { var h2 = []; try { render(tree, inst.renderVals(), h2); handlers = h2; } catch (x) {} }
+            // Typing keys must stay cheap: only refresh the handlers (a full template pass) for real actions, not for every letter.
+            if (ev !== 'input' && inst.__dirty && (ev !== 'keydown' || e.key === 'Enter')) { var h2 = []; try { render(tree, inst.renderVals(), h2); handlers = h2; inst.__dirty = false; } catch (x) {} }
             var fn = handlers[+t.getAttribute('data-h-' + ev)];
             if (fn) { if (ev === 'input') { inst.__quiet = true; inst.__dirty = true; } try { fn(e); } finally { inst.__quiet = false; } }
           }

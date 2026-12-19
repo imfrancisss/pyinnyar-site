@@ -21,8 +21,8 @@ export async function onRequestPost({ request, env }) {
     const p = JSON.parse(row.payload || 'null'); if (!p) return json({ ok: false, error: 'bad_request' }, 400);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare('INSERT INTO users (id, email, role, name, phone, grades, learn_other, goal, id_status, email_verified_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, email, p.role, p.name, p.phone, JSON.stringify(p.grades), p.learnOther, p.goal, 'none', now, now).run();
+      await env.DB.prepare('INSERT INTO users (id, email, role, name, phone, grades, subjects, learn_other, goal, id_status, email_verified_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, email, p.role, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects || []), p.learnOther, p.goal, 'none', now, now).run();
     } catch (e) { return json({ ok: false, error: 'exists' }, 409); }
     user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
   } else {

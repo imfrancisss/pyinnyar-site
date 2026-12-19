@@ -35,6 +35,8 @@ export function normEmail(v) {
   const e = String(v || '').trim().toLowerCase();
   return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null;
 }
+export const PROFILE_LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
+export const PROFILE_SUBJECTS = ['english', 'science', 'maths', 'geography', 'history'];
 export function validProfile(p) {
   if (!p || typeof p !== 'object') return null;
   const role = p.role === 'teacher' ? 'teacher' : p.role === 'student' ? 'student' : null;
@@ -42,14 +44,15 @@ export function validProfile(p) {
   const phone = String(p.phone || '').trim();
   if (!role || name.length < 1 || name.length > 120) return null;
   if (phone.replace(/\D/g, '').length < 7 || phone.length > 30) return null;
-  const grades = Array.isArray(p.grades) ? p.grades.filter((g) => GRADES.includes(g)) : [];
+  const grades = Array.isArray(p.grades) ? [...new Set(p.grades.filter((g) => GRADES.includes(g) || PROFILE_LEVELS.includes(g)))] : [];
+  const subjects = Array.isArray(p.subjects) ? [...new Set(p.subjects.filter((g) => PROFILE_SUBJECTS.includes(g)))] : [];
   const learnOther = String(p.learnOther || '').trim().slice(0, 200);
-  if (role === 'teacher' && !grades.length && !learnOther) return null;
-  return { role, name, phone, grades, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
+  if (role === 'teacher' && !grades.length && !subjects.length && !learnOther) return null;
+  return { role, name, phone, grades, subjects, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
 }
 export function userView(row) {
   return { role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
-    grades: JSON.parse(row.grades || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
+    grades: JSON.parse(row.grades || '[]'), subjects: JSON.parse(row.subjects || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
   const m = (request.headers.get('Cookie') || '').split(';').map((s) => s.trim()).find((s) => s.startsWith(name + '='));
