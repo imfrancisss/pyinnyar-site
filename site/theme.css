@@ -3,6 +3,36 @@
  * (controlled by the Dark Mode toggle inside Profile -> Settings).
  */
 
+/* Fluid centered loading bar animation */
+@keyframes py-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.py-loader {
+  width: 140px;
+  height: 4px;
+  margin: 18px auto;
+  border-radius: 999px;
+  background: #DCE8DF;
+  overflow: hidden;
+  position: relative;
+}
+.py-loader::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: #167A3C;
+  animation: py-slide 1.1s ease-in-out infinite;
+}
+html[data-theme="dark"] .py-loader {
+  background: #22382B;
+}
+html[data-theme="dark"] .py-loader::after {
+  background: #62D48B;
+}
+
 /* Eye-friendly modern light mode canvas (soft off-white reduces glare & eye strain) */
 html:not([data-theme="dark"]) #root > div[style*="background:#FFFFFF"],
 html:not([data-theme="dark"]) #root > div[style*="background: #FFFFFF"] {
