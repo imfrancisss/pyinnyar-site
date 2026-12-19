@@ -457,12 +457,16 @@ html[data-theme="dark"] textarea:focus-visible {
     max-width: 100% !important;
     object-fit: contain !important;
   }
-  /* Move the language flag button to the top-right corner on desktop */
+  /* Move the language flag button to the top-right, aligned with the search bar row on desktop */
   header > div > div:last-child {
     position: fixed !important;
-    top: 18px !important;
-    right: 28px !important;
+    top: 86px !important;
+    right: 36px !important;
     z-index: 65 !important;
+  }
+  /* Hide duplicate bottom footer bar on desktop (links & credit now live cleanly in the left sidebar) */
+  footer {
+    display: none !important;
   }
   /* Keep search row clean and unclipped without double-height padding */
   section[style*="background:#0B3D20"] {
