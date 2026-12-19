@@ -464,11 +464,9 @@ html[data-theme="dark"] textarea:focus-visible {
     right: 28px !important;
     z-index: 65 !important;
   }
-  /* Keep search row clean and unclipped and flush with the 150px left green block */
+  /* Keep search row clean and unclipped without double-height padding */
   section[style*="background:#0B3D20"] {
     box-sizing: border-box !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
     padding-right: 96px !important;
   }
   section[style*="background:#0B3D20"] form,
