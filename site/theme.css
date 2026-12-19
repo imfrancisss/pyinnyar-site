@@ -14,7 +14,8 @@
   gap: 12px !important;
   overflow-x: auto !important;
   scroll-snap-type: x mandatory !important;
-  padding: 2px 2px 10px !important;
+  padding: 0 0 10px !important;
+  margin: 0 !important;
 }
 #row-tgrade > div,
 #row-tsub > div,
@@ -22,8 +23,10 @@
 #row-thobby > div {
   width: 224px !important;
   flex: 0 0 224px !important;
-  min-height: 210px !important;
+  height: 214px !important;
+  min-height: 214px !important;
   padding: 14px !important;
+  margin: 0 !important;
   gap: 6px !important;
   display: flex !important;
   flex-direction: column !important;
