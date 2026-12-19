@@ -27,7 +27,13 @@ input,textarea{font-family:inherit}
 <div style="height:78px"></div><nav aria-label="Main" style="position:fixed;left:0;right:0;bottom:0;z-index:30;background:#FFFFFF;border-top:1px solid #D5E6DA;padding-bottom:env(safe-area-inset-bottom)"><div style="max-width:560px;margin:0 auto;display:flex"><a href="{{lk.main}}"  style="flex:1 1 0;min-width:0;height:62px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:11px;line-height:16px;font-weight:600;color:#5A6A60;border-top:3px solid transparent"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>{{nav.home}}</span></a><a href="{{lk.myschool}}"  style="flex:1 1 0;min-width:0;height:62px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:11px;line-height:16px;font-weight:600;color:#5A6A60;border-top:3px solid transparent"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><path d="M12 3 1.5 8.5 12 14l8.5-4.45V16H22V8.5z" fill="currentColor"/><path d="M5.5 13v4c0 1.6 3 3 6.5 3s6.5-1.4 6.5-3v-4L12 16.4z" fill="currentColor"/></svg><span>{{nav.school}}</span></a><a href="{{lk.profile}}" aria-current="page" style="flex:1 1 0;min-width:0;height:62px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:11px;line-height:16px;font-weight:700;color:#167A3C;border-top:3px solid #167A3C"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="8" r="4.6" fill="currentColor"/><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z" fill="currentColor"/></svg><span>{{nav.me}}</span></a></div></nav></div>
 </script><script src="runtime.js"></script><script>
 class Component extends DCLogic {
-  constructor(props) { super(props); this._bindLang(); this.state = { lang: this._readLang(), langOpen: false, user: this._user() }; }
+  constructor(props) { super(props); this._bindLang(); this.state = { lang: this._readLang(), langOpen: false, user: this._user() }; if (this._backend()) this._sync(); }
+  _sync() {
+    fetch('/api/me', { credentials: 'same-origin' }).then((r) => r.ok ? r.json() : null).then((j) => {
+      if (j && j.user) { try { window.localStorage.setItem('pyinnyar.user', JSON.stringify(j.user)); window.localStorage.setItem('pyinnyar.account', JSON.stringify(j.user)); } catch (e) {} this.setState({ user: j.user }); }
+      else { try { window.localStorage.removeItem('pyinnyar.user'); } catch (e) {} this.setState({ user: null }); }
+    }).catch(() => {});
+  }
   _readLang() {
     try {
       const q = new URLSearchParams(window.location.search).get('lang');
@@ -47,6 +53,7 @@ class Component extends DCLogic {
   }
   _user() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.user') || 'null'); return v && v.name ? v : null; } catch (e) { return null; } }
   _lq() { return '?lang=' + (this.state.lang === 'my' ? 'my' : 'en'); }
+  _backend() { return true; }
   renderVals() {
     const my = this.state.lang === 'my'; const lq = this._lq(); const u = this.state.user;
     const dg = (n) => my ? String(n).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : String(n);
@@ -71,7 +78,7 @@ class Component extends DCLogic {
       roleLabel: teacher ? (my ? 'ဆရာ/ဆရာမ' : 'Teacher') : (my ? 'ကျောင်းသား/ကျောင်းသူ' : 'Student'),
       gradeLabel: teacher ? (my ? 'သင်ကြားသည့် အတန်းများ' : 'Grades you teach') : (my ? 'လေ့လာချင်သည့်အရာ' : 'Wants to learn'),
       gradeText: (grades.map(gl).concat(u && u.learnOther ? [u.learnOther] : [])).join(', ') || '-', emailOk: !!u && !!u.emailVerified, emailBad: !!u && !u.emailVerified, isTeacher: teacher, goalText: u && u.goal ? u.goal : '-',
-      logout: () => { try { window.localStorage.removeItem('pyinnyar.user'); } catch (e) {} this.setState({ user: null }); }
+      logout: () => { try { window.localStorage.removeItem('pyinnyar.user'); } catch (e) {} if (this._backend()) { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } this.setState({ user: null }); }
     };
   }
 }

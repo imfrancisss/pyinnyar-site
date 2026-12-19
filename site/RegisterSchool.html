@@ -47,6 +47,7 @@ class Component extends DCLogic {
   }
   _user() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.user') || 'null'); return v && v.name ? v : null; } catch (e) { return null; } }
   _lq() { return '?lang=' + (this.state.lang === 'my' ? 'my' : 'en'); }
+  _backend() { return true; }
   renderVals() {
     const my = this.state.lang === 'my'; const lq = this._lq(); const st = this.state; const u = st.user; const isT = !!u && u.role === 'teacher';
     const MY = { title: 'သင့်ကိုယ်ပိုင်ကျောင်း ထည့်ရန်', intro: 'ကျောင်းအသေးစိတ် ဖြည့်ပါ။ Pyinnyar က စစ်ဆေးပြီးမှ ကျောင်းစာရင်းတွင် ပေါ်ပါမယ်။', createTeacher: 'ဆရာ/ဆရာမ အကောင့်ဖွင့်မယ်', haveAccount: 'အကောင့်ရှိပြီးသားလား? ဝင်မယ်',

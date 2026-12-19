@@ -47,6 +47,7 @@ class Component extends DCLogic {
   }
   _user() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.user') || 'null'); return v && v.name ? v : null; } catch (e) { return null; } }
   _lq() { return '?lang=' + (this.state.lang === 'my' ? 'my' : 'en'); }
+  _backend() { return true; }
   _owned() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.owned') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   _reqs() { try { const v = JSON.parse(window.localStorage.getItem('pyinnyar.schools') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   renderVals() {
