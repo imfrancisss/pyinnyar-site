@@ -94,3 +94,57 @@ export async function sendCodeEmail(env, to, code, purpose) {
     return r.ok;
   } catch (e) { return false; }
 }
+
+// ---------------------------------------------------------------- advertising
+export const PLACEMENTS = ['banner', 'sponsored_school', 'sponsored_class'];
+export const AD_STATUSES = ['pending', 'active', 'paused', 'rejected', 'ended'];
+
+// Admins are the emails listed (comma separated) in the ADMIN_EMAILS secret.
+export function isAdmin(env, user) {
+  const list = String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+  return !!user && list.includes(String(user.email).toLowerCase());
+}
+// Only plain http(s) links to a real-looking host are accepted (no javascript:, data:, etc.)
+export function httpUrl(v, max = 500) {
+  const s = String(v || '').trim(); if (!s || s.length > max) return null;
+  try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') && !u.username && !u.password ? u.toString() : null; } catch (e) { return null; }
+}
+const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+export function validAd(b) {
+  if (!b || typeof b !== 'object') return { error: 'bad_request' };
+  const email = normEmail(b.email); const link = httpUrl(b.link);
+  const imageRaw = clean(b.imageUrl, 500); const image = imageRaw ? httpUrl(imageRaw) : '';
+  const ad = {
+    placement: PLACEMENTS.includes(b.placement) ? b.placement : null,
+    business: clean(b.business, 120), contactName: clean(b.contactName, 120), phone: clean(b.phone, 30), email,
+    title: clean(b.title, 60), body: clean(b.body, 160), buttonText: clean(b.buttonText, 24) || 'Learn more',
+    link, imageUrl: image, city: clean(b.city, 60), note: clean(b.note, 500)
+  };
+  if (!ad.placement) return { error: 'bad_placement' };
+  if (!ad.business || !ad.contactName) return { error: 'bad_contact' };
+  if (ad.phone.replace(/\D/g, '').length < 7) return { error: 'bad_phone' };
+  if (!ad.email) return { error: 'bad_email' };
+  if (!ad.title || !ad.body) return { error: 'bad_text' };
+  if (!ad.link) return { error: 'bad_link' };
+  if (imageRaw && !image) return { error: 'bad_image' };
+  return { ad };
+}
+export function adView(r) {
+  return { id: r.id, placement: r.placement, business: r.business, title: r.title, body: r.body, buttonText: r.button_text, imageUrl: r.image_url || '', go: '/api/ads/go?id=' + r.id };
+}
+export function adAdminView(r) {
+  return { id: r.id, status: r.status, placement: r.placement, business: r.business, contactName: r.contact_name, phone: r.contact_phone, email: r.contact_email,
+    title: r.title, body: r.body, buttonText: r.button_text, link: r.link_url, imageUrl: r.image_url || '', city: r.city || '', note: r.note || '',
+    startsAt: r.starts_at, endsAt: r.ends_at, impressions: r.impressions, clicks: r.clicks, createdAt: r.created_at };
+}
+export const AD_ID = /^[a-f0-9-]{36}$/;
+// Generic plain-text email (Brevo). MAIL_MODE=log prints instead (local tests only).
+export async function sendMail(env, to, subject, text) {
+  if (env.MAIL_MODE === 'log') { console.log(`[mail:log] to=${to} subject=${subject}`); return true; }
+  if (!env.BREVO_API_KEY || !env.MAIL_FROM) return false;
+  try {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyinnyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text }) });
+    return r.ok;
+  } catch (e) { return false; }
+}

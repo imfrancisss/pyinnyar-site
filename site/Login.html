@@ -109,7 +109,7 @@ class Component extends DCLogic {
     const toggleGrade = (g) => { const s = this.state; this.setState({ grades: s.grades.indexOf(g) >= 0 ? s.grades.filter((x) => x !== g) : s.grades.concat([g]) }); };
     return Object.assign({
       nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile' },
-      lk: { about: 'About.html?lang=' + (my ? 'my' : 'en'), contact: 'Contact.html?lang=' + (my ? 'my' : 'en'), privacy: 'Privacy.html?lang=' + (my ? 'my' : 'en'), main: 'index.html' + lq, myschool: 'MySchool.html' + lq, profile: 'Profile.html' + lq, loginTeacher: 'Login.html?role=teacher&lang=' + (my ? 'my' : 'en'), loginStudent: 'Login.html?role=student&lang=' + (my ? 'my' : 'en'), loginExisting: 'Login.html?mode=login&lang=' + (my ? 'my' : 'en'), addSchool: 'RegisterSchool.html' + lq },
+      lk: { about: 'About.html?lang=' + (my ? 'my' : 'en'), contact: 'Contact.html?lang=' + (my ? 'my' : 'en'), privacy: 'Privacy.html?lang=' + (my ? 'my' : 'en'), main: 'index.html' + lq, myschool: 'MySchool.html' + lq, profile: 'Profile.html' + lq, loginTeacher: 'Login.html?role=teacher&lang=' + (my ? 'my' : 'en'), loginStudent: 'Login.html?role=student&lang=' + (my ? 'my' : 'en'), loginExisting: 'Login.html?mode=login&lang=' + (my ? 'my' : 'en'), addSchool: 'RegisterSchool.html' + lq, advertise: 'Advertise.html' + lq, admin: 'Admin.html' + lq },
       lang: my ? 'my' : 'en', isMy: my, isEn: !my, langOpen: !!this.state.langOpen, langOpenStr: this.state.langOpen ? 'true' : 'false',
       toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
       setMy: () => { this._saveLang('my'); this.setState({ lang: 'my', langOpen: false }); },

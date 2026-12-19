@@ -20,7 +20,7 @@
     text(src.slice(last)); return root;
   }
   function sub(s, scope, handlers) {
-    s = s.replace(/\son(Click|Change|Input)="\{\{\s*([\w.]+)\s*\}\}"/g, function (_, ev, p) {
+    s = s.replace(/\son(Click|Change|Input|KeyDown)="\{\{\s*([\w.]+)\s*\}\}"/g, function (_, ev, p) {
       var fn = lookup(scope, p); if (typeof fn !== 'function') return '';
       handlers.push(fn); return ' data-h-' + ev.toLowerCase() + '="' + (handlers.length - 1) + '"';
     });
@@ -69,12 +69,13 @@
         root.innerHTML = render(tree, vals, handlers);
         fixLinks(root);
         var sels = root.querySelectorAll('select[value]'); for (var k = 0; k < sels.length; k++) sels[k].value = sels[k].getAttribute('value');
+        var tas = root.querySelectorAll('textarea[value]'); for (var q = 0; q < tas.length; q++) tas[q].value = tas[q].getAttribute('value');
         var nodes = root.querySelectorAll('*'); for (var key in scr) { var el = key.charAt(0) === '#' ? nodes[+key.slice(1)] : document.getElementById(key); if (el) { el.scrollLeft = scr[key][0]; el.scrollTop = scr[key][1]; } }
         if (idx >= 0 && !(ae && ae.tagName === 'SELECT')) { var nc = root.querySelectorAll(sel)[idx]; if (nc) { nc.focus({ preventScroll: true }); try { if (selS != null) nc.setSelectionRange(selS, selE); } catch (e) {} } }
         window.scrollTo(sx, sy);
         document.documentElement.lang = inst.state.lang || 'en';
       };
-      ['click', 'change', 'input'].forEach(function (ev) {
+      ['click', 'change', 'input', 'keydown'].forEach(function (ev) {
         root.addEventListener(ev, function (e) {
           var t = e.target.closest ? e.target.closest('[data-h-' + ev + ']') : null;
           if (t && root.contains(t)) { var fn = handlers[+t.getAttribute('data-h-' + ev)]; if (fn) fn(e); }
