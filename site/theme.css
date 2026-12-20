@@ -634,5 +634,6 @@ html[lang="my"] #root main { gap: 28px !important; }
 html[lang="my"] #root :is(p, li) { margin-bottom: 12px; }
 html[lang="my"] #root button, html[lang="my"] #root [role="tab"] { padding-left: 16px; padding-right: 16px; }
 
-.py-mob-dl{display:flex}
+.py-mob-dl{display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:899px){header img[src*="logo-"]{height:54px!important}}
 @media (min-width:900px){.py-mob-dl{display:none!important}}
