@@ -520,3 +520,19 @@ html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-tgrad
 
 /* About / Contact / Privacy / Admin in the sidebar: text centred in its row */
 .py-desk-meta a { display: flex !important; align-items: center !important; height: auto !important; min-height: 38px !important; box-sizing: border-box; text-align: left !important; }
+
+/* School space bar: full-width tabs on phones, a floating pill on desktop */
+@media (min-width: 960px) {
+  .py-space-bar { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(620px, calc(100vw - 48px)); bottom: 20px !important; border: 1px solid #D7ECDD !important; border-radius: 22px; box-shadow: 0 12px 36px rgba(11, 61, 32, 0.22); overflow: hidden; padding-bottom: 0 !important; }
+  .py-space-bar > div { max-width: none !important; }
+}
+html[data-theme="dark"] .py-space-bar { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55); }
+
+/* The school space is a full-screen app: no desktop sidebar shell around it */
+@media (min-width: 960px) {
+  #root > div.py-space { padding-left: 0 !important; }
+  .py-space header.py-space-top { position: sticky !important; top: 0 !important; left: auto !important; width: auto !important; height: auto !important; padding-bottom: 0 !important; display: block !important; }
+  .py-space header.py-space-top > div { padding: 8px 12px !important; max-width: 760px !important; margin: 0 auto !important; width: auto !important; flex-direction: row !important; }
+  .py-space header.py-space-top > div > div:last-child { position: static !important; }
+  .py-space main { max-width: 760px !important; padding: 16px 12px 130px !important; margin: 0 auto !important; }
+}

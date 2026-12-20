@@ -195,3 +195,14 @@
     }
   };
 })();
+/* Admin link: the browser flag is only a hint. Ask the server now and then, and hide the link for anyone who is not an admin. */
+(function () {
+  try {
+    if (window.localStorage.getItem('pyinnyar.admin') !== '1') return;
+    var last = +window.sessionStorage.getItem('pyinnyar.admchk') || 0; if (Date.now() - last < 60000) return;
+    window.sessionStorage.setItem('pyinnyar.admchk', String(Date.now()));
+    fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.isAdmin) { window.localStorage.removeItem('pyinnyar.admin'); window.location.reload(); }
+    }).catch(function () {});
+  } catch (e) {}
+})();
