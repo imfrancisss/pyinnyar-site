@@ -100,15 +100,15 @@ export function sameOrigin(request) {
 
 // ---- email (Brevo transactional API). MAIL_MODE=log prints the code instead (local testing only).
 export async function sendCodeEmail(env, to, code, purpose) {
-  const subject = 'Your Pyinnyar code: ' + code;
-  const text = `Your Pyinnyar verification code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nပညာ · Pyinnyar by VICTORIA'S EMPEROR CO., LTD`;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:16px"><h2 style="color:#0B3D20;margin:0 0 8px">Pyinnyar</h2><p>Your verification code is</p><p style="font-size:32px;letter-spacing:8px;font-weight:700;color:#167A3C;margin:8px 0">${code}</p><p style="color:#555">It works for 10 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#888;font-size:12px">ပညာ · Pyinnyar by VICTORIA'S EMPEROR CO., LTD</p></div>`;
+  const subject = 'Pyin Nyar ကုဒ် / Your Pyin Nyar code: ' + code;
+  const text = `သင်၏ Pyin Nyar အတည်ပြုကုဒ်မှာ ${code} ဖြစ်ပါသည်။\n\nဤကုဒ်သည် ၁၀ မိနစ်အတွင်း အသုံးပြုနိုင်ပါသည်။ သင်တောင်းဆိုထားခြင်း မဟုတ်ပါက ဤအီးမေးလ်ကို လျစ်လျူရှုနိုင်ပါသည်။\n\n---\n\nYour Pyin Nyar verification code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nပညာ · Pyin Nyar by VICTORIA'S EMPEROR CO., LTD`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:440px;margin:auto;padding:16px"><h2 style="color:#0B3D20;margin:0 0 8px">Pyin Nyar ပညာ</h2><p style="margin:6px 0">သင်၏ အတည်ပြုကုဒ်မှာ</p><p style="font-size:32px;letter-spacing:8px;font-weight:700;color:#167A3C;margin:8px 0">${code}</p><p style="color:#555;margin:6px 0 14px">ဤကုဒ်သည် ၁၀ မိနစ်အတွင်း အသုံးပြုနိုင်ပါသည်။ သင်တောင်းဆိုထားခြင်း မဟုတ်ပါက ဤအီးမေးလ်ကို လျစ်လျူရှုနိုင်ပါသည်။</p><hr style="border:0;border-top:1px solid #E3EFE7;margin:14px 0"><p style="margin:6px 0">Your Pyin Nyar verification code is</p><p style="font-size:24px;letter-spacing:6px;font-weight:700;color:#167A3C;margin:6px 0">${code}</p><p style="color:#555;margin:6px 0">It works for 10 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#888;font-size:12px;margin-top:14px">ပညာ · Pyin Nyar by VICTORIA'S EMPEROR CO., LTD</p></div>`;
   if (env.MAIL_MODE === 'log') { console.log(`[mail:log] to=${to} purpose=${purpose} code=${code}`); return true; }
   if (!env.BREVO_API_KEY || !env.MAIL_FROM) return false;
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyinnyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text, htmlContent: html })
+      body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyin Nyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text, htmlContent: html })
     });
     return r.ok;
   } catch (e) { return false; }
@@ -163,7 +163,7 @@ export async function sendMail(env, to, subject, text) {
   if (!env.BREVO_API_KEY || !env.MAIL_FROM) return false;
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyinnyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text }) });
+      body: JSON.stringify({ sender: { name: env.MAIL_FROM_NAME || 'Pyin Nyar', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text }) });
     return r.ok;
   } catch (e) { return false; }
 }

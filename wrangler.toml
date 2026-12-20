@@ -9,4 +9,4 @@ database_id = "f31e565d-53c2-4671-8d04-49f2878a8bdd"
 
 [vars]
 MAIL_FROM = "noreply@pyinnyar.app"
-MAIL_FROM_NAME = "Pyinnyar"
+MAIL_FROM_NAME = "Pyin Nyar"
