@@ -170,7 +170,7 @@ export async function sendMail(env, to, subject, text) {
 
 // ---------------------------------------------------------------- schools & tuition listings
 export const LISTING_KINDS = ['school', 'tuition'];
-const SCHOOL_TYPES = ['public', 'private', 'intl', 'monastic'];
+const SCHOOL_TYPES = ['public', 'private', 'intl'];
 const LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
 // one list for both schools and tuition (the old short keys stay valid)
 const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'sat', 'ged', 'igcse', 'alevel', 'matric', 'skills', 'arts', 'sports', 'exam', 'language'];

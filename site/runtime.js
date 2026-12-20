@@ -59,7 +59,7 @@
     person: ['In person', 'ကိုယ်တိုင်တက်'], online: ['Online', 'အွန်လိုင်း'], both: ['In person and online', 'ကိုယ်တိုင်နှင့် အွန်လိုင်း']
   };
   window.PY = {
-    types: ['public', 'private', 'intl', 'monastic'],
+    types: ['public', 'private', 'intl'],
     levels: ['preschool', 'kg', 'primary', 'middle', 'high'],
     groups: [
       { en: 'School subjects', my: 'ကျောင်းသင်ရိုး ဘာသာရပ်များ', items: ['general', 'english', 'maths', 'science', 'myanmar', 'social'] },
