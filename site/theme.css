@@ -600,3 +600,36 @@ html:has(.py-space) { --py-end: #F4FBF6; }
 .py-space-bar button { border-top: 0 !important; border-radius: 999px !important; transition: background-color .2s ease, color .2s ease; }
 .py-space-bar button[aria-current="page"] { background: #DDF2E4 !important; }
 @media (min-width: 960px) { .py-space-bar { border-radius: 999px !important; padding: 6px !important; } .py-space-bar > div { gap: 4px; } .py-space-bar button { height: 54px !important; } }
+
+/* Burmese text: one step smaller across the whole site so lines breathe and nothing looks packed (Burmese letters are tall; the old Latin-sized steps made them heavy). Form boxes stay 16px so iPhone does not zoom in. */
+html[lang="my"] #root [style*="font-size:10px"]:not(input):not(textarea):not(select) { font-size: 10.5px !important; }
+html[lang="my"] #root [style*="font-size:11px"]:not(input):not(textarea):not(select) { font-size: 10.5px !important; }
+html[lang="my"] #root [style*="font-size:12px"]:not(input):not(textarea):not(select) { font-size: 10.5px !important; }
+html[lang="my"] #root [style*="font-size:13px"]:not(input):not(textarea):not(select) { font-size: 11.5px !important; }
+html[lang="my"] #root [style*="font-size:14px"]:not(input):not(textarea):not(select) { font-size: 12.5px !important; }
+html[lang="my"] #root [style*="font-size:15px"]:not(input):not(textarea):not(select) { font-size: 13.5px !important; }
+html[lang="my"] #root [style*="font-size:16px"]:not(input):not(textarea):not(select) { font-size: 14.5px !important; }
+html[lang="my"] #root [style*="font-size:17px"]:not(input):not(textarea):not(select) { font-size: 15.5px !important; }
+html[lang="my"] #root [style*="font-size:18px"]:not(input):not(textarea):not(select) { font-size: 16px !important; }
+html[lang="my"] #root [style*="font-size:19px"]:not(input):not(textarea):not(select) { font-size: 17px !important; }
+html[lang="my"] #root [style*="font-size:20px"]:not(input):not(textarea):not(select) { font-size: 17.5px !important; }
+html[lang="my"] #root [style*="font-size:21px"]:not(input):not(textarea):not(select) { font-size: 18.5px !important; }
+html[lang="my"] #root [style*="font-size:22px"]:not(input):not(textarea):not(select) { font-size: 19px !important; }
+html[lang="my"] #root [style*="font-size:24px"]:not(input):not(textarea):not(select) { font-size: 20.5px !important; }
+html[lang="my"] #root [style*="font-size:26px"]:not(input):not(textarea):not(select) { font-size: 22px !important; }
+html[lang="my"] #root [style*="font-size:28px"]:not(input):not(textarea):not(select) { font-size: 24px !important; }
+html[lang="my"] #root [style*="font-size:32px"]:not(input):not(textarea):not(select) { font-size: 27px !important; }
+html[lang="my"] #root [style*="font-size:36px"]:not(input):not(textarea):not(select) { font-size: 30px !important; }
+html[lang="my"] #root [style*="clamp(18px,5vw,24px)"] { font-size: clamp(16px, 4.2vw, 19px) !important; }
+html[lang="my"] nav[aria-label="Main"] a span { font-size: 11px !important; }
+html[lang="my"] body { letter-spacing: 0; }
+html[lang="my"] #root :is(button, [role="tab"]) { letter-spacing: 0; }
+html[lang="my"] #root main { gap: 24px !important; }
+
+/* Burmese: smaller letters with more air around them, so lines read calmly instead of looking packed */
+html[lang="my"] body { word-spacing: 0.06em; }
+html[lang="my"] #root :is(div, span, label, small, a, li, p, td, th, summary):not(svg *) { line-height: 1.95 !important; }
+html[lang="my"] #root :is(h1, h2, h3) { line-height: 1.8 !important; }
+html[lang="my"] #root main { gap: 28px !important; }
+html[lang="my"] #root :is(p, li) { margin-bottom: 12px; }
+html[lang="my"] #root button, html[lang="my"] #root [role="tab"] { padding-left: 16px; padding-right: 16px; }
