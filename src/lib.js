@@ -272,3 +272,26 @@ export function dataImage(v, max) {
   const s = String(v || ''); if (s.length > max) return null;
   return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(s) ? s : null;
 }
+
+// ---- classes (grades, subjects, groups inside one school) ----
+export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); return t || ''; };
+export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
+// What this person may see or touch in this school: every class (owner), the assigned classes (teacher) or the classes they joined (student).
+export async function classCtx(env, row, u, role) {
+  const cs = await env.DB.prepare('SELECT key, name FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 200').bind(row.id).all();
+  const classes = cs.results || []; const me = String((u && u.email) || '').toLowerCase(); const mine = new Set();
+  if (role === 'owner') classes.forEach((c) => mine.add(c.key));
+  else if (role === 'manager') { const r = await env.DB.prepare('SELECT class_key FROM class_teachers WHERE listing_id = ? AND email = ?').bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
+  else if (role === 'student') { const r = await env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
+  return { classes, mine, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
+}
+// Can this person see something sent to `aud`?
+export const audVisible = (aud, role, mine) => role === 'owner' || aud.includes('*') || aud.some((k) => mine.has(k));
+// Check the audience a person picked when posting. Owner: everyone or any class. Teacher: only their own classes.
+export function checkAudience(raw, role, ctx) {
+  const a = Array.isArray(raw) ? [...new Set(raw.filter((x) => typeof x === 'string'))] : []; if (!a.length) return null;
+  if (a.includes('*')) return role === 'owner' ? ['*'] : null;
+  const ok = new Set(ctx.classes.map((c) => c.key));
+  for (const k of a) { if (!ok.has(k)) return null; if (role !== 'owner' && !ctx.mine.has(k)) return null; }
+  return a;
+}
