@@ -206,6 +206,7 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
 @media (max-width: 959px) {
   html, body {
     overflow-x: hidden;
+    overflow-x: clip; /* 'clip' does not turn the page into a scroll box, so sticky bars (school header) stay on top */
   }
   .py-set-card {
     border-radius: 12px;
@@ -561,8 +562,17 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .py-space main > section > div, .py-space article > div { min-width: 0; }
 .py-space h1, .py-space article > div[style*="font-size:16px"] { font-size: 15px !important; line-height: 24px !important; }
 
-/* Page ends are never green: only the strip at the very top (behind the phone status bar / header) is green.
-   Pulling the page up or down, or a short page, shows the normal page colour instead of a green bar. */
-html { background: #FFFFFF !important; }
-body { background: linear-gradient(#0B3D20, #0B3D20) top / 100% 240px no-repeat, #FFFFFF !important; }
-@media (min-width: 960px) { body { background: #FFFFFF !important; } }
+/* Top of every phone page stays the header green (html and body keep the green set in each page).
+   The page never bounces at the ends, so there is no stretch of different colour to pull into view,
+   and a short page still fills the whole screen with its own colour instead of showing the green behind it. */
+html { overscroll-behavior-y: none; }
+#root > div[lang] { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+/* The gap that keeps content clear of the bottom tab bar lives INSIDE the page, in the page's own colour (it used to be a separate strip that showed the green behind the page). */
+#root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
+@media (max-width: 959px) { #root > div[lang]:not(.py-space) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
+@media (min-width: 960px) { html, body { background: #FFFFFF !important; } }
+
+/* Concentric corners: a rounded shape inside a rounded card uses (card radius - padding), never less than half the card radius,
+   so the gap between the two curves stays even all the way round the corner. */
+[style*="border-radius:16px"] :is([style*="border-radius:12px"], [style*="border-radius:10px"], [style*="border-radius:8px"]) { border-radius: 8px !important; }
+[style*="border-radius:12px"] :is([style*="border-radius:10px"], [style*="border-radius:8px"]) { border-radius: 6px !important; }

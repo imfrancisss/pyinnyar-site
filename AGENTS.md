@@ -56,4 +56,8 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Inside a school (Space):** a 3-dots menu in the green header opens the school profile or shares its public link. Students see no role tag; owners/teachers see Owner/Teacher.
 - **Wording:** the school type key `public` is shown as **Government** (never "Public school"). There is no matriculation/university-entrance category anywhere. The Add school form has one required email (the sign-in email) and no teacher-names field.
 - **Home categories:** subject chips = English, Maths, Science, Burmese, Geography, History, Chinese, Japanese. Add form languages = Chinese, Japanese, Thai. Hobby row = Chess, Computer & coding, Music, Art, Dance, Sports, Life & job skills.
-- **Page ends are never green:** only the top strip is green (`theme.css` body gradient); footers and spacers on Home/School/Class are light.
+- **Page colours:** `html` and `body` stay the header green (that is what colours the phone status bar at the top). The page never bounces at the ends (`overscroll-behavior-y: none`), every page wrapper `#root > div[lang]` fills the whole screen in the page's own colour, and the gap above the bottom tab bar is padding *inside* that wrapper (the old separate `height:78px` spacer is hidden). Do not paint the page ends green and do not give `html`/`body` another colour on phones.
+- **No messaging:** direct messages between people in a school were removed on purpose. School tabs are Announcements, Calendar and People only; `/api/space/messages` answers 410.
+- **ID verification:** people can verify with an ID card **or a passport** (`id_cards.doc_type`, migration `0015_id_doc_type.sql`); the Admin ID list shows which.
+- **Add your school card** sits at the very bottom of Home, right above the footer.
+- **Corners:** shapes inside rounded cards use concentric radii (`theme.css` bottom rules): inner radius = card radius - padding, never less than half the card radius.

@@ -6,10 +6,11 @@ export async function onRequestPost({ request, env }) {
   if (u.id_status === 'approved') return json({ ok: false, error: 'already_approved' }, 409);
   const b = await readJson(request, 1000000); if (!b) return json({ ok: false, error: 'bad_request' }, 400);
   const img = dataImage(b.image, 900000); if (!img) return json({ ok: false, error: 'bad_image' }, 400);
+  const docType = b.docType === 'passport' ? 'passport' : 'id';
   const now = Date.now();
-  await env.DB.prepare('INSERT OR REPLACE INTO id_cards (user_id, image, created_at) VALUES (?, ?, ?)').bind(u.id, img, now).run();
+  await env.DB.prepare('INSERT OR REPLACE INTO id_cards (user_id, image, doc_type, created_at) VALUES (?, ?, ?, ?)').bind(u.id, img, docType, now).run();
   await env.DB.prepare("UPDATE users SET id_status = 'review', id_note = '' WHERE id = ?").bind(u.id).run();
   const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
-  if (admin) await sendMail(env, admin, 'New ID card to review', `${u.name} (${u.role}) added an ID card photo.\n\nOpen the Admin page on pyinnyar.app, ID cards tab, to review it.`);
+  if (admin) await sendMail(env, admin, 'New ID document to review', `${u.name} (${u.role}) added a ${docType === 'passport' ? 'passport' : 'ID card'} photo.\n\nOpen the Admin page on pyinnyar.app, ID cards tab, to review it.`);
   return json({ ok: true, user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }
