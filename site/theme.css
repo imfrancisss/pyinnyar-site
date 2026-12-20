@@ -271,8 +271,8 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
     z-index: 30 !important;
   }
   /* Home: the flag lives in the search row (right corner, same height as the search box) */
-  .lang-mob { display: none !important; }
-  .lang-desk { display: flex !important; }
+  /* the language switch now lives in the left sidebar, next to Settings */
+  .lang-mob, .lang-desk, header button[aria-label="Language"], #root button[aria-label="Language"] { display: none !important; }
   header > div > div:last-child button[aria-label="Language"] {
     height: 46px !important;
   }
