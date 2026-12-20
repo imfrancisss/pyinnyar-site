@@ -173,7 +173,7 @@ export const LISTING_KINDS = ['school', 'tuition'];
 const SCHOOL_TYPES = ['public', 'private', 'intl'];
 const LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
 // one list for both schools and tuition (the old short keys stay valid)
-const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'sat', 'ged', 'igcse', 'alevel', 'matric', 'skills', 'arts', 'sports', 'exam', 'language'];
+const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'geography', 'history', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'sat', 'ged', 'igcse', 'alevel', 'skills', 'arts', 'sports', 'exam', 'language'];
 const SCHOOL_CATS = CATS;
 const SUBJECTS = CATS;
 const MODES = ['person', 'online', 'both'];
@@ -210,8 +210,9 @@ export function validListing(b) {
 // photos: up to 4 small images (data URLs) or an error
 export function validPhotos(v) {
   if (v == null) return { photos: [] };
-  if (!Array.isArray(v) || v.length > 4) return { error: 'bad_photos' };
-  const out = []; for (const x of v) { const img = dataImage(x, 260000); if (!img) return { error: 'bad_photos' }; out.push(img); }
+  if (!Array.isArray(v) || v.length > 10) return { error: 'bad_photos' };
+  const out = []; let total = 0; for (const x of v) { const img = dataImage(x, 170000); if (!img) return { error: 'bad_photos' }; total += img.length; out.push(img); }
+  if (total > 1700000) return { error: 'bad_photos' };
   return { photos: out };
 }
 // Automatic checks run when a school or tuition is sent in. They do not decide anything by themselves:

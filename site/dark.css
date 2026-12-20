@@ -166,4 +166,11 @@ html[data-theme="dark"] body a[style*="background:#A8E6BC"] *, html[data-theme="
 /* The thin strip behind the phone's status bar: exactly the header green (never the page black) */
 html[data-theme="dark"] #root > div[aria-hidden="true"][style*="position:fixed"][style*="top:0"], html[data-theme="dark"] body div[aria-hidden="true"][style*="position:fixed"][style*="top:0"] { background: #0B3D20 !important; }
 
-html[data-theme="dark"] body { background: var(--py-band) !important; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: var(--py-bg) !important; }
+html[data-theme="dark"] body { background: linear-gradient(var(--py-band), var(--py-band)) top / 100% 240px no-repeat, var(--py-bg) !important; }
+@media (min-width: 960px) { html[data-theme="dark"] body { background: var(--py-bg) !important; } }
+
+/* Sticky Apply bar (Add school): its fade must end in the dark page colour, not white */
+html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] { background: linear-gradient(rgba(12,19,15,0), var(--py-bg) 38%) !important; }
+html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] > div { color: var(--py-muted, #9DB2A4) !important; }
+html[data-theme="dark"] [style*="background:#F1F8F3"] { background: var(--py-surface) !important; color: var(--py-text) !important; }

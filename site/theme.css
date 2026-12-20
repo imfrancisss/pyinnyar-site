@@ -560,3 +560,9 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .py-space .py-space-top > div { padding: 8px 16px !important; }
 .py-space main > section > div, .py-space article > div { min-width: 0; }
 .py-space h1, .py-space article > div[style*="font-size:16px"] { font-size: 15px !important; line-height: 24px !important; }
+
+/* Page ends are never green: only the strip at the very top (behind the phone status bar / header) is green.
+   Pulling the page up or down, or a short page, shows the normal page colour instead of a green bar. */
+html { background: #FFFFFF !important; }
+body { background: linear-gradient(#0B3D20, #0B3D20) top / 100% 240px no-repeat, #FFFFFF !important; }
+@media (min-width: 960px) { body { background: #FFFFFF !important; } }

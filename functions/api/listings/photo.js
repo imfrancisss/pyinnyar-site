@@ -2,11 +2,11 @@ import { AD_ID } from '../../../src/lib.js';
 
 // GET ?id=&n=  -> one picture of an APPROVED school or tuition, as a normal image file (cached by the browser).
 export async function onRequestGet({ request, env }) {
-  const u = new URL(request.url); const id = u.searchParams.get('id') || ''; const n = parseInt(u.searchParams.get('n') || '0', 10);
-  if (!AD_ID.test(id) || !(n >= 0 && n < 4)) return new Response('not found', { status: 404 });
-  const r = await env.DB.prepare("SELECT photos FROM listings WHERE id = ? AND status = 'approved'").bind(id).first();
+  const u = new URL(request.url); const id = u.searchParams.get('id') || ''; const nRaw = u.searchParams.get('n') || '0'; const isLogo = nRaw === 'logo'; const n = parseInt(nRaw, 10);
+  if (!AD_ID.test(id) || !(isLogo || (n >= 0 && n < 10))) return new Response('not found', { status: 404 });
+  const r = await env.DB.prepare("SELECT photos, logo FROM listings WHERE id = ? AND status = 'approved'").bind(id).first();
   let list = []; try { list = JSON.parse((r && r.photos) || '[]'); } catch (e) {}
-  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(list[n] || '');
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(isLogo ? ((r && r.logo) || '') : (list[n] || ''));
   if (!m) return new Response('not found', { status: 404 });
   const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
   return new Response(bin, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });

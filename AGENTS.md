@@ -32,7 +32,7 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 
 - **Sign-up / edit profile / Settings → Account** all use the same account fields: full name, `username` (unique, `[a-z0-9_]{3,24}`, **changeable once every 30 days**, enforced in `functions/api/me/profile.js` via `username_changed_at`), optional birthday with a "show on my profile" switch, phone (never verified), email (verified by a 6-digit Brevo code). Settings → Account shows only username, email and phone. Migration `0010_account_fields.sql`.
 - **Schools and tuition:** every submission gets automatic checks (`verifyListing` in `src/lib.js`: verified teacher email, phone shape, address, photo or working website, duplicate name). Admin sees them and can "Approve all ready". Setting the Pages variable `AUTO_APPROVE=on` publishes a listing at once only when a signed-in, email-verified teacher passes every check (off by default). Approved listings appear automatically on Home (filters for owner type and level, tuition rows by grade/subject) and get a public page: `School?id=<id>` / `Class?id=<id>` (data from `/api/listings/get`, pictures from `/api/listings/photo`).
-- **Burmese first:** pages open in Burmese unless the visitor chose English (`localStorage['kyaung.lang']`). **Light mode first:** pages always open light; the Settings dark toggle lasts only for the current browser session (`sessionStorage['pyinnyar.theme']`).
+- **Burmese first:** pages open in Burmese unless the visitor chose English (`localStorage['kyaung.lang']`). **Light mode first:** new visitors get light mode; the dark/light choice is remembered in `localStorage['pyinnyar.theme']` and applied on every page (same for the language, `kyaung.lang`).
 - Any edit must be checked in Burmese too (line wrapping, button heights, dark mode). English sidebar/Admin strings are translated by the table at the top of `site/runtime.js` (`applyI18n`); add new English-only strings there.
 
 ## 4. Classes and roles (school space)
@@ -49,3 +49,11 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Fonts:** Latin text uses self-hosted Inter (`site/fonts/inter-latin.woff2`); Burmese keeps Noto Sans Myanmar. Never link Google Fonts.
 - **Home:** the hero says "Connect with every school across Myanmar"; logged-out visitors see a Log in button beside the flag (mobile, in the `lang-mob` header) and at the top of the hero (desktop). Subject chips include Japanese, Burmese and Chinese.
 - **Admins:** the list lives only in the Cloudflare Pages secret `ADMIN_EMAILS` (comma separated). Never write admin emails into the repo.
+
+## 6. Profiles, reviews, wording rules (added in Claude Code, Dec 2026)
+
+- **School profile = the public page** `School?id=` / `Class?id=`: logo (optional, `listings.logo`, served by `/api/listings/photo?id=&n=logo`), name, up to **10** pictures (`validPhotos`, each <=170 KB, total <=1.7 MB so the D1 row stays under 2 MB), details and **reviews** (`reviews` table, migration `0014_reviews_logo.sql`, endpoint `functions/api/listings/reviews.js`). Only active students of that school can review (one review each, 1-5 stars, editable); owner and teachers cannot; admins can delete any review.
+- **Inside a school (Space):** a 3-dots menu in the green header opens the school profile or shares its public link. Students see no role tag; owners/teachers see Owner/Teacher.
+- **Wording:** the school type key `public` is shown as **Government** (never "Public school"). There is no matriculation/university-entrance category anywhere. The Add school form has one required email (the sign-in email) and no teacher-names field.
+- **Home categories:** subject chips = English, Maths, Science, Burmese, Geography, History, Chinese, Japanese. Add form languages = Chinese, Japanese, Thai. Hobby row = Chess, Computer & coding, Music, Art, Dance, Sports, Life & job skills.
+- **Page ends are never green:** only the top strip is green (`theme.css` body gradient); footers and spacers on Home/School/Class are light.
