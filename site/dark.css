@@ -183,3 +183,5 @@ html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] > div { c
   html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }
 }
 html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }
+
+html[data-theme="dark"] [style*="background:#F2F4F3"] { background: var(--py-raised) !important; color: var(--py-text) !important; }
