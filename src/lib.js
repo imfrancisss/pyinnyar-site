@@ -170,10 +170,12 @@ export async function sendMail(env, to, subject, text) {
 
 // ---------------------------------------------------------------- schools & tuition listings
 export const LISTING_KINDS = ['school', 'tuition'];
-const SCHOOL_TYPES = ['public', 'private'];
-const LEVELS = ['kg', 'primary', 'middle', 'high'];
-const SCHOOL_CATS = ['general', 'english', 'computer', 'arts', 'sports', 'exam', 'skills'];
-const SUBJECTS = ['english', 'maths', 'science', 'computer', 'music', 'art', 'exam', 'language'];
+const SCHOOL_TYPES = ['public', 'private', 'intl', 'monastic'];
+const LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
+// one list for both schools and tuition (the old short keys stay valid)
+const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'sat', 'ged', 'igcse', 'alevel', 'matric', 'skills', 'arts', 'sports', 'exam', 'language'];
+const SCHOOL_CATS = CATS;
+const SUBJECTS = CATS;
 const MODES = ['person', 'online', 'both'];
 const ALL_ROLES = ['owner', 'principal', 'staff', 'teacher', 'manager'];
 const pickList = (v, allowed) => (Array.isArray(v) ? [...new Set(v.filter((x) => allowed.includes(x)))] : []);
@@ -250,9 +252,19 @@ export async function spaceRole(env, u, row) {
   if (!u || !row) return null;
   const em = String(u.email || '').toLowerCase();
   if ((row.owner_email && row.owner_email === em) || (row.user_id && row.user_id === u.id)) return 'owner';
-  const m = await env.DB.prepare('SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, em).first();
+  const m = await env.DB.prepare("SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'manager' AND status = 'active'").bind(row.id, em).first();
   return m ? 'manager' : null;
 }
+// Everyone who belongs to a school: owner, manager (teacher) or student. Returns { role, member } or null.
+export async function spaceAccess(env, u, row) {
+  const staff = await spaceRole(env, u, row); if (staff) return { role: staff, member: null };
+  if (!u || !row) return null;
+  const m = await env.DB.prepare("SELECT * FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, String(u.email || '').toLowerCase()).first();
+  return m ? { role: m.status === 'active' ? 'student' : 'pending', member: m } : null;
+}
+export const cleanText = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+export const validDay = (v) => { const t = String(v || '').trim(); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 && +m[1] > 2000 ? t : ''; };
+export const validClass = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase(); return /^(kg|\d{1,2})$/.test(t) ? t : ''; };
 
 // ---------------------------------------------------------------- photos
 // A picture sent as a data URL: jpeg, png or webp only, and not larger than `max` characters.

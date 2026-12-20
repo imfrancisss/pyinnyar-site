@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, validClass, dataImage, AD_ID } from '../../../src/lib.js';
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 // POST { id, action: add|remove, title, body | aid }  (owner or manager)
 export async function onRequestPost({ request, env }) {
@@ -17,6 +17,7 @@ export async function onRequestPost({ request, env }) {
   if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);
   const title = clean(b.title, 80), body = clean(b.body, 1000); if (!title || !body) return json({ ok: false, error: 'bad_text' }, 400);
   const key = 'announce:' + u.id; if (await rateLimited(env, key, 30, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, key);
-  await env.DB.prepare('INSERT INTO announcements (id, listing_id, author_name, author_email, title, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, u.name, String(u.email).toLowerCase(), title, body, Date.now()).run();
+  const img = b.image ? dataImage(b.image, 260000) : ''; if (b.image && !img) return json({ ok: false, error: 'bad_photos' }, 400);
+  await env.DB.prepare('INSERT INTO announcements (id, listing_id, author_name, author_email, title, body, grade, image, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, u.name, String(u.email).toLowerCase(), title, body, validClass(b.grade), img || '', Date.now()).run();
   return json({ ok: true });
 }

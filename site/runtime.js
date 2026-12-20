@@ -46,6 +46,33 @@
     return out;
   }
 
+  /* One shared list of school types, levels and categories, so the Add school form, Home filters, public pages and Admin all agree. */
+  var PYL = {
+    public: ['Public (government)', 'အစိုးရကျောင်း'], private: ['Private', 'ပုဂ္ဂလိကကျောင်း'], intl: ['International', 'နိုင်ငံတကာကျောင်း'], monastic: ['Monastic', 'ဘုန်းကြီးကျောင်း'],
+    preschool: ['Preschool', 'မူကြို'], kg: ['Kindergarten (KG)', 'သူငယ်တန်း (KG)'], primary: ['Primary', 'မူလတန်း'], middle: ['Middle', 'အလယ်တန်း'], high: ['High', 'အထက်တန်း'],
+    general: ['General education', 'ယေဘုယျ ပညာရေး'], english: ['English', 'အင်္ဂလိပ်စာ'], maths: ['Maths', 'သင်္ချာ'], science: ['Science', 'သိပ္ပံ'], myanmar: ['Myanmar language', 'မြန်မာစာ'], social: ['Geography & History', 'ပထဝီနှင့် သမိုင်း'],
+    chinese: ['Chinese', 'တရုတ်စာ'], japanese: ['Japanese', 'ဂျပန်စာ'], korean: ['Korean', 'ကိုရီးယားစာ'], thai: ['Thai', 'ထိုင်းစာ'], french: ['French', 'ပြင်သစ်စာ'],
+    computer: ['Computer', 'ကွန်ပျူတာ'], coding: ['Coding', 'ကုဒ်ရေးသားခြင်း'], music: ['Music', 'ဂီတ'], violin: ['Violin', 'တယော'], guitar: ['Guitar', 'ဂစ်တာ'], piano: ['Piano', 'ပီယာနို'], drums: ['Drums', 'ဒရမ်'],
+    art: ['Art', 'ပန်းချီ'], dance: ['Dance', 'ကခုန်ခြင်း'], football: ['Football', 'ဘောလုံး'], basketball: ['Basketball', 'ဘတ်စကက်ဘော'], badminton: ['Badminton', 'ကြက်တောင်ရိုက်'], swimming: ['Swimming', 'ရေကူး'], chess: ['Chess', 'စစ်တုရင်'],
+    ielts: ['IELTS', 'IELTS'], sat: ['SAT', 'SAT'], ged: ['GED', 'GED'], igcse: ['IGCSE', 'IGCSE'], alevel: ['A-Level', 'A-Level'], matric: ['University entrance (Matriculation)', 'တက္ကသိုလ်ဝင်တန်း'], skills: ['Life & job skills', 'အသက်မွေးဝမ်းကျောင်း ကျွမ်းကျင်မှု'],
+    arts: ['Music & arts', 'ဂီတနှင့် အနုပညာ'], sports: ['Sports', 'အားကစား'], exam: ['Exam preparation', 'စာမေးပွဲ ပြင်ဆင်ရေး'], language: ['Other languages', 'အခြား ဘာသာစကား'],
+    person: ['In person', 'ကိုယ်တိုင်တက်'], online: ['Online', 'အွန်လိုင်း'], both: ['In person and online', 'ကိုယ်တိုင်နှင့် အွန်လိုင်း']
+  };
+  window.PY = {
+    types: ['public', 'private', 'intl', 'monastic'],
+    levels: ['preschool', 'kg', 'primary', 'middle', 'high'],
+    groups: [
+      { en: 'School subjects', my: 'ကျောင်းသင်ရိုး ဘာသာရပ်များ', items: ['general', 'english', 'maths', 'science', 'myanmar', 'social'] },
+      { en: 'Languages', my: 'ဘာသာစကားများ', items: ['chinese', 'japanese', 'korean', 'thai', 'french'] },
+      { en: 'Computer', my: 'ကွန်ပျူတာ', items: ['computer', 'coding'] },
+      { en: 'Music and arts', my: 'ဂီတနှင့် အနုပညာ', items: ['music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance'] },
+      { en: 'Sports and games', my: 'အားကစားနှင့် ဂိမ်းများ', items: ['football', 'basketball', 'badminton', 'swimming', 'chess'] },
+      { en: 'Exam preparation', my: 'စာမေးပွဲ ပြင်ဆင်ရေး', items: ['ielts', 'sat', 'ged', 'igcse', 'alevel', 'matric'] },
+      { en: 'Skills', my: 'လက်တွေ့ ကျွမ်းကျင်မှု', items: ['skills'] }
+    ],
+    label: function (k, my) { var v = PYL[k]; return v ? v[my ? 1 : 0] : String(k); },
+    has: function (k) { return !!PYL[k]; }
+  };
   /* Burmese for the few strings that live in page templates as plain English (sidebar, Admin page).
      Runs after every render, only when the page language is Burmese. Exact words are replaced; numbers and names are kept. */
   var MY = {
