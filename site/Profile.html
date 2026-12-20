@@ -27,11 +27,11 @@ input,textarea{font-family:inherit}
 </script><script src="runtime.js?v=f3af4340"></script><script>
 class Component extends DCLogic {
   constructor(props) { super(props); this._bindLang(); this.state = { lang: this._readLang(), langOpen: false, user: this._user(), menuOpen: false, msg: '', editing: false, inlineEdit: false, accOpen: false, privOpen: false, dark: this._readTheme() === 'dark', eRole: 'student', eGrades: [], eSubjects: [], eOther: false, eErr: '', eOk: '', saving: false, emStep: 1, emBusy: false, emErr: '', emOk: '', privBusy: false, privMsg: '' }; this.E = { name: '', phone: '', goal: '', other: '', newEmail: '', emCode: '' }; if (this._backend()) this._sync(); }
-  _readTheme() { try { return window.localStorage.getItem('pyinnyar.theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  _readTheme() { try { return window.sessionStorage.getItem('pyinnyar.theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
   _applyTheme(dark) {
-    try { window.localStorage.setItem('pyinnyar.theme', dark ? 'dark' : 'light'); } catch (e) {}
+    try { window.sessionStorage.setItem('pyinnyar.theme', dark ? 'dark' : 'light'); } catch (e) {}
     try {
-      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      if (dark) { const dl = document.getElementById('py-dark'); if (dl) dl.media = 'all'; document.documentElement.setAttribute('data-theme', 'dark'); }
       else document.documentElement.removeAttribute('data-theme');
       var m = document.querySelector('meta[name=theme-color]');
       if (m) m.setAttribute('content', '#0B3D20');
