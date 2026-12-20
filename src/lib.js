@@ -211,8 +211,8 @@ export function validListing(b) {
 export function validPhotos(v) {
   if (v == null) return { photos: [] };
   if (!Array.isArray(v) || v.length > 10) return { error: 'bad_photos' };
-  const out = []; let total = 0; for (const x of v) { const img = dataImage(x, 170000); if (!img) return { error: 'bad_photos' }; total += img.length; out.push(img); }
-  if (total > 1700000) return { error: 'bad_photos' };
+  const out = []; let total = 0; for (const x of v) { const img = dataImage(x, 1400000); if (!img) return { error: 'bad_photos' }; total += img.length; out.push(img); }
+  if (total > 5600000) return { error: 'bad_photos' };
   return { photos: out };
 }
 // Automatic checks run when a school or tuition is sent in. They do not decide anything by themselves:
@@ -261,7 +261,7 @@ export async function spaceAccess(env, u, row) {
   const staff = await spaceRole(env, u, row); if (staff) return { role: staff, member: null };
   if (!u || !row) return null;
   const m = await env.DB.prepare("SELECT * FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, String(u.email || '').toLowerCase()).first();
-  return m ? { role: m.status === 'active' ? 'student' : 'pending', member: m } : null;
+  return m ? { role: m.status === 'active' ? 'student' : m.status === 'rejected' ? 'rejected' : 'pending', member: m } : null;
 }
 export const cleanText = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 export const validDay = (v) => { const t = String(v || '').trim(); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 && +m[1] > 2000 ? t : ''; };
@@ -269,9 +269,12 @@ export const validClass = (v) => { const t = String(v == null ? '' : v).trim().t
 
 // ---------------------------------------------------------------- photos
 // A picture sent as a data URL: jpeg, png or webp only, and not larger than `max` characters.
-export function dataImage(v, max) {
+export function dataImage(v, max = 1400000) {
   const s = String(v || ''); if (s.length > max) return null;
-  return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(s) ? s : null;
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(s)) return null;
+  const idx = s.indexOf(','); const b64 = idx >= 0 ? s.slice(idx + 1) : '';
+  if (Math.floor(b64.length * 3 / 4) >= 1048576) return null;
+  return s;
 }
 
 // ---- classes (grades, subjects, groups inside one school) ----

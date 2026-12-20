@@ -4,7 +4,7 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u00
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
-  const b = await readJson(request, 400000); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
+  const b = await readJson(request, 1600000); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
   const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const role = await spaceRole(env, u, row); if (!role) return json({ ok: false, error: 'forbidden' }, 403);
   if (row.status !== 'approved') return json({ ok: false, error: 'not_approved' }, 409);
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   const title = clean(b.title, 80), body = clean(b.body, 1000); if (!title || !body) return json({ ok: false, error: 'bad_text' }, 400);
   const key = 'announce:' + u.id; if (await rateLimited(env, key, 30, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, key);
   const aud = checkAudience(b.audience, role, ctx); if (!aud) return json({ ok: false, error: 'bad_audience' }, 403);
-  const img = b.image ? dataImage(b.image, 260000) : ''; if (b.image && !img) return json({ ok: false, error: 'bad_photos' }, 400);
+  const img = b.image ? dataImage(b.image, 1400000) : ''; if (b.image && !img) return json({ ok: false, error: 'bad_photos' }, 400);
   await env.DB.prepare('INSERT INTO announcements (id, listing_id, author_name, author_email, title, body, grade, audience, image, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, u.name, String(u.email).toLowerCase(), title, body, '', JSON.stringify(aud), img || '', Date.now()).run();
   return json({ ok: true });
 }

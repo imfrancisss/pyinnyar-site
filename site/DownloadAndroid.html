@@ -1,0 +1,46 @@
+<!doctype html><html lang="my"><head><meta charset="utf-8"><link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><script>try{if(localStorage.getItem("kyaung.lang")!=="en"){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="";l.href="fonts/myanmar.woff2";document.head.appendChild(l)}}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32-bc063a22be.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192-88d1c008a2.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/apple-touch-97dbcf8137.png"><meta name="theme-color" content="#0B3D20"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Download Android App · Pyin Nyar</title><style>@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/myanmar.woff2) format('woff2');unicode-range:U+1000-109F,U+200C-200D,U+25CC,U+A92E,U+A9E0-A9FE,U+AA60-AA7F}@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}html{background:#0B3D20}body{margin:0;background:#F4FBF6;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}a,button{-webkit-tap-highlight-color:transparent;font-family:inherit}</style><script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script><link rel="stylesheet" href="theme.css?v=676d8de6"><link rel="stylesheet" href="dark.css?v=e584d63f" id="py-dark" media="not all"><script>try{if(document.documentElement.getAttribute("data-theme")==="dark")document.getElementById("py-dark").media="all"}catch(e){}</script></head><body><div id="root"></div><script type="text/x-template" id="tpl"><div lang="{{lang}}" style="width:100%;min-height:100vh;background:#F4FBF6;color:#1A2B20;font-family:'Inter','Noto Sans Myanmar',sans-serif;font-size:14px;line-height:24px">
+<header style="background:#0B3D20;padding-top:env(safe-area-inset-top)">
+<div style="max-width:760px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px">
+<a href="{{backHref}}" style="display:inline-flex;align-items:center;gap:6px;color:#A8E6BC;font-weight:700;text-decoration:none;font-size:15px">&#8249; {{t.back}}</a>
+<button type="button" onClick="{{swapLang}}" style="height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #A8E6BC;background:transparent;color:#A8E6BC;font-weight:700;font-size:13px;cursor:pointer">{{langLabel}}</button>
+</div>
+</header>
+
+<main style="max-width:560px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px">
+<section style="background:#FFFFFF;border:1px solid #D7ECDD;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+<div style="width:76px;height:76px;border-radius:20px;background:#EAF6EE;color:#167A3C;display:flex;align-items:center;justify-content:center">
+<svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
+</svg>
+</div>
+<h1 style="margin:0;font-size:21px;line-height:30px;color:#0B3D20">{{t.title}}</h1>
+<p style="margin:0;color:#4A5A50;font-size:14px">{{t.sub}}</p>
+<a href="/downloads/pyinnyar.apk" download="pyinnyar.apk" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:12px;background:#167A3C;color:#FFFFFF;font-weight:700;font-size:16px;text-decoration:none;margin-top:4px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+<span>{{t.btn}}</span>
+</a>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #D7ECDD;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:700;font-size:15px;color:#0B3D20">{{t.stepsTitle}}</div>
+<div style="font-size:13px;color:#1A2B20">{{t.s1}}</div>
+<div style="font-size:13px;color:#1A2B20">{{t.s2}}</div>
+<div style="font-size:13px;color:#1A2B20">{{t.s3}}</div>
+</section>
+</main>
+</div></script><script src="runtime.js?v=682908de"></script><script>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: this._readLang() }; }
+  _readLang() { try { const q = new URLSearchParams(window.location.search).get('lang'); if (q === 'en' || q === 'my') return q; const v = window.localStorage.getItem('kyaung.lang'); if (v === 'en' || v === 'my') return v; } catch (e) {} return 'my'; }
+  renderVals() {
+    const my = this.state.lang === 'my';
+    const t = my ? { back: 'နောက်သို့', title: 'Pyin Nyar Android အက်ပ်', sub: 'Android ဖုန်းအားလုံး (Google Play ပါ/မပါ) တွင် တိုက်ရိုက် ထည့်သွင်းအသုံးပြုနိုင်ပါသည်။', btn: 'Android App (.apk) ဒေါင်းလုဒ်လုပ်မည်', stepsTitle: 'ထည့်သွင်းနည်း အဆင့်ဆင့်', s1: '၁။ အထက်ပါ ခလုတ်ကို နှိပ်၍ pyinnyar.apk ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ။', s2: '၂။ ဖိုင်ကို ဖွင့်ပြီး "Allow from this source" မေးပါက ခွင့်ပြုပေးပါ။', s3: '၃။ Install ကို နှိပ်၍ Pyin Nyar အက်ပ်ကို စတင်အသုံးပြုနိုင်ပါပြီ။' } : { back: 'Back', title: 'Pyin Nyar for Android', sub: 'Works on all Android phones, with or without Google Play.', btn: 'Download Android App (.apk)', stepsTitle: 'How to install', s1: '1. Tap the button above to download pyinnyar.apk.', s2: '2. Open the downloaded file and allow "Install unknown apps" if asked.', s3: '3. Tap Install and open Pyin Nyar.' };
+    return {
+      lang: my ? 'my' : 'en', t: t,
+      backHref: 'Download?lang=' + (my ? 'my' : 'en'),
+      langLabel: my ? 'English' : 'မြန်မာ',
+      swapLang: () => { const l = my ? 'en' : 'my'; try { window.localStorage.setItem('kyaung.lang', l); } catch (e) {} this.setState({ lang: l }); }
+    };
+  }
+}
+</script><script>DC.mount(Component, document.getElementById("tpl").textContent);</script></body></html>

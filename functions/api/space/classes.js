@@ -21,7 +21,8 @@ export async function onRequestPost({ request, env }) {
     const mem = await env.DB.prepare('SELECT role, status FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, me).first();
     if (mem && mem.role === 'manager') return json({ ok: false, error: 'already_other_role' }, 409);
     if (!mem) await env.DB.prepare("INSERT INTO listing_members (listing_id, email, added_by, created_at, role, status, grade) VALUES (?, ?, ?, ?, 'student', 'pending', '')").bind(row.id, me, me, now).run();
-    for (const k of keys) await env.DB.prepare("INSERT OR IGNORE INTO class_students (listing_id, class_key, email, status, created_at) VALUES (?, ?, ?, 'pending', ?)").bind(row.id, k, me, now).run();
+    else if (mem.status === 'rejected') await env.DB.prepare("UPDATE listing_members SET status = 'pending' WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, me).run();
+    for (const k of keys) await env.DB.prepare("INSERT INTO class_students (listing_id, class_key, email, status, created_at) VALUES (?, ?, ?, 'pending', ?) ON CONFLICT (listing_id, class_key, email) DO UPDATE SET status = CASE WHEN class_students.status = 'active' THEN 'active' ELSE 'pending' END").bind(row.id, k, me, now).run();
     return json({ ok: true });
   }
   if (act === 'leave') {
@@ -77,6 +78,11 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("UPDATE class_students SET status = 'active' WHERE listing_id = ? AND class_key = ? AND email = ?").bind(row.id, k, email).run();
     await env.DB.prepare("UPDATE listing_members SET status = 'active' WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, email).run(); return json({ ok: true });
   }
-  if (act === 'reject') { await env.DB.prepare("DELETE FROM class_students WHERE listing_id = ? AND class_key = ? AND email = ? AND status = 'pending'").bind(row.id, k, email).run(); await dropIfEmpty(); return json({ ok: true }); }
+  if (act === 'reject') {
+    await env.DB.prepare("UPDATE class_students SET status = 'rejected' WHERE listing_id = ? AND class_key = ? AND email = ? AND status = 'pending'").bind(row.id, k, email).run();
+    const keep = await env.DB.prepare("SELECT COUNT(*) AS n FROM class_students WHERE listing_id = ? AND email = ? AND status IN ('active', 'pending')").bind(row.id, email).first();
+    if (!keep || !keep.n) await env.DB.prepare("UPDATE listing_members SET status = 'rejected' WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, email).run();
+    return json({ ok: true });
+  }
   return json({ ok: false, error: 'bad_action' }, 400);
 }

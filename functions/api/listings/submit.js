@@ -4,10 +4,10 @@ import { json, readJson, userFromSession, validListing, validPhotos, dataImage, 
 // It belongs to ownerEmail: after an admin approves it, that email signs in to manage it.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
-  const body = await readJson(request, 2600000); if (!body) return json({ ok: false, error: 'bad_request' }, 400);
+  const body = await readJson(request, 6000000); if (!body) return json({ ok: false, error: 'bad_request' }, 400);
   const v = validListing(body); if (v.error) return json({ ok: false, error: v.error }, 400);
   const ph = validPhotos(body.photos); if (ph.error) return json({ ok: false, error: ph.error }, 400);
-  const logo = body.logo ? dataImage(body.logo, 90000) : ''; if (body.logo && !logo) return json({ ok: false, error: 'bad_photos' }, 400);
+  const logo = body.logo ? dataImage(body.logo, 1400000) : ''; if (body.logo && !logo) return json({ ok: false, error: 'bad_photos' }, 400);
   const l = v.listing; const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const kEmail = 'listing-email:' + l.ownerEmail, kIp = 'listing-ip:' + ip;
   if (await rateLimited(env, kEmail, 4, 24 * 3600 * 1000) || await rateLimited(env, kIp, 12, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429);

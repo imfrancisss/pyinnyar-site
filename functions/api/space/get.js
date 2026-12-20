@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   const role = acc.role; const staff = role === 'owner' || role === 'manager'; const me = String(u.email).toLowerCase();
   const out = { ok: true, role, muted: false, listing: listingView(row), approved: row.status === 'approved', announcements: [], schedule: [], staff: [], classes: [], pending: [], timetable: [], studentTotal: 0 };
   const mm = await env.DB.prepare('SELECT muted FROM listing_members WHERE listing_id = ? AND email = ?').bind(id, me).first(); out.muted = !!(mm && mm.muted);
-  if (row.status !== 'approved' || role === 'pending') return json(out, 200, { 'Cache-Control': 'no-store' });
+  if (row.status !== 'approved' || role === 'pending' || role === 'rejected') return json(out, 200, { 'Cache-Control': 'no-store' });
   const ctx = await classCtx(env, row, u, role);
   // people: owner and teachers
   const mrows = await env.DB.prepare("SELECT m.email, m.role, m.status, u.name, u.avatar FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ? ORDER BY m.created_at ASC LIMIT 600").bind(id).all();
@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
     const tchs = (ct.results || []).filter((x) => x.class_key === c.key).map((x) => ({ email: staff ? x.email : '', name: nameOf[x.email] || x.email.split('@')[0] }));
     const studs = (cs.results || []).filter((x) => x.class_key === c.key);
     const active = studs.filter((x) => x.status === 'active');
-    const item = { key: c.key, name: c.name, studentCount: active.length, teachers: tchs, mine: ctx.mine.has(c.key), state: role === 'student' ? (myStates[c.key] === 'active' ? 'member' : myStates[c.key] === 'pending' ? 'pending' : 'none') : 'staff', students: [] };
+    const item = { key: c.key, name: c.name, studentCount: active.length, teachers: tchs, mine: ctx.mine.has(c.key), state: role === 'student' ? (myStates[c.key] === 'active' ? 'member' : myStates[c.key] === 'pending' ? 'pending' : myStates[c.key] === 'rejected' ? 'rejected' : 'none') : 'staff', students: [] };
     if (staff && ctx.mine.has(c.key)) {
       item.students = active.map((x) => ({ email: x.email, name: nameOf[x.email] || x.email.split('@')[0] }));
       studs.filter((x) => x.status === 'pending').forEach((x) => out.pending.push({ email: x.email, name: nameOf[x.email] || x.email.split('@')[0], classKey: c.key, className: c.name }));
@@ -37,8 +37,8 @@ export async function onRequestGet({ request, env }) {
   out.teachersAll = role === 'owner' ? out.staff.filter((s) => s.role === 'manager') : [];
   // announcements and events: only those sent to this person's classes (or the whole school)
   const a = await env.DB.prepare('SELECT id, author_name, author_email, title, body, grade, audience, image, created_at FROM announcements WHERE listing_id = ? ORDER BY created_at DESC LIMIT 60').bind(id).all();
-  const c = await env.DB.prepare('SELECT announcement_id, id, author_name, author_email, body, image, created_at FROM ann_comments WHERE listing_id = ? ORDER BY created_at ASC LIMIT 800').bind(id).all();
-  const byAnn = {}; for (const x of c.results || []) (byAnn[x.announcement_id] = byAnn[x.announcement_id] || []).push({ id: x.id, author: x.author_name, mine: x.author_email === me, body: x.body, image: x.image || '', createdAt: x.created_at });
+  const c = await env.DB.prepare('SELECT announcement_id, id, parent_id, author_name, author_email, body, image, created_at FROM ann_comments WHERE listing_id = ? ORDER BY created_at ASC LIMIT 800').bind(id).all();
+  const byAnn = {}; for (const x of c.results || []) (byAnn[x.announcement_id] = byAnn[x.announcement_id] || []).push({ id: x.id, parentId: x.parent_id || '', author: x.author_name, mine: x.author_email === me, body: x.body, image: x.image || '', createdAt: x.created_at });
   const audOf = (r) => { const v = parseAud(r.audience); return v.length ? v : ['*']; };
   out.announcements = (a.results || []).filter((r) => audVisible(audOf(r), role, ctx.mine) || r.author_email === me).map((r) => { const aud = audOf(r); return { id: r.id, author: r.author_name, mine: r.author_email === me, title: r.title, body: r.body, audience: aud, audienceNames: aud.includes('*') ? [] : aud.map((k) => ctx.names[k] || k), whole: aud.includes('*'), image: r.image || '', createdAt: r.created_at, comments: byAnn[r.id] || [], canDelete: role === 'owner' || (role === 'manager' && (r.author_email === me || (!aud.includes('*') && aud.every((k) => ctx.mine.has(k))))) }; });
   const s = await env.DB.prepare('SELECT id, day, start_time, title, note, event_date, grade, audience FROM schedule_items WHERE listing_id = ? ORDER BY event_date ASC, start_time ASC LIMIT 300').bind(id).all();
