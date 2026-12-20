@@ -517,3 +517,6 @@ html[lang="my"] nav[aria-label="Main"] a { height: auto !important; min-height: 
 html[lang="my"] nav[aria-label="Main"] a span { font-size: 12px !important; line-height: 1.5 !important; }
 html[lang="my"] input, html[lang="my"] textarea { font-size: 16px !important; }
 html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-tgrade *):not(#row-tsub *):not(#row-texam *):not(#row-thobby *) { white-space: normal !important; }
+
+/* About / Contact / Privacy / Admin in the sidebar: text centred in its row */
+.py-desk-meta a { display: flex !important; align-items: center !important; height: auto !important; min-height: 38px !important; box-sizing: border-box; text-align: left !important; }
