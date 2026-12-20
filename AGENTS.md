@@ -62,3 +62,4 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Add your school card** sits at the very bottom of Home, right above the footer.
 - **Corners:** shapes inside rounded cards use concentric radii (`theme.css` bottom rules): inner radius = card radius - padding, never less than half the card radius.
 - **School tabs on phones** float as a pill (`.py-space-bar` in `theme.css`), like on desktop.
+- **Navigation on phones:** the main bottom bar (Home / School / Profile) and the school tabs are Instagram-style floating pills (`theme.css`, bottom): rounded bar hovering above the bottom edge, no line on top; the active section sits in a soft green pill (`aria-current="page"`), a translucent green in dark mode. Desktop keeps the sidebar; the school tabs pill uses the same highlight.
