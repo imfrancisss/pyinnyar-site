@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const acc = await spaceAccess(env, u, row); if (!acc) return json({ ok: false, error: 'not_found' }, 404);
   const role = acc.role; const staff = role === 'owner' || role === 'manager'; const me = String(u.email).toLowerCase();
-  const out = { ok: true, role, muted: false, listing: listingView(row), approved: row.status === 'approved', announcements: [], schedule: [], staff: [], classes: [], pending: [], studentTotal: 0 };
+  const out = { ok: true, role, muted: false, listing: listingView(row), approved: row.status === 'approved', announcements: [], schedule: [], staff: [], classes: [], pending: [], timetable: [], studentTotal: 0 };
   const mm = await env.DB.prepare('SELECT muted FROM listing_members WHERE listing_id = ? AND email = ?').bind(id, me).first(); out.muted = !!(mm && mm.muted);
   if (row.status !== 'approved' || role === 'pending') return json(out, 200, { 'Cache-Control': 'no-store' });
   const ctx = await classCtx(env, row, u, role);
@@ -43,5 +43,7 @@ export async function onRequestGet({ request, env }) {
   out.announcements = (a.results || []).filter((r) => audVisible(audOf(r), role, ctx.mine) || r.author_email === me).map((r) => { const aud = audOf(r); return { id: r.id, author: r.author_name, mine: r.author_email === me, title: r.title, body: r.body, audience: aud, audienceNames: aud.includes('*') ? [] : aud.map((k) => ctx.names[k] || k), whole: aud.includes('*'), image: r.image || '', createdAt: r.created_at, comments: byAnn[r.id] || [], canDelete: role === 'owner' || (role === 'manager' && (r.author_email === me || (!aud.includes('*') && aud.every((k) => ctx.mine.has(k))))) }; });
   const s = await env.DB.prepare('SELECT id, day, start_time, title, note, event_date, grade, audience FROM schedule_items WHERE listing_id = ? ORDER BY event_date ASC, start_time ASC LIMIT 300').bind(id).all();
   out.schedule = (s.results || []).filter((r) => audVisible(audOf(r), role, ctx.mine)).map((r) => { const aud = audOf(r); return { id: r.id, day: r.day, time: r.start_time, title: r.title, note: r.note, date: r.event_date || '', audience: aud, audienceNames: aud.includes('*') ? [] : aud.map((k) => ctx.names[k] || k), whole: aud.includes('*'), canDelete: role === 'owner' || (role === 'manager' && !aud.includes('*') && aud.every((k) => ctx.mine.has(k))) }; });
+  const tt = await env.DB.prepare('SELECT id, class_key, weekday, start_time, end_time, title, note FROM timetable WHERE listing_id = ? ORDER BY weekday ASC, start_time ASC LIMIT 400').bind(id).all();
+  out.timetable = (tt.results || []).filter((r) => ctx.mine.has(r.class_key)).map((r) => ({ id: r.id, key: r.class_key, className: ctx.names[r.class_key] || r.class_key, weekday: r.weekday, start: r.start_time, end: r.end_time || '', title: r.title, note: r.note || '', canDelete: staff && ctx.mine.has(r.class_key) }));
   return json(out, 200, { 'Cache-Control': 'no-store' });
 }

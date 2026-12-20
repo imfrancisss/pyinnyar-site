@@ -1,0 +1,27 @@
+import { json, readJson, userFromSession, spaceRole, sameOrigin, classCtx, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
+const hhmm = (v) => { const t = String(v || '').trim(); const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t); return m ? String(m[1]).padStart(2, '0') + ':' + m[2] : ''; };
+// POST { id, action: add|remove, key, weekday, start, end?, title, note? | tid }
+// The owner can edit every class's weekly timetable, a teacher only the classes they run. Students only read it (in /api/space/get).
+export async function onRequestPost({ request, env }) {
+  if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
+  const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
+  const b = await readJson(request); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
+  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const role = await spaceRole(env, u, row); if (!role) return json({ ok: false, error: 'forbidden' }, 403);
+  const ctx = await classCtx(env, row, u, role);
+  if (b.action === 'remove') {
+    if (!AD_ID.test(String(b.tid || ''))) return json({ ok: false, error: 'bad_request' }, 400);
+    const it = await env.DB.prepare('SELECT class_key FROM timetable WHERE id = ? AND listing_id = ?').bind(b.tid, row.id).first(); if (!it) return json({ ok: false, error: 'not_found' }, 404);
+    if (!ctx.mine.has(it.class_key)) return json({ ok: false, error: 'forbidden' }, 403);
+    await env.DB.prepare('DELETE FROM timetable WHERE id = ?').bind(b.tid).run(); return json({ ok: true });
+  }
+  if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);
+  const key = String(b.key || ''); if (!ctx.mine.has(key)) return json({ ok: false, error: 'forbidden' }, 403);
+  const wd = parseInt(b.weekday, 10); const start = hhmm(b.start); const end = b.end ? hhmm(b.end) : ''; const title = cleanText(b.title, 60);
+  if (!(wd >= 1 && wd <= 7) || !start || (b.end && !end) || !title) return json({ ok: false, error: 'bad_text' }, 400);
+  if (end && end <= start) return json({ ok: false, error: 'bad_time' }, 400);
+  const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM timetable WHERE listing_id = ?').bind(row.id).first()).n; if (n >= 400) return json({ ok: false, error: 'too_many' }, 400);
+  const rk = 'tt:' + u.id; if (await rateLimited(env, rk, 200, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, rk);
+  await env.DB.prepare('INSERT INTO timetable (id, listing_id, class_key, weekday, start_time, end_time, title, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, key, wd, start, end, title, cleanText(b.note, 60), Date.now()).run();
+  return json({ ok: true });
+}

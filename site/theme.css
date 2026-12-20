@@ -46,9 +46,9 @@
   margin-top: auto !important;
 }
 
-/* Lock crisp Noto Sans / Noto Sans Myanmar font everywhere (never fall back to serif) */
+/* Lock crisp Inter / Noto Sans Myanmar font everywhere (never fall back to serif) */
 body, button, input, select, textarea, nav[aria-label="Main"], nav[aria-label="Main"] a {
-  font-family: 'Noto Sans', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 /* Fluid pressed button effect & click ripple wave */
@@ -538,3 +538,25 @@ html[data-theme="dark"] .py-space-bar { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.
   .py-space .py-space-top > div { max-width: 860px !important; padding: 8px 28px !important; }
   .py-space-bar { left: calc(50% + 116px) !important; }
 }
+
+/* Date and time boxes look the same height and width as every other box (iPhone Safari draws them taller and narrower otherwise) */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; line-height: normal; text-align: left; box-sizing: border-box; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.4em; }
+input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-edit { padding: 0; }
+
+/* Log in button for visitors who are not signed in: next to the flag on phones, top right of Home on desktop */
+.py-login-desk { display: none; }
+@media (min-width: 960px) {
+  .py-login-mob { display: none !important; }
+  .py-login-desk { display: inline-flex; position: absolute; top: 18px; right: 36px; z-index: 5; }
+  section[style*="background:#0B3D20"] { position: relative; }
+}
+
+/* School space: one even gutter, roomier cards, a touch smaller text so nothing sits against an edge */
+.py-space main { padding-left: 16px !important; padding-right: 16px !important; gap: 14px !important; }
+.py-space main > section, .py-space main > article, .py-space article { padding: 16px !important; }
+.py-space article { gap: 10px !important; font-size: 14px; }
+.py-space article > div:first-child { padding: 0; }
+.py-space .py-space-top > div { padding: 8px 16px !important; }
+.py-space main > section > div, .py-space article > div { min-width: 0; }
+.py-space h1, .py-space article > div[style*="font-size:16px"] { font-size: 15px !important; line-height: 24px !important; }

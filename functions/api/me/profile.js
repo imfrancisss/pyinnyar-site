@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   if (birthday === null) return json({ ok: false, error: 'bad_birthday' }, 400);
   const bpub = (b.birthdayPublic === undefined ? !!u.birthday_public : b.birthdayPublic === true) && !!birthday ? 1 : 0;
   const city = b.city === undefined ? (u.city || '') : String(b.city || '').trim().slice(0, 60);
-  await env.DB.prepare('UPDATE users SET role = ?, username = ?, username_changed_at = ?, birthday = ?, birthday_public = ?, city = ?, name = ?, phone = ?, grades = ?, subjects = ?, learn_other = ?, goal = ? WHERE id = ?')
-    .bind(p.role, username, changedAt, birthday, bpub, city, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects), p.learnOther, p.goal, u.id).run();
+  await env.DB.prepare('UPDATE users SET role = ?, username = ?, username_changed_at = ?, phone_public = ?, birthday = ?, birthday_public = ?, city = ?, name = ?, phone = ?, grades = ?, subjects = ?, learn_other = ?, goal = ? WHERE id = ?')
+    .bind(p.role, username, changedAt, (b.phonePublic === undefined ? (u.phone_public ? 1 : 0) : (b.phonePublic === true ? 1 : 0)), birthday, bpub, city, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects), p.learnOther, p.goal, u.id).run();
   return json({ ok: true, user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }
