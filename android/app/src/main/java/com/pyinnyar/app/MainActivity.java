@@ -121,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setSupportZoom(false);
+        s.setUserAgentString(s.getUserAgentString() + " PyinNyarApp/1.0");
 
         swipeRefresh.setOnRefreshListener(() -> webView.reload());
 
