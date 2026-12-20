@@ -1,0 +1,10 @@
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0B3D20</item>
+        <item name="colorPrimaryDark">#0B3D20</item>
+        <item name="colorAccent">#167A3C</item>
+        <item name="android:statusBarColor">#0B3D20</item>
+        <item name="android:windowBackground">@color/py_bg</item>
+    </style>
+    <color name="py_bg">#0B3D20</color>
+</resources>

@@ -142,7 +142,8 @@ input,textarea{font-family:inherit}
 <a href="{{lk.about}}" style="padding:10px 0;border-bottom:1px solid #E6F0E9;text-decoration:none;font-size:14px;font-weight:600;color:#0B3D20;display:flex;justify-content:space-between"><span>{{t.aboutL}}</span><span>&#8250;</span></a>
 <a href="{{lk.contact}}" style="padding:10px 0;border-bottom:1px solid #E6F0E9;text-decoration:none;font-size:14px;font-weight:600;color:#0B3D20;display:flex;justify-content:space-between"><span>{{t.contactL}}</span><span>&#8250;</span></a>
 <a href="{{lk.privacy}}" style="padding:10px 0;border-bottom:1px solid #E6F0E9;text-decoration:none;font-size:14px;font-weight:600;color:#0B3D20;display:flex;justify-content:space-between"><span>{{t.privacyL}}</span><span>&#8250;</span></a>
-<a href="{{lk.addSchool}}" style="padding:10px 0;text-decoration:none;font-size:14px;font-weight:700;color:#167A3C;display:flex;justify-content:space-between"><span>{{t.addLabel}}</span><span>&#8250;</span></a>
+<a href="{{lk.addSchool}}" style="padding:10px 0;border-bottom:1px solid #E6F0E9;text-decoration:none;font-size:14px;font-weight:700;color:#167A3C;display:flex;justify-content:space-between"><span>{{t.addLabel}}</span><span>&#8250;</span></a>
+<a href="https://github.com/imfrancisss/pyinnyar-site/releases/latest/download/PyinNyar.apk" style="padding:10px 0;text-decoration:none;font-size:14px;font-weight:700;color:#0B3D20;display:flex;justify-content:space-between"><span>{{t.apkLabel}}</span><span>&#8595;</span></a>
 </div>
 </sc-if>
 </div>
@@ -244,7 +245,7 @@ class Component extends DCLogic {
       nAnnounce: 'School announcements', nSchedule: 'Class & schedule updates', nEmail: 'Email updates & tips', nNote: 'Notification preferences are saved on this device.',
       secMethodTitle: 'Passwordless email sign-in', secMethodBody: 'You sign in using a one-time 6-digit code sent to your email. Sessions stay active for up to 30 days on this browser.',
       logoutOthers: 'Sign out of other devices', loggingOut: 'Signing out...', logoutOthersDone: 'Signed out of all other devices.', logout: 'Log out',
-      aboutL: 'About Pyin Nyar', contactL: 'Contact', privacyL: 'Privacy Policy', addLabel: 'Add your school or tuition'
+      aboutL: 'About Pyin Nyar', contactL: 'Contact', privacyL: 'Privacy Policy', addLabel: 'Add your school or tuition', apkLabel: 'Download Android App (.apk)'
     };
     const MY = {
       back: 'ပရိုဖိုင်သို့', title: 'ဆက်တင်များ',
@@ -266,7 +267,7 @@ class Component extends DCLogic {
       nAnnounce: 'ကျောင်းတွင်း ကြေညာချက်များ', nSchedule: 'အချိန်ဇယားနှင့် သင်တန်းသတင်းများ', nEmail: 'အီးမေးလ်မှတစ်ဆင့် အသိပေးချက်များ', nNote: 'ဤအသိပေးချက် ရွေးချယ်မှုများကို ဤစက်အတွင်း၌ သိမ်းဆည်းထားပါသည်။',
       secMethodTitle: 'စကားဝှက်မလိုသော အီးမေးလ်ဝင်ရောက်မှု', secMethodBody: 'အီးမေးလ်သို့ ပေးပို့သည့် တစ်ခါသုံး ဂဏန်း ၆ လုံးကုဒ်ဖြင့် ဝင်ရောက်ရပါသည်။ ဤဘရောက်ဇာတွင် ရက် ၃၀ အထိ ဝင်ရောက်ထားပေးပါသည်။',
       logoutOthers: 'အခြားစက်များမှ အကောင့်ထွက်မည်', loggingOut: 'ထွက်နေပါသည်...', logoutOthersDone: 'အခြားစက်အားလုံးမှ ထွက်ပြီးပါပြီ။', logout: 'အကောင့်မှ ထွက်မည်',
-      aboutL: 'Pyin Nyar အကြောင်း', contactL: 'ဆက်သွယ်ရန်', privacyL: 'ကိုယ်ရေးအချက်အလက် မူဝါဒ', addLabel: 'ကျောင်း (သို့) သင်တန်း ထည့်ရန်'
+      aboutL: 'Pyin Nyar အကြောင်း', contactL: 'ဆက်သွယ်ရန်', privacyL: 'ကိုယ်ရေးအချက်အလက် မူဝါဒ', addLabel: 'ကျောင်း (သို့) သင်တန်း ထည့်ရန်', apkLabel: 'Android App (.apk) ဒေါင်းလုဒ်လုပ်မည်'
     };
     const t = my ? MY : EN;
     const arrow = (b) => b ? '▾' : '›';
