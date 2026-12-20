@@ -179,7 +179,7 @@ html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] > div { c
 }
 
 @media (max-width: 959px) {
-  html[data-theme="dark"] nav[aria-label="Main"], html[data-theme="dark"] .py-space-bar { border-color: var(--py-line) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); }
-  html[data-theme="dark"] nav[aria-label="Main"] a[aria-current="page"], html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }
+  html[data-theme="dark"] .py-space-bar { border-color: var(--py-line) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); }
+  html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }
 }
 html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }

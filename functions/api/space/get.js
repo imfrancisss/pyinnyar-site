@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   const need = new Set((cs.results || []).map((x) => x.email)); const nm = await env.DB.prepare('SELECT lower(email) AS e, name FROM users WHERE lower(email) IN (SELECT email FROM class_students WHERE listing_id = ?)').bind(id).all(); (nm.results || []).forEach((x) => { nameOf[x.e] = x.name; });
   const myStates = {}; (cs.results || []).forEach((x) => { if (x.email === me) myStates[x.class_key] = x.status; });
   for (const c of ctx.classes) {
-    const tchs = (ct.results || []).filter((x) => x.class_key === c.key).map((x) => ({ email: x.email, name: nameOf[x.email] || x.email.split('@')[0] }));
+    const tchs = (ct.results || []).filter((x) => x.class_key === c.key).map((x) => ({ email: staff ? x.email : '', name: nameOf[x.email] || x.email.split('@')[0] }));
     const studs = (cs.results || []).filter((x) => x.class_key === c.key);
     const active = studs.filter((x) => x.status === 'active');
     const item = { key: c.key, name: c.name, studentCount: active.length, teachers: tchs, mine: ctx.mine.has(c.key), state: role === 'student' ? (myStates[c.key] === 'active' ? 'member' : myStates[c.key] === 'pending' ? 'pending' : 'none') : 'staff', students: [] };

@@ -573,7 +573,7 @@ html:has(.py-space) { --py-end: #F4FBF6; }
 #root > div[lang] { min-height: 100vh !important; min-height: calc(100vh + 60px) !important; min-height: calc(100lvh + 60px) !important; box-sizing: border-box; }
 /* The gap that keeps content clear of the bottom tab bar lives INSIDE the page, in the page's own colour (it used to be a separate strip that showed the green behind the page). */
 #root > div[lang] div[style*="height:78px"], #root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
-@media (max-width: 959px) { #root > div[lang]:not(.py-space) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (max-width: 959px) { #root > div[lang]:not(.py-space) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
 
 /* Concentric corners: a rounded shape inside a rounded card uses (card radius - padding), never less than half the card radius,
    so the gap between the two curves stays even all the way round the corner. */
@@ -585,17 +585,15 @@ html:has(.py-space) { --py-end: #F4FBF6; }
    footer's own colour, so the bar looks like it simply continues. The clearance for the bottom tab bar sits inside the footer. */
 @media (max-width: 959px) {
   #root > div[lang]:has(footer) { padding-bottom: 0 !important; min-height: 100vh !important; min-height: 100lvh !important; }
-  footer { background: #FFFFFF !important; padding-bottom: calc(90px + env(safe-area-inset-bottom)); box-shadow: 0 50vh 0 50vh #FFFFFF; }
+  footer { background: #FFFFFF !important; padding-bottom: calc(70px + env(safe-area-inset-bottom)); box-shadow: 0 50vh 0 50vh #FFFFFF; }
   html:has(footer) { --py-end: #FFFFFF; }
 }
 
-/* Floating pill navigation on phones (Instagram style): a rounded bar hovering above the bottom edge, no line on top.
-   The section you are in sits in a soft green pill; tap another one and the pill moves there. */
+/* Floating pill ONLY for the school tabs (Announcements / Calendar / People). Home / School / Profile keep the original full-width bar. */
 @media (max-width: 959px) {
-  nav[aria-label="Main"], .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; transform: none !important; border: 1px solid #D7ECDD !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.20); padding: 6px !important; overflow: hidden; box-sizing: border-box; }
-  nav[aria-label="Main"] > div, .py-space-bar > div { max-width: none !important; margin: 0 !important; gap: 4px; }
-  nav[aria-label="Main"] a:not(.py-desk-only), .py-space-bar button { height: 54px !important; border-top: 0 !important; border-radius: 999px !important; background: transparent; transition: background-color .2s ease, color .2s ease; }
-  nav[aria-label="Main"] a[aria-current="page"], .py-space-bar button[aria-current="page"] { background: #DDF2E4 !important; }
+  .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; transform: none !important; border: 1px solid #D7ECDD !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.20); padding: 6px !important; overflow: hidden; box-sizing: border-box; }
+  .py-space-bar > div { max-width: none !important; margin: 0 !important; gap: 4px; }
+  .py-space-bar button { height: 54px !important; }
   .py-space main { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
 }
 /* The school tabs use the same soft pill on desktop too */

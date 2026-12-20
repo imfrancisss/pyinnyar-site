@@ -101,8 +101,8 @@ export function sameOrigin(request) {
 // ---- email (Brevo transactional API). MAIL_MODE=log prints the code instead (local testing only).
 export async function sendCodeEmail(env, to, code, purpose) {
   const subject = 'Your Pyinnyar code: ' + code;
-  const text = `Your Pyinnyar verification code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nပညာ · Pyinnyar by Victoria`;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:16px"><h2 style="color:#0B3D20;margin:0 0 8px">Pyinnyar</h2><p>Your verification code is</p><p style="font-size:32px;letter-spacing:8px;font-weight:700;color:#167A3C;margin:8px 0">${code}</p><p style="color:#555">It works for 10 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#888;font-size:12px">ပညာ · Pyinnyar by Victoria</p></div>`;
+  const text = `Your Pyinnyar verification code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nပညာ · Pyinnyar by VICTORIA'S EMPEROR CO., LTD`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:16px"><h2 style="color:#0B3D20;margin:0 0 8px">Pyinnyar</h2><p>Your verification code is</p><p style="font-size:32px;letter-spacing:8px;font-weight:700;color:#167A3C;margin:8px 0">${code}</p><p style="color:#555">It works for 10 minutes. If you did not ask for it, you can ignore this email.</p><p style="color:#888;font-size:12px">ပညာ · Pyinnyar by VICTORIA'S EMPEROR CO., LTD</p></div>`;
   if (env.MAIL_MODE === 'log') { console.log(`[mail:log] to=${to} purpose=${purpose} code=${code}`); return true; }
   if (!env.BREVO_API_KEY || !env.MAIL_FROM) return false;
   try {
