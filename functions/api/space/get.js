@@ -14,9 +14,9 @@ export async function onRequestGet({ request, env }) {
   // people: owner and teachers
   const mrows = await env.DB.prepare("SELECT m.email, m.role, m.status, u.name, u.avatar FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ? ORDER BY m.created_at ASC LIMIT 600").bind(id).all();
   const owner = await env.DB.prepare('SELECT name, avatar FROM users WHERE lower(email) = ?').bind(String(row.owner_email || '').toLowerCase()).first();
-  out.staff.push({ email: String(row.owner_email || '').toLowerCase(), name: (owner && owner.name) || row.owner_name || 'Owner', role: 'owner' });
+  out.staff.push({ email: staff ? String(row.owner_email || '').toLowerCase() : '', name: (owner && owner.name) || row.owner_name || 'Owner', role: 'owner' });
   const nameOf = {}; const teachers = [];
-  for (const m of mrows.results || []) { nameOf[m.email] = m.name || m.email.split('@')[0]; if (m.role === 'manager' && m.status === 'active') { out.staff.push({ email: m.email, name: nameOf[m.email], role: 'manager' }); teachers.push(m.email); } if (m.role === 'student' && m.status === 'active') out.studentTotal++; }
+  for (const m of mrows.results || []) { nameOf[m.email] = m.name || m.email.split('@')[0]; if (m.role === 'manager' && m.status === 'active') { out.staff.push({ email: staff ? m.email : '', name: nameOf[m.email], role: 'manager' }); teachers.push(m.email); } if (m.role === 'student' && m.status === 'active') out.studentTotal++; }
   // classes
   const ct = await env.DB.prepare('SELECT class_key, email FROM class_teachers WHERE listing_id = ?').bind(id).all();
   const cs = await env.DB.prepare('SELECT class_key, email, status FROM class_students WHERE listing_id = ? LIMIT 3000').bind(id).all();
