@@ -206,26 +206,3 @@
     }).catch(function () {});
   } catch (e) {}
 })();
-
-/* Pulled past the end of a phone page you see the page's own colour (not the green behind it). The green stays everywhere else, so the status bar at the top stays green. */
-(function () {
-  try {
-    var root = document.documentElement, queued = false;
-    function pageColor() { var w = document.querySelector('#root > div[lang]'); return w ? getComputedStyle(w).backgroundColor : ''; }
-    function sync() {
-      queued = false;
-      try {
-        if (window.innerWidth >= 960) { root.style.backgroundColor = ''; root.style.removeProperty('--py-html'); return; }
-        var y = window.pageYOffset || 0, max = Math.max(0, root.scrollHeight - window.innerHeight);
-        var c = (y > 0 && y >= max - 160) ? pageColor() : '';
-        root.style.backgroundColor = c; if (c) root.style.setProperty('--py-html', c); else root.style.removeProperty('--py-html');
-      } catch (e) {}
-    }
-    function queue() { if (!queued) { queued = true; (window.requestAnimationFrame || window.setTimeout)(sync, 16); } }
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    window.addEventListener('orientationchange', queue);
-    window.addEventListener('load', queue);
-    var rt = document.getElementById('root'); if (rt && window.MutationObserver) new MutationObserver(queue).observe(rt, { childList: true, subtree: true });
-  } catch (e) {}
-})();

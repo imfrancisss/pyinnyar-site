@@ -13,7 +13,7 @@ html[data-theme="dark"] {
   --py-brand: #167A3C;     /* filled buttons: same as light mode */
   --py-accent: #5FD08A;    /* green text and outlines */
   --py-mint: #A8E6BC;
-  background: var(--py-html, var(--py-band)) !important; /* status bar: the header green; at the very bottom runtime.js swaps in the page colour via --py-html */
+  --py-end: var(--py-bg); /* the colour of the page end; theme.css paints the canvas from it (green above the page, this below it) */
 }
 html[data-theme="dark"] #root,
 html[data-theme="dark"] #root > div {
@@ -167,8 +167,13 @@ html[data-theme="dark"] body a[style*="background:#A8E6BC"] *, html[data-theme="
 html[data-theme="dark"] #root > div[aria-hidden="true"][style*="position:fixed"][style*="top:0"], html[data-theme="dark"] body div[aria-hidden="true"][style*="position:fixed"][style*="top:0"] { background: #0B3D20 !important; }
 
 html[data-theme="dark"] body { background: var(--py-band) !important; }
-@media (min-width: 960px) { html[data-theme="dark"], html[data-theme="dark"] body { background: var(--py-bg) !important; } }
 
 /* Sticky Apply bar (Add school): its fade must end in the dark page colour, not white */
 html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] { background: linear-gradient(rgba(12,19,15,0), var(--py-bg) 38%) !important; }
 html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] > div { color: var(--py-muted, #9DB2A4) !important; }
+
+/* Footer bar and everything pulled below it share one dark colour */
+@media (max-width: 959px) {
+  html[data-theme="dark"] footer { background: var(--py-surface) !important; box-shadow: 0 50vh 0 50vh var(--py-surface); }
+  html[data-theme="dark"]:has(footer) { --py-end: var(--py-surface); }
+}

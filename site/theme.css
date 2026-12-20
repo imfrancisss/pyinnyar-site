@@ -562,15 +562,18 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .py-space main > section > div, .py-space article > div { min-width: 0; }
 .py-space h1, .py-space article > div[style*="font-size:16px"] { font-size: 15px !important; line-height: 24px !important; }
 
-/* Phone pages: html and body keep the header green (that colours the status bar at the top).
-   Every page is at least one full screen tall in its own colour (100lvh reaches under the phone's floating browser bar) and a little taller,
-   so it can always be pulled at the ends. While you are at the bottom, runtime.js paints the area behind the page in the page's own colour,
-   so the pulled-up area is one calm colour and never the green. */
+/* Phone pages: the page itself is always at least one full screen (100lvh reaches under the phone's floating browser bar) plus a little,
+   so it can always be pulled at the ends. The canvas BEHIND the page (html) is the page's own colour, permanently, so pulling past the end
+   shows one calm colour. The header green lives on body (it colours the status bar) and is fully covered by the page. */
+/* One rule for the canvas behind every page (phone and desktop): it repeats a tall tile whose lower half is the header green and whose
+   upper half is the colour of the page end. Pulling past the TOP therefore shows green (like the header) and pulling past the BOTTOM shows the
+   page or footer colour. Inside the page none of this is visible: the page covers it completely. */
+html { --py-end: #F6F9F7; background-color: var(--py-end) !important; background-image: linear-gradient(var(--py-end) 0, var(--py-end) 50%, #0B3D20 50%, #0B3D20 100%) !important; background-size: 100% 100% !important; background-repeat: repeat-y !important; background-position: top !important; }
+html:has(.py-space) { --py-end: #F4FBF6; }
 #root > div[lang] { min-height: 100vh !important; min-height: calc(100vh + 60px) !important; min-height: calc(100lvh + 60px) !important; box-sizing: border-box; }
 /* The gap that keeps content clear of the bottom tab bar lives INSIDE the page, in the page's own colour (it used to be a separate strip that showed the green behind the page). */
-#root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
+#root > div[lang] div[style*="height:78px"], #root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
 @media (max-width: 959px) { #root > div[lang]:not(.py-space) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
-@media (min-width: 960px) { html, body { background: #FFFFFF !important; } }
 
 /* Concentric corners: a rounded shape inside a rounded card uses (card radius - padding), never less than half the card radius,
    so the gap between the two curves stays even all the way round the corner. */
@@ -582,4 +585,12 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: auto; border: 1px solid #D7ECDD !important; border-radius: 22px; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.22); overflow: hidden; padding-bottom: 0 !important; }
   .py-space-bar > div { max-width: none !important; }
   .py-space main { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* The footer bar is short, and it is also the colour of everything below it: pulling past the bottom of a page with a footer shows the
+   footer's own colour, so the bar looks like it simply continues. The clearance for the bottom tab bar sits inside the footer. */
+@media (max-width: 959px) {
+  #root > div[lang]:has(footer) { padding-bottom: 0 !important; min-height: 100vh !important; min-height: 100lvh !important; }
+  footer { background: #FFFFFF !important; padding-bottom: calc(70px + env(safe-area-inset-bottom)); box-shadow: 0 50vh 0 50vh #FFFFFF; }
+  html:has(footer) { --py-end: #FFFFFF; }
 }
