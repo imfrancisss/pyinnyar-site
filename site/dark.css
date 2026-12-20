@@ -13,7 +13,7 @@ html[data-theme="dark"] {
   --py-brand: #167A3C;     /* filled buttons: same as light mode */
   --py-accent: #5FD08A;    /* green text and outlines */
   --py-mint: #A8E6BC;
-  background: var(--py-band) !important; /* status bar / pull-down area: same green as the header, like light mode */
+  background: var(--py-html, var(--py-band)) !important; /* status bar: the header green; at the very bottom runtime.js swaps in the page colour via --py-html */
 }
 html[data-theme="dark"] #root,
 html[data-theme="dark"] #root > div {

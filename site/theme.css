@@ -562,11 +562,11 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .py-space main > section > div, .py-space article > div { min-width: 0; }
 .py-space h1, .py-space article > div[style*="font-size:16px"] { font-size: 15px !important; line-height: 24px !important; }
 
-/* Top of every phone page stays the header green (html and body keep the green set in each page).
-   The page never bounces at the ends, so there is no stretch of different colour to pull into view,
-   and a short page still fills the whole screen with its own colour instead of showing the green behind it. */
-html { overscroll-behavior-y: none; }
-#root > div[lang] { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+/* Phone pages: html and body keep the header green (that colours the status bar at the top).
+   Every page is at least one full screen tall in its own colour (100lvh reaches under the phone's floating browser bar) and a little taller,
+   so it can always be pulled at the ends. While you are at the bottom, runtime.js paints the area behind the page in the page's own colour,
+   so the pulled-up area is one calm colour and never the green. */
+#root > div[lang] { min-height: 100vh !important; min-height: calc(100vh + 60px) !important; min-height: calc(100lvh + 60px) !important; box-sizing: border-box; }
 /* The gap that keeps content clear of the bottom tab bar lives INSIDE the page, in the page's own colour (it used to be a separate strip that showed the green behind the page). */
 #root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
 @media (max-width: 959px) { #root > div[lang]:not(.py-space) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
@@ -576,3 +576,10 @@ html { overscroll-behavior-y: none; }
    so the gap between the two curves stays even all the way round the corner. */
 [style*="border-radius:16px"] :is([style*="border-radius:12px"], [style*="border-radius:10px"], [style*="border-radius:8px"]) { border-radius: 8px !important; }
 [style*="border-radius:12px"] :is([style*="border-radius:10px"], [style*="border-radius:8px"]) { border-radius: 6px !important; }
+
+/* School tabs on phones float like the desktop pill */
+@media (max-width: 959px) {
+  .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: auto; border: 1px solid #D7ECDD !important; border-radius: 22px; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.22); overflow: hidden; padding-bottom: 0 !important; }
+  .py-space-bar > div { max-width: none !important; }
+  .py-space main { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+}
