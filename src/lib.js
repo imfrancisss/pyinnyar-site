@@ -370,3 +370,17 @@ export async function removeOrphanChildren(env, guardianId) {
   const r = await env.DB.prepare('SELECT c.id, c.email FROM guardians g JOIN users c ON c.id = g.child_id WHERE g.guardian_id = ? AND c.is_child = 1 AND (SELECT COUNT(*) FROM guardians x WHERE x.child_id = c.id) = 1').bind(guardianId).all();
   for (const c of r.results || []) await removeChildProfile(env, c);
 }
+// Where a teacher goes when their application is accepted: the classes they asked for. In a class with subjects they get only the subjects they named there,
+// otherwise the whole class. Someone who named only subjects gets the one class that has it. -> [{ key, name, subjects: [] }]   (no subjects = class teacher)
+export function teacherPlan(app, classes, subjects) {
+  if (!app) return []; const grades = classes.filter((c) => !c.parent); const low = (x) => String(x || '').trim().toLowerCase(); const want = new Set((app.subjects || []).map(low));
+  const inClass = (k) => subjects.filter((s) => s.class_key === k).map((s) => s.name);
+  const keys = Array.isArray(app.keys) ? app.keys : grades.filter((c) => (app.classes || []).some((n) => low(n) === low(c.name))).map((c) => c.key);
+  const out = grades.filter((c) => keys.includes(c.key)).map((c) => ({ key: c.key, name: c.name, subjects: inClass(c.key).filter((n) => want.has(low(n))) }));
+  if (!keys.length) for (const s of want) {
+    const same = grades.find((c) => low(c.key) === s || low(c.name) === s); const has = grades.filter((c) => inClass(c.key).some((n) => low(n) === s));
+    const g = same || (has.length === 1 ? has[0] : null); if (!g) continue; const n = same ? null : inClass(g.key).find((x) => low(x) === s); const e = out.find((x) => x.key === g.key);
+    if (!e) out.push({ key: g.key, name: g.name, subjects: n ? [n] : [] }); else if (n && e.subjects.length) e.subjects.push(n); else e.subjects = [];
+  }
+  return out;
+}

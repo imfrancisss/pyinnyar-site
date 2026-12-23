@@ -1,4 +1,4 @@
-import { json, userFromSession, listingView, spaceAccess, classCtx, parseAud, audVisible, isLead, isStaffRole, dmPartners, dmUnread, actingAs, AD_ID } from '../../../src/lib.js';
+import { json, userFromSession, listingView, spaceAccess, classCtx, parseAud, audVisible, isLead, isStaffRole, dmPartners, dmUnread, actingAs, teacherPlan, AD_ID } from '../../../src/lib.js';
 // GET ?id=&as=  (as = a child this person is guardian of) -> the whole school space for someone who belongs to it (owner, teacher or student).
 // Everyone only gets what their role allows: the owner everything, a teacher their assigned classes, a student the classes they joined.
 export async function onRequestGet({ request, env }) {
@@ -27,6 +27,7 @@ export async function onRequestGet({ request, env }) {
   const sub = (await env.DB.prepare('SELECT class_key, name FROM class_subjects WHERE listing_id = ? ORDER BY created_at ASC, name ASC').bind(id).all()).results || []; const st = (await env.DB.prepare('SELECT class_key, subject, email FROM subject_teachers WHERE listing_id = ?').bind(id).all()).results || []; const sk = (await env.DB.prepare('SELECT class_key, subject, email FROM subject_skips WHERE listing_id = ?').bind(id).all()).results || [];
   const need = new Set((cs.results || []).map((x) => x.email)); const nm = await env.DB.prepare('SELECT lower(email) AS e, name FROM users WHERE lower(email) IN (SELECT email FROM class_students WHERE listing_id = ?)').bind(id).all(); (nm.results || []).forEach((x) => { nameOf[x.e] = x.name; });
   const myStates = {}; (cs.results || []).forEach((x) => { if (x.email === me) myStates[x.class_key] = x.status; });
+  for (const p of out.pendingTeachers) p.plan = teacherPlan(p.app, ctx.classes, sub).map((x) => ({ name: x.name, subjects: x.subjects }));
   for (const c of ctx.classes) {
     const tchs = (ct.results || []).filter((x) => x.class_key === c.key).map((x) => ({ email: staff ? x.email : '', name: nameOf[x.email] || x.email.split('@')[0] }));
     const par = c.parent; const studs = (cs.results || []).filter((x) => x.class_key === c.key);

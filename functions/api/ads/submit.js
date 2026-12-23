@@ -16,6 +16,6 @@ export async function onRequestPost({ request, env }) {
     .bind(id, 'pending', a.placement, a.business, a.contactName, a.phone, a.email, a.title, a.body, a.buttonText, a.link, a.imageUrl, a.city, a.note, now, now).run();
   // best-effort heads-up to the first admin
   const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
-  if (admin) await sendMail(env, admin, 'New Pyinnyar ad request: ' + a.business, `A new ad request is waiting for review.\n\nBusiness: ${a.business}\nPlacement: ${a.placement}\nTitle: ${a.title}\n\nOpen the Admin page on pyinnyar.app to approve or reject it.`);
+  if (admin) await sendMail(env, admin, 'New Pyin Nyar ad request: ' + a.business, `A new ad request is waiting for review.\n\nBusiness: ${a.business}\nPlacement: ${a.placement}\nTitle: ${a.title}\n\nOpen the Admin page on pyinnyar.app to approve or reject it.`);
   return json({ ok: true });
 }

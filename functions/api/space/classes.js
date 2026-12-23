@@ -118,7 +118,7 @@ export async function onRequestPost({ request, env }) {
     const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM listing_members WHERE listing_id = ?').bind(row.id).first()).n; if (!mem && n >= 600) return json({ ok: false, error: 'too_many' }, 400);
     if (!mem) {
       await env.DB.prepare("INSERT INTO listing_members (listing_id, email, added_by, created_at, role, status, grade) VALUES (?, ?, ?, ?, 'student', 'active', '')").bind(row.id, email, me, now).run();
-      await sendMail(env, email, `You joined ${row.name} on Pyinnyar`, `Hello,\n\n${u.name} added you as a student of "${row.name}" on Pyinnyar.\n\nOpen pyinnyar.app, sign in with this email (${email}) and tap School to see announcements, the calendar and messages for your classes.`);
+      await sendMail(env, email, `You joined ${row.name} on Pyin Nyar`, `Hello,\n\n${u.name} added you as a student of "${row.name}" on Pyin Nyar.\n\nOpen pyinnyar.app, sign in with this email (${email}) and tap Learning to see announcements, the calendar and messages for your classes.`);
     } else await env.DB.prepare("UPDATE listing_members SET status = 'active' WHERE listing_id = ? AND email = ?").bind(row.id, email).run();
     await env.DB.prepare("INSERT INTO class_students (listing_id, class_key, email, status, created_at) VALUES (?, ?, ?, 'active', ?) ON CONFLICT (listing_id, class_key, email) DO UPDATE SET status = 'active'").bind(row.id, grade || k, email, now).run(); if (grade) await inSection(grade, email, k);
     return json({ ok: true });

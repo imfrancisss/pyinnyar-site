@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
   const keys = [...new Set((Array.isArray(b.keys) ? b.keys : []).map(classKey).filter(Boolean))].slice(0, 20); if (!keys.length && !teacher) return json({ ok: false, error: 'no_class' }, 400);
   const cs = (await env.DB.prepare("SELECT key, name FROM classes WHERE listing_id = ? AND parent = ''").bind(row.id).all()).results || []; const names = Object.fromEntries(cs.map((c) => [c.key, c.name])); if (keys.some((k) => !names[k])) return json({ ok: false, error: 'bad_class' }, 400);
   const mem = await env.DB.prepare('SELECT role, status FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, me).first(); const now = Date.now();
-  const form = JSON.stringify({ ...cleanForm(b.application, teacher), classes: keys.map((k) => names[k]) });
+  const form = JSON.stringify({ ...cleanForm(b.application, teacher), keys, classes: keys.map((k) => names[k]) });
   const keep = () => env.DB.prepare('INSERT INTO applications (listing_id, email, role, data, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (listing_id, email) DO UPDATE SET role = excluded.role, data = excluded.data, created_at = excluded.created_at').bind(row.id, me, teacher ? 'teacher' : 'student', form, now).run();
   if (teacher) {
     // asks the owner to be let in as a teacher; `grade` keeps which classes they would like to teach

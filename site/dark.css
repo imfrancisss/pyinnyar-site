@@ -185,3 +185,12 @@ html[data-theme="dark"] [style*="linear-gradient(rgba(255,255,255,0)"] > div { c
 html[data-theme="dark"] .py-space-bar button[aria-current="page"] { background: rgba(95, 208, 138, 0.20) !important; }
 
 html[data-theme="dark"] [style*="background:#F2F4F3"] { background: var(--py-raised) !important; color: var(--py-text) !important; }
+
+/* Requests to join, switches that are off, progress bars, grey chips (Dec 2026 audit): every light surface needs a rule here */
+html[data-theme="dark"] [style*="background:#FFF8E6"] { background: #241E10 !important; }
+html[data-theme="dark"] [style*="solid #F0D79A"] { border-color: #5A4718 !important; }
+html[data-theme="dark"] [style*="solid #F5B8B3"] { border-color: #6B2F2B !important; }
+html[data-theme="dark"] [style*="background:#C9D6CD"], html[data-theme="dark"] [style*="background:#C9D8CE"] { background: #46564C !important; }
+html[data-theme="dark"] [style*="background:#D5E6DA"] { background: #2C3B32 !important; }
+html[data-theme="dark"] [style*="background:#EAF3ED"], html[data-theme="dark"] [style*="background:#F1F5F2"], html[data-theme="dark"] [style*="background:#EEEEEE"] { background: var(--py-raised) !important; }
+html[data-theme="dark"] [style*="color:#444444"] { color: var(--py-text) !important; }
