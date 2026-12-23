@@ -384,3 +384,19 @@ export function teacherPlan(app, classes, subjects) {
   }
   return out;
 }
+// ---- changing an email. Schools, classes, marks, posts and messages are stored under the person's email, so all of it moves with them.
+// Returns the statements for one env.DB.batch (all or nothing). ADD EVERY NEW email COLUMN HERE. The new address may already have rows (someone was invited with it): the active one wins.
+export function moveEmail(env, userId, from, to, now) {
+  const q = (sql) => { const n = Math.max(...[...sql.matchAll(/\?(\d)/g)].map((m) => +m[1])); return env.DB.prepare(sql).bind(...[from, to].slice(0, n)); };
+  const out = [env.DB.prepare('UPDATE users SET email = ?, email_verified_at = ? WHERE id = ?').bind(to, now, userId)];   // fails when the address is taken, and then nothing below happens
+  for (const [t, keys] of [['listing_members', ['listing_id']], ['class_students', ['listing_id', 'class_key']]]) {
+    const same = keys.map((k) => `x.${k} = ${t}.${k}`).join(' AND ');
+    out.push(q(`DELETE FROM ${t} WHERE email = ?2 AND EXISTS (SELECT 1 FROM ${t} x WHERE x.email = ?1 AND ${same} AND (x.status = 'active' OR ${t}.status != 'active'))`), q(`DELETE FROM ${t} WHERE email = ?1 AND EXISTS (SELECT 1 FROM ${t} x WHERE x.email = ?2 AND ${same})`), q(`UPDATE ${t} SET email = ?2 WHERE email = ?1`));
+  }
+  for (const t of ['class_teachers', 'subject_teachers', 'subject_skips', 'applications', 'exam_marks']) out.push(q(`UPDATE OR REPLACE ${t} SET email = ?2 WHERE email = ?1`));
+  for (const [t, c] of [['listings', 'owner_email'], ['listings', 'email'], ['listing_members', 'added_by'], ['announcements', 'author_email'], ['ann_comments', 'author_email'], ['exams', 'author_email'], ['dm_messages', 'sender_email'], ['dm_messages', 'student_email'], ['dm_reads', 'email']]) out.push(q(`UPDATE OR REPLACE ${t} SET ${c} = ?2 WHERE lower(${c}) = ?1`));
+  // a conversation is stored as both addresses, sorted, with | between them (pairOf)
+  const other = "CASE WHEN substr(pair, 1, length(?1) + 1) = ?1 || '|' THEN substr(pair, length(?1) + 2) ELSE substr(pair, 1, length(pair) - length(?1) - 1) END";
+  for (const t of ['dm_messages', 'dm_reads']) out.push(q(`UPDATE OR REPLACE ${t} SET pair = min(?2, ${other}) || '|' || max(?2, ${other}) WHERE substr(pair, 1, length(?1) + 1) = ?1 || '|' OR substr(pair, -length(?1) - 1) = '|' || ?1`));
+  return out;
+}

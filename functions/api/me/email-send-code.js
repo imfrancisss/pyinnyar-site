@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, normEmail, sha256, randomCode, rateLimited, noteEvent, sendCodeEmail, sameOrigin, CODE_TTL_MS } from '../../../src/lib.js';
+import { json, readJson, userFromSession, normEmail, sha256, randomCode, rateLimited, noteEvent, sendCodeEmail, sameOrigin, isAdmin, CODE_TTL_MS } from '../../../src/lib.js';
 
 // POST { email } -> sends a 6-digit verification code to the signed-in user's new email address.
 export async function onRequestPost({ request, env }) {
@@ -8,6 +8,7 @@ export async function onRequestPost({ request, env }) {
   const newEmail = normEmail(body.email);
   if (!newEmail) return json({ ok: false, error: 'bad_email' }, 400);
   if (newEmail === String(u.email || '').toLowerCase()) return json({ ok: false, error: 'same_email' }, 400);
+  if (isAdmin(env, u) && !isAdmin(env, { ...u, email: newEmail })) return json({ ok: false, error: 'admin_email' }, 409);   // admin rights are tied to a list of addresses; add the new one there first
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const ipKey = 'ec_ip:' + (await sha256(ip)).slice(0, 24);

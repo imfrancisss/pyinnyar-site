@@ -235,7 +235,7 @@ class Component extends DCLogic {
       eName: 'Enter your full name.', ePhone: 'Enter a valid phone number.', saveErr: 'Could not save. Please try again.',
       idCard: 'ID card verification', idNone: 'Not added yet', idApproved: 'Verified', idRejected: 'Not accepted', idReview: 'Under review',
       idAddBtn: 'Upload ID card photo', idRe: 'Upload a new ID card photo',
-      email: 'Email address', changeEmailHint: 'To change your email, enter the new address and confirm the 6-digit code we send there.',
+      email: 'Email address', changeEmailHint: 'To change your email, enter the new address and confirm the 6-digit code we send there. Your schools, classes, marks and messages move with you.',
       newEmailPh: 'Enter new email address', emSend: 'Send verification code', emSending: 'Sending...', emCodePh: '6-digit code', emVerify: 'Verify & update email', emVerifying: 'Checking...', emUpdated: 'Email address updated.',
       emErrBad: 'Enter a valid email address.', emErrSame: 'That is already your current email.', emErrExists: 'Another account already uses that email.', emErrCode: 'Invalid or expired verification code.', emErrRate: 'Too many attempts. Please wait and try again.', emErrMail: 'Could not send email. Please try again.',
       cancel: 'Cancel',
@@ -257,7 +257,7 @@ class Component extends DCLogic {
       eName: 'အမည်အပြည့်အစုံ ဖြည့်သွင်းပါ။', ePhone: 'ဆက်သွယ်နိုင်သည့် ဖုန်းနံပါတ် မှန်ကန်စွာ ဖြည့်သွင်းပါ။', saveErr: 'မသိမ်းဆည်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။',
       idCard: 'သက်သေခံကတ်ပြား စိစစ်မှု', idNone: 'မတင်ရသေးပါ', idApproved: 'စိစစ်အတည်ပြုပြီး', idRejected: 'ပြန်လည်တင်ပြရန် လိုအပ်ပါသည်', idReview: 'စိစစ်နေဆဲဖြစ်ပါသည်',
       idAddBtn: 'သက်သေခံကတ်ပြား ဓာတ်ပုံတင်မည်', idRe: 'ဓာတ်ပုံအသစ် ပြန်တင်မည်',
-      email: 'အီးမေးလ်လိပ်စာ', changeEmailHint: 'အီးမေးလ်ပြောင်းလဲရန် အီးမေးလ်အသစ်ကို ရိုက်ထည့်ပြီး ပေးပို့လာသည့် ဂဏန်း ၆ လုံးကုဒ်ဖြင့် အတည်ပြုပါ။',
+      email: 'အီးမေးလ်လိပ်စာ', changeEmailHint: 'အီးမေးလ်ပြောင်းလဲရန် အီးမေးလ်အသစ်ကို ရိုက်ထည့်ပြီး ပေးပို့လာသည့် ဂဏန်း ၆ လုံးကုဒ်ဖြင့် အတည်ပြုပါ။ သင့်ကျောင်း၊ အတန်း၊ အမှတ်နှင့် မက်ဆေ့ချ်များ အားလုံး ဆက်ရှိနေပါမည်။',
       newEmailPh: 'အီးမေးလ်အသစ် ထည့်ပါ', emSend: 'အတည်ပြုကုဒ် ပို့မည်', emSending: 'ပို့နေပါသည်...', emCodePh: 'ဂဏန်း ၆ လုံးကုဒ်', emVerify: 'အတည်ပြုပြီး ပြောင်းမည်', emVerifying: 'စစ်ဆေးနေပါသည်...', emUpdated: 'အီးမေးလ်လိပ်စာ ပြောင်းလဲပြီးပါပြီ။',
       emErrBad: 'အီးမေးလ်လိပ်စာ မှန်ကန်စွာ ထည့်သွင်းပါ။', emErrSame: 'လက်ရှိအသုံးပြုနေသည့် အီးမေးလ်နှင့် တူနေပါသည်။', emErrExists: 'ဤအီးမေးလ်ဖြင့် အခြားအကောင့်တစ်ခု ရှိပြီးသားဖြစ်ပါသည်။', emErrCode: 'ကုဒ်မမှန်ပါ (သို့) သက်တမ်းကုန်ဆုံးသွားပါပြီ။', emErrRate: 'အကြိမ်ရေများနေပါသည်။ ခဏစောင့်ပြီးမှ ထပ်မံကြိုးစားပါ။', emErrMail: 'အီးမေးလ် မပို့နိုင်ပါ။ ထပ်မံကြိုးစားပါ။',
       cancel: 'မလုပ်တော့ပါ',
@@ -355,7 +355,7 @@ class Component extends DCLogic {
           if (j && j.ok) { this.E.emCode = ''; this.setState({ emBusy: false, emStep: 2, emErr: '', emOk: '' }); }
           else {
             const err = j && j.error;
-            const msg = err === 'same_email' ? t.emErrSame : err === 'exists' ? t.emErrExists : err === 'rate_limited' ? t.emErrRate : err === 'mail_failed' ? t.emErrMail : t.emErrBad;
+            const msg = err === 'admin_email' ? (my ? 'ဤအီးမေးလ်သည် Admin အကောင့် ဖြစ်သည်။ အီးမေးလ်အသစ်ကို Admin စာရင်းတွင် အရင်ထည့်ပါ၊ သို့မဟုတ် Admin ခွင့် ဆုံးရှုံးပါမည်။' : 'This is an admin login. Add the new address to the admin list first, or you would lose Admin.') : err === 'same_email' ? t.emErrSame : err === 'exists' ? t.emErrExists : err === 'rate_limited' ? t.emErrRate : err === 'mail_failed' ? t.emErrMail : t.emErrBad;
             this.setState({ emBusy: false, emErr: msg });
           }
         });
@@ -374,7 +374,7 @@ class Component extends DCLogic {
             this.setState({ user: j.user, emBusy: false, emStep: 1, emErr: '', emOk: t.emUpdated });
           } else {
             const err = j && j.error;
-            this.setState({ emBusy: false, emErr: err === 'exists' ? t.emErrExists : t.emErrCode });
+            this.setState({ emBusy: false, emErr: err === 'admin_email' ? (my ? 'ဤအီးမေးလ်သည် Admin အကောင့် ဖြစ်သည်။ အီးမေးလ်အသစ်ကို Admin စာရင်းတွင် အရင်ထည့်ပါ၊ သို့မဟုတ် Admin ခွင့် ဆုံးရှုံးပါမည်။' : 'This is an admin login. Add the new address to the admin list first, or you would lose Admin.') : err === 'failed' ? (my ? 'မပြောင်းနိုင်ပါ။ ဘာမှ မပြောင်းလဲသေးပါ။ ထပ်ကြိုးစားပါ။' : 'Could not change it. Nothing was changed. Please try again.') : err === 'exists' ? t.emErrExists : t.emErrCode });
           }
         });
       },

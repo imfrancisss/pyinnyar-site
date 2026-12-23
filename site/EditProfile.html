@@ -162,7 +162,7 @@ class Component extends DCLogic {
           if (j && j.ok) { this.E.emCode = ''; this.setState({ emBusy: false, emStep: 2, emErr: '', emOk: '' }); }
           else {
             const err = j && j.error;
-            const msg = err === 'same_email' ? t.emErrSame : err === 'exists' ? t.emErrExists : err === 'rate_limited' ? t.emErrRate : err === 'mail_failed' ? t.emErrMail : t.emErrBad;
+            const msg = err === 'admin_email' ? (my ? 'ဤအီးမေးလ်သည် Admin အကောင့် ဖြစ်သည်။ အီးမေးလ်အသစ်ကို Admin စာရင်းတွင် အရင်ထည့်ပါ၊ သို့မဟုတ် Admin ခွင့် ဆုံးရှုံးပါမည်။' : 'This is an admin login. Add the new address to the admin list first, or you would lose Admin.') : err === 'same_email' ? t.emErrSame : err === 'exists' ? t.emErrExists : err === 'rate_limited' ? t.emErrRate : err === 'mail_failed' ? t.emErrMail : t.emErrBad;
             this.setState({ emBusy: false, emErr: msg });
           }
         });
@@ -181,7 +181,7 @@ class Component extends DCLogic {
             this.setState({ user: j.user, admin: !!j.isAdmin, emBusy: false, emStep: 1, emErr: '', emOk: t.emUpdated });
           } else {
             const err = j && j.error;
-            this.setState({ emBusy: false, emErr: err === 'exists' ? t.emErrExists : t.emErrCode });
+            this.setState({ emBusy: false, emErr: err === 'admin_email' ? (my ? 'ဤအီးမေးလ်သည် Admin အကောင့် ဖြစ်သည်။ အီးမေးလ်အသစ်ကို Admin စာရင်းတွင် အရင်ထည့်ပါ၊ သို့မဟုတ် Admin ခွင့် ဆုံးရှုံးပါမည်။' : 'This is an admin login. Add the new address to the admin list first, or you would lose Admin.') : err === 'failed' ? (my ? 'မပြောင်းနိုင်ပါ။ ဘာမှ မပြောင်းလဲသေးပါ။ ထပ်ကြိုးစားပါ။' : 'Could not change it. Nothing was changed. Please try again.') : err === 'exists' ? t.emErrExists : t.emErrCode });
           }
         });
       },
