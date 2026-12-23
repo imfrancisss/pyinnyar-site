@@ -75,6 +75,7 @@ class Component extends DCLogic {
             "h": "2. Categories of Information Collected",
             "paras": [
               "When you create an account, we collect your full name, username, birth date, email address, telephone number and occupation (for students, their level of study), and optional details such as your city, qualifications, goal and a profile photograph. Your public profile shows only the year of your birth, never the day or month. For identity verification, we also collect an image of a government-issued identity document (or, for students without an ID, a parent or legal guardian's identity document submitted with their consent).",
+              "You may also add an introduction, interests, an address and certificates. A switch beside each one decides whether it appears on your public profile. Addresses and certificates stay private until you switch them on, and the address of anyone under 18 is never shown publicly.",
               "When you submit a school or tuition listing, we collect the institution's name, category, delivery mode, grade levels, subjects, city, street address, public telephone number, optional public email and website link, fee and schedule details, programme description, up to four listing photographs, and the submitting owner's name, role, and administrative email address.",
               "For approved school workspaces, we store manager assignments, published announcements, class comments, messages, exam marks, timetables, and student enrolment records. Your browser also stores local preferences for display language, theme, and selected city."
             ],
@@ -155,6 +156,7 @@ class Component extends DCLogic {
             "h": "၂။ စုဆောင်းသည့် အချက်အလက် အမျိုးအစားများ",
             "paras": [
               "အကောင့်ဖွင့်လှစ်သည့်အခါ အမည်အပြည့်အစုံ၊ အသုံးပြုသူအမည် (Username)၊ မွေးသက္ကရာဇ်၊ အီးမေးလ်လိပ်စာ၊ ဖုန်းနံပါတ်နှင့် အလုပ်အကိုင် (ကျောင်းသားဖြစ်လျှင် ပညာရေးအဆင့်) အပြင် မိမိဆန္ဒအလျောက် ထည့်သွင်းနိုင်သော မြို့၊ ပညာအရည်အချင်း၊ ပန်းတိုင်နှင့် ပရိုဖိုင်ဓာတ်ပုံတို့ကို စုဆောင်းပါသည်။ အများမြင် ပရိုဖိုင်တွင် မွေးနှစ်ကိုသာ ပြပြီး ရက်နှင့် လကို မပြပါ။ အမည်မှန်ကန်မှု စိစစ်ရန် သက်သေခံကတ်ပြားဓာတ်ပုံ (သို့မဟုတ် ကိုယ်ပိုင်မှတ်ပုံတင် မရှိသေးသော ကျောင်းသားများအတွက် မိဘ သို့မဟုတ် တရားဝင်အုပ်ထိန်းသူ၏ သဘောတူညီချက်ဖြင့် ၎င်းတို့၏ သက်သေခံကတ်ပြားဓာတ်ပုံ) ကို လက်ခံစုဆောင်းပါသည်။",
+              "မိမိအကြောင်း၊ စိတ်ဝင်စားမှုများ၊ လိပ်စာနှင့် အောင်လက်မှတ်များကိုလည်း ထည့်နိုင်ပါသည်။ တစ်ခုချင်းစီဘေးရှိ ခလုတ်ဖြင့် အများမြင် ပရိုဖိုင်တွင် ပြ/မပြ ရွေးနိုင်ပါသည်။ လိပ်စာနှင့် အောင်လက်မှတ်များကို သင်ဖွင့်မှသာ ပြပြီး အသက် ၁၈ နှစ်အောက်၏ လိပ်စာကို အများသို့ ဘယ်တော့မှ မပြပါ။",
               "ကျောင်း သို့မဟုတ် သင်တန်းစာရင်း တင်သွင်းသည့်အခါ ကျောင်းအမည်၊ အမျိုးအစား၊ သင်ကြားမှုပုံစံ၊ အတန်းအဆင့်၊ ဘာသာရပ်၊ မြို့နယ်၊ လိပ်စာ၊ ဆက်သွယ်ရန်ဖုန်းနံပါတ်၊ အများပြည်သူဆက်သွယ်ရန် အီးမေးလ်နှင့် ဝက်ဘ်ဆိုက်လင့်ခ်၊ သင်တန်းကြေးနှင့် အချိန်ဇယား၊ ဖော်ပြချက်၊ ဓာတ်ပုံ (၄) ပုံအထိနှင့် တင်သွင်းသူပိုင်ရှင်၏ အမည်၊ တာဝန်နှင့် စီမံခန့်ခွဲမှု အီးမေးလ်လိပ်စာတို့ကို စုဆောင်းပါသည်။",
               "အတည်ပြုပြီးသော ကျောင်းကဏ္ဍများအတွက် စီမံခန့်ခွဲသူစာရင်း၊ ကြေညာချက်များ၊ မှတ်ချက်များ၊ အချိန်ဇယားများနှင့် ကျောင်းသားစာရင်းသွင်းမှုမှတ်တမ်းများကို သိမ်းဆည်းပါသည်။ ထို့ပြင် ဘာသာစကား၊ အရောင်ပုံစံ (Theme) နှင့် မြို့နယ်ရွေးချယ်မှုများကို သင့်ဘရောက်ဇာအတွင်း မှတ်သားထားပါသည်။"
             ],
@@ -221,7 +223,7 @@ class Component extends DCLogic {
     };
     const c = my ? C.my : C.en;
     return {
-      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
+      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ပညာရေး' : 'Learning', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
       lk: { about: 'About?lang=' + (my ? 'my' : 'en'), contact: 'Contact?lang=' + (my ? 'my' : 'en'), privacy: 'Privacy?lang=' + (my ? 'my' : 'en'), main: '/' + lq, myschool: 'MySchool' + lq, profile: 'Profile' + lq, loginTeacher: 'Login?mode=signup&lang=' + (my ? 'my' : 'en'), loginStudent: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), loginExisting: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), addSchool: 'RegisterSchool' + lq, addLabel: my ? 'ကျောင်း (သို့) သင်တန်း ထည့်ရန်' : 'Add your school or tuition', aboutL: my ? 'အကြောင်း' : 'About', contactL: my ? 'ဆက်သွယ်ရန်' : 'Contact', privacyL: my ? 'ကိုယ်ရေးအချက်အလက်' : 'Privacy', admin: 'Admin' + lq },
       lang: my ? 'my' : 'en', isMy: my, isEn: !my, langOpen: !!this.state.langOpen, langOpenStr: this.state.langOpen ? 'true' : 'false',
       toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),

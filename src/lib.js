@@ -57,6 +57,13 @@ export function validProfile(p, signup = false) {
   const un = validUsername(p.username); if (un === null) return null;
   return { name, phone, username: un, birthday, occupation, occupationOther: occupation === 'other' ? cleanText(p.occupationOther, 60) : '', studyLevel, qualification: cleanText(p.qualification, 160), goal: cleanText(p.goal, 500) };
 }
+// What a person shows on the public profile. Address and certificates start hidden; an address is never public for anyone under 18.
+export const PUBLIC_DEFAULTS = { about: true, interests: true, qualification: true, goal: true, address: false, certificates: false };
+export function publicFlags(row) {
+  let v = {}; try { v = JSON.parse(row.profile_public || '{}') || {}; } catch (e) {}
+  const out = {}; for (const k of Object.keys(PUBLIC_DEFAULTS)) out[k] = typeof v[k] === 'boolean' ? v[k] : PUBLIC_DEFAULTS[k];
+  return out;
+}
 export function validUsername(v) {
   const u = String(v || '').trim().toLowerCase().replace(/^@+/, '');
   if (!u) return '';
@@ -64,7 +71,7 @@ export function validUsername(v) {
 }
 export function userView(row) {
   return { id: row.id, username: row.username || '', birthday: row.birthday || '', phonePublic: !!row.phone_public, usernameNextAt: row.username && row.username_changed_at ? row.username_changed_at + USERNAME_COOLDOWN_MS : 0, city: row.city || '', name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
-    occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: row.qualification || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
+    occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: row.qualification || '', goal: row.goal || '', about: row.about || '', interests: row.interests || '', address: row.address || '', show: publicFlags(row), idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
   const m = (request.headers.get('Cookie') || '').split(';').map((s) => s.trim()).find((s) => s.startsWith(name + '='));

@@ -1,4 +1,4 @@
-import { json, AD_ID, userFromSession } from '../../src/lib.js';
+import { json, AD_ID, userFromSession, publicFlags, ageOf } from '../../src/lib.js';
 
 // GET /api/profile?id=<uuid> -> public profile for teachers and visitors.
 // Shows name, @username, phone number, role, verification status, levels/subjects, learning goal,
@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   const id = String(url.searchParams.get('id') || '').trim();
   if (!AD_ID.test(id)) return json({ ok: false, error: 'not_found' }, 404);
   const row = await env.DB.prepare(
-    'SELECT id, username, birthday, phone_public, city, name, email, phone, occupation, occupation_other, study_level, qualification, goal, id_status, email_verified_at, avatar FROM users WHERE id = ? AND is_child = 0'
+    'SELECT id, username, birthday, phone_public, city, name, email, phone, occupation, occupation_other, study_level, qualification, goal, about, interests, address, profile_public, id_status, email_verified_at, avatar FROM users WHERE id = ? AND is_child = 0'
   ).bind(id).first();
   if (!row) return json({ ok: false, error: 'not_found' }, 404);
 
@@ -39,6 +39,8 @@ export async function onRequestGet({ request, env }) {
     tuitions = rows.filter((x) => x.kind === 'tuition').map((x) => ({ id: x.id, name: x.name, city: x.city || '' }));
   } catch (e) {}
 
+  const show = publicFlags(row); const age = ageOf(row.birthday); if (age === null || age < 18) show.address = false;
+  const certs = show.certificates ? ((await env.DB.prepare("SELECT id, title, issuer, year, image != '' AS pic FROM certificates WHERE user_id = ? ORDER BY created_at DESC").bind(row.id).all()).results || []) : [];
   return json({
     ok: true,
     profile: {
@@ -46,11 +48,13 @@ export async function onRequestGet({ request, env }) {
       username: row.username || '',
       birthYear: row.birthday ? row.birthday.slice(0, 4) : '',   // never the day or month
       city: row.city || '',
-      occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: row.qualification || '',
+      occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: show.qualification ? (row.qualification || '') : '',
+      about: show.about ? (row.about || '') : '', interests: show.interests ? (row.interests || '') : '', address: show.address ? (row.address || '') : '',
+      certificates: certs.map((c) => ({ id: c.id, title: c.title, issuer: c.issuer, year: c.year, hasImage: !!c.pic })),
       name: row.name,
       phone: phoneVisible ? (row.phone || '') : '',
       phonePublic: !!row.phone_public,
-      goal: row.goal || '',
+      goal: show.goal ? (row.goal || '') : '',
       idVerified: row.id_status === 'approved',
       emailVerified: !!row.email_verified_at,
       avatar: row.avatar || '',

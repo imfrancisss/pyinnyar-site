@@ -275,7 +275,7 @@ class Component extends DCLogic {
     const activeSec = this.state.section || '';
     const pageTitle = activeSec && secMap[activeSec] ? secMap[activeSec] : t.title;
     return {
-      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
+      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ပညာရေး' : 'Learning', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
       lk: { main: '/' + lq, myschool: 'MySchool' + lq, profile: 'Profile' + lq, about: 'About' + lq, contact: 'Contact' + lq, privacy: 'Privacy' + lq, addSchool: 'RegisterSchool' + lq, admin: 'Admin' + lq,
         secAccount: 'Settings?section=account&lang=' + (my ? 'my' : 'en'),
         secPrivacy: 'Settings?section=privacy&lang=' + (my ? 'my' : 'en'),

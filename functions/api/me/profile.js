@@ -1,5 +1,5 @@
-import { json, readJson, userFromSession, userView, validProfile, validUsername, validBirthday, sameOrigin, USERNAME_COOLDOWN_MS } from '../../../src/lib.js';
-// POST { name, phone, username?, city?, birthday?, occupation?, occupationOther?, studyLevel?, qualification?, goal? } -> updates the signed-in person's own profile.
+import { json, readJson, userFromSession, userView, validProfile, validUsername, validBirthday, sameOrigin, cleanText, publicFlags, USERNAME_COOLDOWN_MS } from '../../../src/lib.js';
+// POST { name, phone, username?, city?, birthday?, occupation?, occupationOther?, studyLevel?, qualification?, goal?, about?, interests?, address?, show? } -> updates the signed-in person's own profile.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
@@ -19,7 +19,10 @@ export async function onRequestPost({ request, env }) {
   const birthday = b.birthday === undefined ? (u.birthday || '') : validBirthday(b.birthday);
   if (birthday === null) return json({ ok: false, error: 'bad_birthday' }, 400);
   const city = b.city === undefined ? (u.city || '') : String(b.city || '').trim().slice(0, 60);
-  await env.DB.prepare('UPDATE users SET username = ?, username_changed_at = ?, phone_public = ?, birthday = ?, city = ?, name = ?, phone = ?, occupation = ?, occupation_other = ?, study_level = ?, qualification = ?, goal = ? WHERE id = ?')
-    .bind(username, changedAt, (b.phonePublic === undefined ? (u.phone_public ? 1 : 0) : (b.phonePublic === true ? 1 : 0)), birthday, city, p.name, p.phone, p.occupation, p.occupationOther, p.studyLevel, p.qualification, p.goal, u.id).run();
+  const keep = (k, n) => b[k] === undefined ? (u[k] || '') : cleanText(b[k], n);
+  const show = publicFlags(u); if (b.show && typeof b.show === 'object') for (const k of Object.keys(show)) if (typeof b.show[k] === 'boolean') show[k] = b.show[k];
+  const interests = keep('interests', 300).split(/[,၊\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 15).join(', ');
+  await env.DB.prepare('UPDATE users SET about = ?, interests = ?, address = ?, profile_public = ?, username = ?, username_changed_at = ?, phone_public = ?, birthday = ?, city = ?, name = ?, phone = ?, occupation = ?, occupation_other = ?, study_level = ?, qualification = ?, goal = ? WHERE id = ?')
+    .bind(keep('about', 600), interests, keep('address', 200), JSON.stringify(show), username, changedAt, (b.phonePublic === undefined ? (u.phone_public ? 1 : 0) : (b.phonePublic === true ? 1 : 0)), birthday, city, p.name, p.phone, p.occupation, p.occupationOther, p.studyLevel, p.qualification, p.goal, u.id).run();
   return json({ ok: true, user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }

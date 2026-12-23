@@ -64,12 +64,12 @@ class Component extends DCLogic {
     const my = this.state.lang === 'my'; const lq = this._lq(); const st = this.state; const u = st.user; const teacher = !!u && u.occupation === 'teacher';
     const dg = (n) => my ? String(n).replace(/\d/g, (d) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+d)) : String(n);
     const gl = (g) => g === 'kg' ? (my ? 'မူကြို' : 'KG') : (my ? 'အတန်း ' + dg(g) : 'Grade ' + g);
-    const MY = { title: 'ကျွန်ုပ်၏ ကျောင်းများ', loginFirst: 'ကျောင်း ထည့်ရန် အရင်ဝင်ပါ။', asTeacher: 'အကောင့်အသစ် ဖွင့်မည်', asStudent: 'ဝင်မည်',
+    const MY = { title: 'ကျွန်ုပ်၏ ကျောင်းနှင့် သင်တန်းများ', loginFirst: 'ကျောင်း ထည့်ရန် အရင်ဝင်ပါ။', asTeacher: 'အကောင့်အသစ် ဖွင့်မည်', asStudent: 'ဝင်မည်',
       emptyTitle: 'ကျောင်း မရှိသေးပါ', emptyText: 'ကျောင်းကို ရှာပြီး ကျောင်းသား (သို့) ဆရာအဖြစ် လျှောက်ပါ။ ကလေးရှိလျှင် ကလေးအတွက်လည်း လျှောက်နိုင်ပါသည်။', add: 'ကျောင်း ရှာမည်', addAnother: 'နောက်ကျောင်း ထပ်ထည့်မည်',
       pending: 'ကျောင်းက အတည်ပြုဖို့ စောင့်နေသည်', back: 'နောက်သို့', findTitle: 'သင့်ကျောင်းကို ရှာပါ', searchPh: 'ကျောင်းအမည် (သို့) မြို့', noResults: 'မတွေ့ပါ။',
       formTitle: 'အသေးစိတ် ပို့မည်', yourName: 'သင့်အမည်', youAre: 'သင်သည်', note: 'ကျောင်းအတွက် မှတ်ချက် (မရေးလည်းရသည်)', submit: 'ကျောင်းသို့ ပို့မည်',
       doneTitle: 'ပို့ပြီးပါပြီ', doneText: 'ကျောင်းက သင့်အချက်အလက်ကို စစ်ပါမယ်။ အတည်ပြုပြီးတဲ့အခါ ကျောင်းက ဤနေရာတွင် ပေါ်လာပါမယ်။', backToList: 'ကျွန်ုပ်၏ ကျောင်းများသို့', classesTitle: 'သင်တန်းများ', ownedTitle: 'သင်ထည့်ထားသော ကျောင်း/သင်တန်း', ownedStatus: 'Pyin Nyar က စစ်ဆေးနေသည်', registerSchool: 'ကျောင်း (သို့) သင်တန်း ထည့်မည်' };
-    const EN = { title: 'My schools', loginFirst: 'Log in first to add a school.', asTeacher: 'Create an account', asStudent: 'Log in',
+    const EN = { title: 'My schools and tuition', loginFirst: 'Log in first to add a school.', asTeacher: 'Create an account', asStudent: 'Log in',
       emptyTitle: 'No school yet', emptyText: 'Find a school and apply as a student or a teacher. If you have children, you can apply for them too.', add: 'Find a school', addAnother: 'Add another school',
       pending: 'Waiting for the school to verify you', back: 'Back', findTitle: 'Find a school or tuition', searchPh: 'School name or city', noResults: 'No schools found.',
       formTitle: 'Send your details', yourName: 'Your name', youAre: 'You are', note: 'Note to the school (optional)', submit: 'Send to the school',
@@ -96,7 +96,7 @@ class Component extends DCLogic {
           muteLabel: o.muted ? (my ? 'အသိပေးချက် ပြန်ဖွင့်မယ်' : 'Turn notifications on') : (my ? 'အသိပေးချက် ပိတ်မယ်' : 'Mute notifications'), muteAct: () => { fetch('/api/space/mute', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: o.id, as: o.as || undefined, muted: !o.muted }) }).then(() => { this.setState({ menu: '' }); this._loadListings(); }); },
           openLabel: my ? 'ဖွင့်မယ်' : 'Open', mutedIcon: o.muted }; }));
     return {
-      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
+      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ပညာရေး' : 'Learning', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
       lk: { about: 'About?lang=' + (my ? 'my' : 'en'), contact: 'Contact?lang=' + (my ? 'my' : 'en'), privacy: 'Privacy?lang=' + (my ? 'my' : 'en'), main: '/' + lq, myschool: 'MySchool' + lq, profile: 'Profile' + lq, loginTeacher: 'Login?mode=signup&lang=' + (my ? 'my' : 'en'), loginStudent: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), loginExisting: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), addSchool: 'RegisterSchool' + lq, addLabel: my ? 'ကျောင်း (သို့) သင်တန်း ထည့်ရန်' : 'Add your school or tuition', aboutL: my ? 'အကြောင်း' : 'About', contactL: my ? 'ဆက်သွယ်ရန်' : 'Contact', privacyL: my ? 'ကိုယ်ရေးအချက်အလက်' : 'Privacy', admin: 'Admin' + lq },
       lang: my ? 'my' : 'en', isMy: my, isEn: !my, langOpen: !!this.state.langOpen, langOpenStr: this.state.langOpen ? 'true' : 'false',
       toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),

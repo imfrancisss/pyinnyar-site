@@ -8,3 +8,5 @@
   Cache-Control: public, max-age=31536000, immutable
 /dark.css
   Cache-Control: public, max-age=31536000, immutable
+/mmcal.js
+  Cache-Control: public, max-age=31536000, immutable

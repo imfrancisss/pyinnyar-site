@@ -94,7 +94,7 @@ class Component extends DCLogic {
       } else if (d.note) rows.push({ k: my ? 'သင့်မှတ်ချက်' : 'Your note', v: d.note });
     }
     return {
-      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ကျောင်း' : 'School', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
+      nav: { home: my ? 'ပင်မ' : 'Home', school: my ? 'ပညာရေး' : 'Learning', me: my ? 'ပရိုဖိုင်' : 'Profile', admin: 'Admin' }, navAdmin: this._isAdmin(),
       lk: { about: 'About?lang=' + (my ? 'my' : 'en'), contact: 'Contact?lang=' + (my ? 'my' : 'en'), privacy: 'Privacy?lang=' + (my ? 'my' : 'en'), main: '/' + lq, myschool: 'MySchool' + lq, profile: 'Profile' + lq, loginTeacher: 'Login?mode=signup&lang=' + (my ? 'my' : 'en'), loginStudent: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), loginExisting: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), addSchool: 'RegisterSchool' + lq, addLabel: my ? 'ကျောင်း (သို့) သင်တန်း ထည့်ရန်' : 'Add your school or tuition', aboutL: my ? 'အကြောင်း' : 'About', contactL: my ? 'ဆက်သွယ်ရန်' : 'Contact', privacyL: my ? 'ကိုယ်ရေးအချက်အလက်' : 'Privacy', admin: 'Admin' + lq },
       lang: my ? 'my' : 'en', isMy: my, isEn: !my, langOpen: !!this.state.langOpen, langOpenStr: this.state.langOpen ? 'true' : 'false',
       toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
