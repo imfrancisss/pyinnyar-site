@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare('INSERT INTO listings (id, user_id, kind, status, checks, name, city, address, phone, email, link, role, details, owner_name, owner_email, photos, photo_n, logo, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, u ? u.id : null, l.kind, auto ? 'approved' : 'pending', JSON.stringify(checks), l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, '[]', ph.photos.length, logo || '', now, now).run();
   await savePhotos(env, id, ph.photos);
-  if (auto) await sendMail(env, l.ownerEmail, `Your ${l.kind} is live: ${l.name}`, `Hello ${l.ownerName},\n\nPyinnyar checked "${l.name}" automatically and it is now listed on pyinnyar.app.\n\nTo manage it, open pyinnyar.app, go to Profile and sign in as a teacher with this email (${l.ownerEmail}).`);
+  if (auto) await sendMail(env, l.ownerEmail, `Your ${l.kind} is live: ${l.name}`, `Hello ${l.ownerName},\n\nPyinnyar checked "${l.name}" automatically and it is now listed on pyinnyar.app.\n\nTo manage it, open pyinnyar.app, go to Profile and log in with this email (${l.ownerEmail}).`);
   const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
   if (admin) await sendMail(env, admin, `${auto ? 'Auto-approved' : checks.ready ? 'Ready to approve' : 'New'} ${l.kind}: ${l.name}`, `${l.ownerName} (${l.ownerEmail}) sent a ${l.kind}.\n\nName: ${l.name}\nCity: ${l.city}\n\nOpen pyinnyar.app and sign in with your admin email to review it.`);
   return json({ ok: true, id, status: auto ? 'approved' : 'pending', ready: !!checks.ready });

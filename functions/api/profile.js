@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   const id = String(url.searchParams.get('id') || '').trim();
   if (!AD_ID.test(id)) return json({ ok: false, error: 'not_found' }, 404);
   const row = await env.DB.prepare(
-    'SELECT id, username, birthday, birthday_public, phone_public, city, role, name, email, phone, grades, subjects, learn_other, goal, id_status, email_verified_at, avatar FROM users WHERE id = ?'
+    'SELECT id, username, birthday, phone_public, city, name, email, phone, occupation, occupation_other, study_level, qualification, goal, id_status, email_verified_at, avatar FROM users WHERE id = ? AND is_child = 0'
   ).bind(id).first();
   if (!row) return json({ ok: false, error: 'not_found' }, 404);
 
@@ -44,16 +44,13 @@ export async function onRequestGet({ request, env }) {
     profile: {
       id: row.id,
       username: row.username || '',
-      birthday: row.birthday_public && row.birthday ? row.birthday.slice(5) : '',
+      birthYear: row.birthday ? row.birthday.slice(0, 4) : '',   // never the day or month
       city: row.city || '',
-      role: row.role,
+      occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: row.qualification || '',
       name: row.name,
       phone: phoneVisible ? (row.phone || '') : '',
       phonePublic: !!row.phone_public,
-      grades: JSON.parse(row.grades || '[]'),
-      subjects: JSON.parse(row.subjects || '[]'),
-      learnOther: row.learn_other || '',
-      goal: row.role === 'teacher' ? '' : (row.goal || ''),
+      goal: row.goal || '',
       idVerified: row.id_status === 'approved',
       emailVerified: !!row.email_verified_at,
       avatar: row.avatar || '',

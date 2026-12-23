@@ -70,6 +70,9 @@
       { en: 'Exam preparation', my: 'စာမေးပွဲ ပြင်ဆင်ရေး', items: ['ielts', 'sat', 'ged', 'igcse', 'alevel'] },
       { en: 'Skills', my: 'လက်တွေ့ ကျွမ်းကျင်မှု', items: ['skills'] }
     ],
+    occ: { student: ['Student', 'ကျောင်းသား/ကျောင်းသူ'], teacher: ['Teacher or tutor', 'ဆရာ/ဆရာမ'], guardian: ['Parent or guardian', 'မိဘ (သို့) အုပ်ထိန်းသူ'], business: ['Business owner', 'လုပ်ငန်းရှင်'], office: ['Office or company', 'ကုမ္ပဏီ ဝန်ထမ်း'], government: ['Government', 'အစိုးရ ဝန်ထမ်း'], engineer: ['Engineering or IT', 'အင်ဂျင်နီယာ/IT'], health: ['Health care', 'ကျန်းမာရေး'], freelance: ['Freelancer', 'အလွတ်တန်း'], other: ['Other', 'အခြား'] },
+    study: { preschool: ['Preschool or KG', 'မူကြို/သူငယ်တန်း'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'], college: ['College', 'ကောလိပ်'], university: ['University', 'တက္ကသိုလ်'] },
+    occText: function (u, my) { if (!u || !u.occupation) return ''; var i = my ? 1 : 0, o = this.occ[u.occupation], t = u.occupation === 'other' && u.occupationOther ? u.occupationOther : (o ? o[i] : ''); return u.occupation === 'student' && this.study[u.studyLevel] ? t + ' · ' + this.study[u.studyLevel][i] : t; },
     label: function (k, my) { var v = PYL[k]; return v ? v[my ? 1 : 0] : String(k); },
     has: function (k) { return !!PYL[k]; }
   };
@@ -153,6 +156,41 @@
     setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 560);
   }, { passive: true });
 
+  /* Redraw by changing only what is different. The page used to be rebuilt from scratch on every refresh, which closed photo pickers,
+     swallowed taps and made lists jump. Elements now stay in place, so an open picker, focus, scrolling and typing survive. */
+  function alike(a, b) {
+    if (a.nodeType !== b.nodeType) return false; if (a.nodeType !== 1) return true;
+    return a.tagName === b.tagName && a.id === b.id && a.getAttribute('type') === b.getAttribute('type') && a.getAttribute('placeholder') === b.getAttribute('placeholder') && a.getAttribute('aria-label') === b.getAttribute('aria-label') && a.getAttribute('data-k') === b.getAttribute('data-k');
+  }
+  function setVal(el, v) { if (v !== null && el.value !== v) { var f = document.activeElement === el, s = null, e = null; try { s = el.selectionStart; e = el.selectionEnd; } catch (x) {} el.value = v; if (f && s != null) try { el.setSelectionRange(s, e); } catch (x) {} } }
+  function patch(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    var i, at = b.attributes, old = a.attributes;
+    for (i = old.length - 1; i >= 0; i--) if (!b.hasAttribute(old[i].name)) a.removeAttribute(old[i].name);
+    for (i = 0; i < at.length; i++) if (a.getAttribute(at[i].name) !== at[i].value) a.setAttribute(at[i].name, at[i].value);
+    var tag = a.tagName;
+    if (tag === 'TEXTAREA') { setVal(a, b.getAttribute('value')); return; }
+    if (tag === 'INPUT') { if (a.type !== 'file') setVal(a, b.getAttribute('value')); return; }
+    morph(a, b);
+    if (tag === 'SELECT') setVal(a, b.getAttribute('value'));
+  }
+  function morph(a, b) {
+    var cur = a.firstChild, n = b.firstChild, nx, look, k;
+    while (n) {
+      nx = n.nextSibling;
+      while (cur && cur.className === 'py-ripple') cur = cur.nextSibling;
+      if (cur && alike(cur, n)) { patch(cur, n); cur = cur.nextSibling; }
+      else {
+        for (look = cur && cur.nextSibling, k = 0; look && k < 12 && !(look.nodeType === 1 && alike(look, n)); k++) look = look.nextSibling;
+        if (look && k < 12 && n.nodeType === 1) { while (cur !== look) { var gone = cur; cur = cur.nextSibling; a.removeChild(gone); } patch(cur, n); cur = cur.nextSibling; }
+        else { a.insertBefore(n, cur); fresh(n); }
+      }
+      n = nx;
+    }
+    while (cur) { var rest = cur; cur = cur.nextSibling; if (rest.className !== 'py-ripple') a.removeChild(rest); }
+  }
+  function fresh(n) { if (n.nodeType !== 1) return; var l = [n].concat([].slice.call(n.querySelectorAll('select[value],textarea[value]'))); for (var i = 0; i < l.length; i++) if (l[i].tagName === 'SELECT' || l[i].tagName === 'TEXTAREA') if (l[i].hasAttribute('value')) l[i].value = l[i].getAttribute('value'); }
+
   window.DC = {
     mount: function (Comp, templateSrc) {
       var inst = new Comp({}), tree = parse(templateSrc), root = document.getElementById('root'), handlers = [];
@@ -164,20 +202,9 @@
         }
       }
       inst.__render = function () {
-        var ae = document.activeElement, idx = -1, selS = null, selE = null, sel = 'input,textarea,select,button,a';
-        var controls = root.querySelectorAll(sel);
-        if (ae && root.contains(ae)) { idx = Array.prototype.indexOf.call(controls, ae); try { selS = ae.selectionStart; selE = ae.selectionEnd; } catch (e) {} }
-        var sx = window.scrollX, sy = window.scrollY, scr = {}, all = root.querySelectorAll('*');
-        for (var i = 0; i < all.length; i++) if (all[i].scrollLeft || all[i].scrollTop) scr[all[i].id || ('#' + i)] = [all[i].scrollLeft, all[i].scrollTop];
         handlers = []; inst.__dirty = false; var vals = inst.renderVals();
-        root.innerHTML = render(tree, vals, handlers);
-        fixLinks(root);
-        applyI18n(root, inst.state.lang);
-        var sels = root.querySelectorAll('select[value]'); for (var k = 0; k < sels.length; k++) sels[k].value = sels[k].getAttribute('value');
-        var tas = root.querySelectorAll('textarea[value]'); for (var q = 0; q < tas.length; q++) tas[q].value = tas[q].getAttribute('value');
-        var nodes = root.querySelectorAll('*'); for (var key in scr) { var el = key.charAt(0) === '#' ? nodes[+key.slice(1)] : document.getElementById(key); if (el) { el.scrollLeft = scr[key][0]; el.scrollTop = scr[key][1]; } }
-        if (idx >= 0 && !(ae && ae.tagName === 'SELECT')) { var nc = root.querySelectorAll(sel)[idx]; if (nc) { nc.focus({ preventScroll: true }); try { if (selS != null) nc.setSelectionRange(selS, selE); } catch (e) {} } }
-        window.scrollTo(sx, sy);
+        var next = document.createElement('div'); next.innerHTML = render(tree, vals, handlers); fixLinks(next); applyI18n(next, inst.state.lang);
+        morph(root, next);
         document.documentElement.lang = inst.state.lang || 'en';
       };
       ['click', 'change', 'input', 'keydown'].forEach(function (ev) {

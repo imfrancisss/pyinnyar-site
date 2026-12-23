@@ -1,14 +1,14 @@
-import { json, readJson, normEmail, validProfile, sha256, randomCode, rateLimited, noteEvent, sendCodeEmail, sameOrigin, CODE_TTL_MS } from '../../../src/lib.js';
+import { json, readJson, normEmail, validProfile, sha256, randomCode, rateLimited, noteEvent, sendCodeEmail, sameOrigin, isChildMail, CODE_TTL_MS } from '../../../src/lib.js';
 
 // POST { email, mode: 'signup'|'login', profile? }  ->  { ok:true } | { ok:false, error }
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const body = await readJson(request); if (!body) return json({ ok: false, error: 'bad_request' }, 400);
   const email = normEmail(body.email); const mode = body.mode === 'login' ? 'login' : body.mode === 'signup' ? 'signup' : null;
-  if (!email || !mode) return json({ ok: false, error: 'bad_email' }, 400);
+  if (!email || !mode || isChildMail(email)) return json({ ok: false, error: 'bad_email' }, 400);
   let payload = null;
   if (mode === 'signup') {
-    const p = validProfile(body.profile); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
+    const p = validProfile(body.profile, true); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
     if (!p.username) return json({ ok: false, error: 'bad_username' }, 400);
     const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(p.username).first();
     if (taken) return json({ ok: false, error: 'username_taken' }, 409);

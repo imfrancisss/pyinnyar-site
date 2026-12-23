@@ -1,11 +1,10 @@
 import { json, readJson, userFromSession, userView, validProfile, validUsername, validBirthday, sameOrigin, USERNAME_COOLDOWN_MS } from '../../../src/lib.js';
-// POST { name, phone, username?, city?, role?, grades, subjects, learnOther, goal } -> updates the signed-in person's own profile.
+// POST { name, phone, username?, city?, birthday?, occupation?, occupationOther?, studyLevel?, qualification?, goal? } -> updates the signed-in person's own profile.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request, 20000); if (!b) return json({ ok: false, error: 'bad_request' }, 400);
-  const role = b.role === 'teacher' || b.role === 'student' ? b.role : u.role;
-  const p = validProfile({ ...b, role, phone: b.phone }); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
+  const p = validProfile({ occupation: u.occupation, occupationOther: u.occupation_other, studyLevel: u.study_level, qualification: u.qualification, goal: u.goal, birthday: u.birthday, ...b }); if (!p) return json({ ok: false, error: 'bad_profile' }, 400);
   const username = b.username === undefined ? (u.username || '') : validUsername(b.username);
   if (username === null) return json({ ok: false, error: 'bad_username' }, 400);
   let changedAt = u.username_changed_at || 0;
@@ -19,9 +18,8 @@ export async function onRequestPost({ request, env }) {
   }
   const birthday = b.birthday === undefined ? (u.birthday || '') : validBirthday(b.birthday);
   if (birthday === null) return json({ ok: false, error: 'bad_birthday' }, 400);
-  const bpub = (b.birthdayPublic === undefined ? !!u.birthday_public : b.birthdayPublic === true) && !!birthday ? 1 : 0;
   const city = b.city === undefined ? (u.city || '') : String(b.city || '').trim().slice(0, 60);
-  await env.DB.prepare('UPDATE users SET role = ?, username = ?, username_changed_at = ?, phone_public = ?, birthday = ?, birthday_public = ?, city = ?, name = ?, phone = ?, grades = ?, subjects = ?, learn_other = ?, goal = ? WHERE id = ?')
-    .bind(p.role, username, changedAt, (b.phonePublic === undefined ? (u.phone_public ? 1 : 0) : (b.phonePublic === true ? 1 : 0)), birthday, bpub, city, p.name, p.phone, JSON.stringify(p.grades), JSON.stringify(p.subjects), p.learnOther, p.goal, u.id).run();
+  await env.DB.prepare('UPDATE users SET username = ?, username_changed_at = ?, phone_public = ?, birthday = ?, city = ?, name = ?, phone = ?, occupation = ?, occupation_other = ?, study_level = ?, qualification = ?, goal = ? WHERE id = ?')
+    .bind(username, changedAt, (b.phonePublic === undefined ? (u.phone_public ? 1 : 0) : (b.phonePublic === true ? 1 : 0)), birthday, city, p.name, p.phone, p.occupation, p.occupationOther, p.studyLevel, p.qualification, p.goal, u.id).run();
   return json({ ok: true, user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }

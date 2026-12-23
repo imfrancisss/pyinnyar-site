@@ -11,17 +11,15 @@ export async function onRequestGet({ request, env }) {
   if (!staff) return json({ ok: false, error: 'forbidden' }, 403);
   const mem = await env.DB.prepare('SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ? UNION SELECT 1 AS x FROM class_students WHERE listing_id = ? AND email = ? LIMIT 1').bind(id, email, id, email).first();
   if (!mem) return json({ ok: false, error: 'not_found' }, 404);
-  const st = await env.DB.prepare('SELECT id, name, username, email, phone, city, role, grades, subjects, learn_other, goal, avatar, id_status FROM users WHERE lower(email) = ?').bind(email).first();
+  const st = await env.DB.prepare('SELECT id, name, username, email, phone, city, is_child, birthday, occupation, study_level, qualification, goal, avatar, id_status FROM users WHERE lower(email) = ?').bind(email).first();
   if (!st) return json({ ok: false, error: 'not_found' }, 404);
   const card = !isLead(staff) ? null : await env.DB.prepare('SELECT image, doc_type FROM id_cards WHERE user_id = ?').bind(st.id).first();
-  let grades = [], subjects = [];
-  try { grades = JSON.parse(st.grades || '[]'); } catch (e) {}
-  try { subjects = JSON.parse(st.subjects || '[]'); } catch (e) {}
+  const gs = await env.DB.prepare('SELECT g.name, g.phone FROM guardians x JOIN users g ON g.id = x.guardian_id WHERE x.child_id = ?').bind(st.id).all();
   return json({
     ok: true,
     student: {
-      name: st.name || '', username: st.username || '', email: st.email || email, phone: st.phone || '',
-      city: st.city || '', role: st.role || 'student', grades, subjects, learnOther: st.learn_other || '',
+      name: st.name || '', username: st.username || '', email: st.is_child ? '' : st.email || email, guardians: gs.results || [], birthYear: (st.birthday || '').slice(0, 4), phone: st.phone || '',
+      city: st.city || '', occupation: st.occupation || '', studyLevel: st.study_level || '', qualification: st.qualification || '',
       goal: st.goal || '', avatar: st.avatar || '', idStatus: st.id_status || 'none',
       canSeeId: isLead(staff), idCard: card ? { image: card.image, docType: card.doc_type || 'id' } : null
     }

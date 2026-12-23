@@ -20,6 +20,6 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(`INSERT OR REPLACE INTO ${table} (user_id, image, doc_type, created_at) VALUES (?, ?, ?, ?)`).bind(u.id, img, docType, Date.now()).run();
   await env.DB.prepare("UPDATE users SET id_status = 'review', id_note = '' WHERE id = ?").bind(u.id).run();
   const admin = String(env.ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean)[0];
-  if (admin && u.id_status !== 'review') await sendMail(env, admin, 'New ID document to review', `${u.name} (${u.role}) added an ID photo.\n\nOpen the Admin page on pyinnyar.app, ID cards tab, to review it.`);
+  if (admin && u.id_status !== 'review') await sendMail(env, admin, 'New ID document to review', `${u.name} added an ID photo.\n\nOpen the Admin page on pyinnyar.app, ID cards tab, to review it.`);
   return json({ ok: true, docs: await docsOf(env, u.id), user: userView(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(u.id).first()) });
 }

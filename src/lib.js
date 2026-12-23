@@ -3,7 +3,6 @@ export const CODE_TTL_MS = 10 * 60 * 1000;      // a code works for 10 minutes
 export const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 export const MAX_ATTEMPTS = 5;
 export const COOKIE = 'pyinnyar_session';
-const GRADES = ['kg', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
@@ -35,8 +34,6 @@ export function normEmail(v) {
   const e = String(v || '').trim().toLowerCase();
   return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null;
 }
-export const PROFILE_LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
-export const PROFILE_SUBJECTS = ['english', 'science', 'maths', 'geography', 'history'];
 export const USERNAME_COOLDOWN_MS = 30 * 24 * 3600 * 1000;
 export function validBirthday(v) {
   const t = String(v == null ? '' : v).trim(); if (!t) return '';
@@ -46,20 +43,19 @@ export function validBirthday(v) {
   if (+m[1] < 1920 || d.getTime() > Date.now()) return null;
   return t;
 }
-export function validProfile(p) {
+export const OCCUPATIONS = ['student', 'teacher', 'guardian', 'business', 'office', 'government', 'engineer', 'health', 'freelance', 'other'];
+export const STUDY_LEVELS = ['preschool', 'primary', 'middle', 'high', 'college', 'university'];
+// One kind of account for everyone. `signup` also asks for the birth date and the occupation; older accounts may still miss them.
+export function validProfile(p, signup = false) {
   if (!p || typeof p !== 'object') return null;
-  const role = p.role === 'teacher' ? 'teacher' : p.role === 'student' ? 'student' : null;
-  const name = String(p.name || '').trim();
-  const phone = String(p.phone || '').trim();
-  if (!role || name.length < 1 || name.length > 120) return null;
+  const name = cleanText(p.name, 121); const phone = cleanText(p.phone, 31);
+  if (!name || name.length > 120) return null;
   if (phone.replace(/\D/g, '').length < 7 || phone.length > 30) return null;
-  const grades = Array.isArray(p.grades) ? [...new Set(p.grades.filter((g) => GRADES.includes(g) || PROFILE_LEVELS.includes(g)))] : [];
-  const subjects = Array.isArray(p.subjects) ? [...new Set(p.subjects.filter((g) => PROFILE_SUBJECTS.includes(g)))] : [];
-  const learnOther = String(p.learnOther || '').trim().slice(0, 200);
-  if (role === 'teacher' && !grades.length && !subjects.length && !learnOther) return null;
+  const occupation = OCCUPATIONS.includes(p.occupation) ? p.occupation : ''; const studyLevel = occupation === 'student' && STUDY_LEVELS.includes(p.studyLevel) ? p.studyLevel : '';
   const birthday = validBirthday(p.birthday); if (birthday === null) return null;
+  if (signup && (!birthday || !occupation || (occupation === 'student' && !studyLevel))) return null;
   const un = validUsername(p.username); if (un === null) return null;
-  return { role, name, phone, username: un, birthday, birthdayPublic: p.birthdayPublic === true && !!birthday, grades, subjects, learnOther, goal: role === 'teacher' ? '' : String(p.goal || '').trim().slice(0, 500), idAdded: p.idAdded === true };
+  return { name, phone, username: un, birthday, occupation, occupationOther: occupation === 'other' ? cleanText(p.occupationOther, 60) : '', studyLevel, qualification: cleanText(p.qualification, 160), goal: cleanText(p.goal, 500) };
 }
 export function validUsername(v) {
   const u = String(v || '').trim().toLowerCase().replace(/^@+/, '');
@@ -67,8 +63,8 @@ export function validUsername(v) {
   return /^[a-z0-9_]{3,24}$/.test(u) ? u : null;
 }
 export function userView(row) {
-  return { id: row.id, username: row.username || '', birthday: row.birthday || '', birthdayPublic: !!row.birthday_public, phonePublic: !!row.phone_public, usernameNextAt: row.username && row.username_changed_at ? row.username_changed_at + USERNAME_COOLDOWN_MS : 0, city: row.city || '', role: row.role, name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
-    grades: JSON.parse(row.grades || '[]'), subjects: JSON.parse(row.subjects || '[]'), learnOther: row.learn_other || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
+  return { id: row.id, username: row.username || '', birthday: row.birthday || '', phonePublic: !!row.phone_public, usernameNextAt: row.username && row.username_changed_at ? row.username_changed_at + USERNAME_COOLDOWN_MS : 0, city: row.city || '', name: row.name, phone: row.phone, email: row.email, emailVerified: !!row.email_verified_at,
+    occupation: row.occupation || '', occupationOther: row.occupation_other || '', studyLevel: row.study_level || '', qualification: row.qualification || '', goal: row.goal || '', idAdded: row.id_status !== 'none', idStatus: row.id_status, idNote: row.id_note || '', avatar: row.avatar || '' };
 }
 export function getCookie(request, name) {
   const m = (request.headers.get('Cookie') || '').split(';').map((s) => s.trim()).find((s) => s.startsWith(name + '='));
@@ -159,6 +155,7 @@ export function adAdminView(r) {
 export const AD_ID = /^[a-f0-9-]{36}$/;
 // Generic plain-text email (Brevo). MAIL_MODE=log prints instead (local tests only).
 export async function sendMail(env, to, subject, text) {
+  if (String(to).endsWith('.invalid')) return false;   // a child's profile has no mailbox
   if (env.MAIL_MODE === 'log') { console.log(`[mail:log] to=${to} subject=${subject}`); return true; }
   if (!env.BREVO_API_KEY || !env.MAIL_FROM) return false;
   try {
@@ -221,7 +218,7 @@ export async function verifyListing(env, l, photoCount, user, ignoreId) {
   const d = l.details || {}; const digits = String(l.phone || '').replace(/\D/g, '');
   const c = {};
   c.ownerVerified = !!(user && user.email_verified_at && String(user.email || '').toLowerCase() === l.ownerEmail);
-  c.ownerTeacher = c.ownerVerified && user.role === 'teacher';
+  c.ownerTeacher = c.ownerVerified;   // any verified account may own a school
   c.phoneOk = /^(959|09|9)\d{7,10}$/.test(digits) || /^0[1-8]\d{5,9}$/.test(digits);
   c.addressOk = !!l.address || d.mode === 'online';
   c.aboutOk = String(d.about || '').length >= 20;
@@ -263,9 +260,20 @@ export async function spaceRole(env, u, row) {
 export async function spaceAccess(env, u, row) {
   const staff = await spaceRole(env, u, row); if (staff) return { role: staff, member: null };
   if (!u || !row) return null;
-  const m = await env.DB.prepare("SELECT * FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'student'").bind(row.id, String(u.email || '').toLowerCase()).first();
-  return m ? { role: m.status === 'active' ? 'student' : m.status === 'rejected' ? 'rejected' : 'pending', member: m } : null;
+  const m = await env.DB.prepare('SELECT * FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, String(u.email || '').toLowerCase()).first();
+  return m ? { role: m.status === 'active' ? 'student' : m.status === 'rejected' ? 'rejected' : 'pending', member: m } : null;   // active staff were returned above
 }
+// ---- guardians. A child without an account of their own is a users row with an address under CHILD_DOMAIN, so classes, marks and lists work for them like for anyone else.
+export const CHILD_DOMAIN = '@child.invalid';
+export const isChildMail = (e) => String(e || '').endsWith(CHILD_DOMAIN);
+// The person a request is about: normally yourself; with a child's id, that child, but only for their guardian.
+export async function actingAs(env, u, childId) {
+  if (!childId) return { user: u, guardian: null };
+  if (!AD_ID.test(String(childId))) return null;
+  const c = await env.DB.prepare('SELECT c.* FROM guardians g JOIN users c ON c.id = g.child_id WHERE g.guardian_id = ? AND g.child_id = ?').bind(u.id, childId).first();
+  return c ? { user: c, guardian: u } : null;
+}
+export const ageOf = (birthday) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthday || ''); if (!m) return null; const n = new Date(); return n.getUTCFullYear() - m[1] - ((n.getUTCMonth() + 1) * 100 + n.getUTCDate() < +m[2] * 100 + +m[3] ? 1 : 0); };
 export const cleanText = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 export const validDay = (v) => { const t = String(v || '').trim(); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 && +m[1] > 2000 ? t : ''; };
 export const validClass = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase(); return /^(kg|\d{1,2})$/.test(t) ? t : ''; };
@@ -286,11 +294,16 @@ export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return A
 // What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
 export async function classCtx(env, row, u, role) {
   const cs = await env.DB.prepare('SELECT key, name FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 200').bind(row.id).all();
-  const classes = cs.results || []; const me = String((u && u.email) || '').toLowerCase(); const mine = new Set();
-  if (isLead(role)) classes.forEach((c) => mine.add(c.key));
-  else if (role === 'manager') { const r = await env.DB.prepare('SELECT class_key FROM class_teachers WHERE listing_id = ? AND email = ?').bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
+  const classes = cs.results || []; const me = String((u && u.email) || '').toLowerCase(); const mine = new Set(), full = new Set(), subj = {};
+  if (isLead(role)) classes.forEach((c) => { mine.add(c.key); full.add(c.key); });
+  else if (role === 'manager') {
+    // class teacher: the whole class. Subject teacher: sees the class, but only their own subjects can be marked
+    const r = await env.DB.prepare("SELECT class_key, '' AS subject FROM class_teachers WHERE listing_id = ?1 AND email = ?2 UNION ALL SELECT class_key, subject FROM subject_teachers WHERE listing_id = ?1 AND email = ?2").bind(row.id, me).all();
+    (r.results || []).forEach((x) => { mine.add(x.class_key); if (x.subject) (subj[x.class_key] = subj[x.class_key] || new Set()).add(x.subject); else full.add(x.class_key); });
+  }
   else if (role === 'student') { const r = await env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
-  return { classes, mine, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
+  const teaches = (key, subject) => full.has(key) || !!(subj[key] && subj[key].has(subject));
+  return { classes, mine, full, teaches, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
 }
 // Can this person see something sent to `aud`?
 export const audVisible = (aud, role, mine) => isLead(role) || aud.includes('*') || aud.some((k) => mine.has(k));
@@ -311,22 +324,22 @@ export async function countPhotos(env, listingId) {
   const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id = ?').bind(listingId).first()).n;
   await env.DB.prepare('UPDATE listings SET photo_n = ?, updated_at = ? WHERE id = ?').bind(n, Date.now(), listingId).run(); return n;
 }
-// ---- messages: always between ONE student and ONE member of staff, never two students.
+// ---- messages: always between ONE member of staff and ONE student or guardian, never two students.
 export const pairOf = (a, b) => [a, b].sort().join('|');
 export const personId = async (listingId, email) => (await sha256('dm|' + listingId + '|' + email)).slice(0, 24);   // so students never receive staff emails
-// Everyone this person may write to in this school -> Map(email -> { email, name, role })
-export async function dmPartners(env, row, u, role) {
-  const out = new Map(); const me = String(u.email || '').toLowerCase(); const add = (email, name, r) => { if (email && email !== me && !out.has(email)) out.set(email, { email, name: name || email.split('@')[0], role: r }); };
+// Everyone this person may write to in this school -> Map(email -> { email, name, role, of }).
+// `child` = the child a guardian is acting for; the guardian writes under their own name. For staff, guardians appear next to the students.
+export async function dmPartners(env, row, u, role, child = null) {
+  const out = new Map(); const me = String(u.email || '').toLowerCase();
+  const add = (email, name, r, of) => { if (!email || email === me || isChildMail(email)) return; const h = out.get(email); if (h) { if (of && h.role === 'guardian' && !h.of.includes(of)) h.of.push(of); return; } out.set(email, { email, name: name || email.split('@')[0], role: r, of: of ? [of] : [] }); };
   if (role === 'student') {
-    const oe = String(row.owner_email || '').toLowerCase(); const o = await env.DB.prepare('SELECT name FROM users WHERE lower(email) = ?').bind(oe).first(); add(oe, (o && o.name) || row.owner_name || 'Owner', 'owner');
-    const r = await env.DB.prepare("SELECT m.email, m.role, u.name FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ?1 AND m.status = 'active' AND (m.role = 'secretary' OR (m.role = 'manager' AND m.email IN (SELECT t.email FROM class_teachers t JOIN class_students s ON s.listing_id = t.listing_id AND s.class_key = t.class_key WHERE t.listing_id = ?1 AND s.email = ?2 AND s.status = 'active')))").bind(row.id, me).all();
+    const se = String((child || u).email).toLowerCase(); const oe = String(row.owner_email || '').toLowerCase(); const o = await env.DB.prepare('SELECT name FROM users WHERE lower(email) = ?').bind(oe).first(); add(oe, (o && o.name) || row.owner_name || 'Owner', 'owner');
+    const r = await env.DB.prepare("SELECT m.email, m.role, u.name FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ?1 AND m.status = 'active' AND (m.role = 'secretary' OR (m.role = 'manager' AND m.email IN (SELECT t.email FROM class_staff t JOIN class_students s ON s.listing_id = t.listing_id AND s.class_key = t.class_key WHERE t.listing_id = ?1 AND s.email = ?2 AND s.status = 'active')))").bind(row.id, se).all();
     (r.results || []).forEach((x) => add(x.email, x.name, x.role));
-  } else if (isLead(role)) {
-    const r = await env.DB.prepare("SELECT m.email, u.name FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ? AND m.role = 'student' AND m.status = 'active' LIMIT 600").bind(row.id).all();
-    (r.results || []).forEach((x) => add(x.email, x.name, 'student'));
-  } else if (role === 'manager') {
-    const r = await env.DB.prepare("SELECT DISTINCT m.email, u.name FROM listing_members m JOIN class_students s ON s.listing_id = m.listing_id AND s.email = m.email AND s.status = 'active' JOIN class_teachers t ON t.listing_id = s.listing_id AND t.class_key = s.class_key AND t.email = ?2 LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ?1 AND m.role = 'student' AND m.status = 'active' LIMIT 600").bind(row.id, me).all();
-    (r.results || []).forEach((x) => add(x.email, x.name, 'student'));
+  } else if (isStaffRole(role)) {
+    const mineOnly = isLead(role) ? '' : " AND m.email IN (SELECT s.email FROM class_students s JOIN class_staff t ON t.listing_id = s.listing_id AND t.class_key = s.class_key WHERE s.listing_id = ?1 AND s.status = 'active' AND t.email = ?2)";
+    const r = await env.DB.prepare(`SELECT m.email, u.name, lower(g.email) AS gmail, g.name AS gname FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email LEFT JOIN guardians gd ON gd.child_id = u.id LEFT JOIN users g ON g.id = gd.guardian_id WHERE m.listing_id = ?1 AND m.role = 'student' AND m.status = 'active' AND ?2 != ''${mineOnly} LIMIT 1200`).bind(row.id, me).all();
+    (r.results || []).forEach((x) => add(x.email, x.name, 'student')); (r.results || []).forEach((x) => { if (x.gmail) add(x.gmail, x.gname, 'guardian', x.name || ''); });
   }
   return out;
 }
@@ -334,4 +347,15 @@ export async function dmPartners(env, row, u, role) {
 export async function dmUnread(env, listingId, me) {
   const r = await env.DB.prepare("SELECT d.sender_email AS e, COUNT(*) AS n FROM dm_messages d LEFT JOIN dm_reads r ON r.listing_id = d.listing_id AND r.pair = d.pair AND r.email = ?2 WHERE d.listing_id = ?1 AND d.sender_email != ?2 AND instr('|' || d.pair || '|', '|' || ?2 || '|') > 0 AND d.created_at > COALESCE(r.read_at, 0) GROUP BY d.sender_email").bind(listingId, me).all();
   return Object.fromEntries((r.results || []).map((x) => [x.e, x.n]));
+}
+
+// A child's profile with no guardian left has nobody who can open it: remove it with its places, marks and lists.
+export async function removeChildProfile(env, child) {
+  const e = child.email;
+  for (const q of ['DELETE FROM listing_members WHERE email = ?', 'DELETE FROM class_students WHERE email = ?', 'DELETE FROM subject_skips WHERE email = ?', 'DELETE FROM exam_marks WHERE email = ?', 'DELETE FROM dm_messages WHERE student_email = ?']) await env.DB.prepare(q).bind(e).run();
+  await env.DB.prepare('DELETE FROM users WHERE id = ? AND is_child = 1').bind(child.id).run();
+}
+export async function removeOrphanChildren(env, guardianId) {
+  const r = await env.DB.prepare('SELECT c.id, c.email FROM guardians g JOIN users c ON c.id = g.child_id WHERE g.guardian_id = ? AND c.is_child = 1 AND (SELECT COUNT(*) FROM guardians x WHERE x.child_id = c.id) = 1').bind(guardianId).all();
+  for (const c of r.results || []) await removeChildProfile(env, c);
 }

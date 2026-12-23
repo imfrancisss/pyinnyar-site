@@ -541,8 +541,8 @@ html[data-theme="dark"] .py-space-bar { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.
 }
 
 /* Date and time boxes look the same height and width as every other box (iPhone Safari draws them taller and narrower otherwise) */
-input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; line-height: normal; text-align: left; box-sizing: border-box; }
-input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.4em; }
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: flex !important; align-items: center; width: 100%; min-width: 0; line-height: normal !important; text-align: left; box-sizing: border-box; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 0; line-height: 1.4; }
 input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-edit { padding: 0; }
 
 /* Log in button for visitors who are not signed in: next to the flag on phones, top right of Home on desktop */
@@ -638,5 +638,15 @@ html[lang="my"] #root button, html[lang="my"] #root [role="tab"] { padding-left:
 @media (min-width:900px){.py-mob-dl{display:none!important}}
 /* five school tabs: every label must fit a fifth of a small phone */
 .py-space-bar button { min-width: 0 !important; padding: 0 2px !important; overflow: visible !important; }
-@media (max-width: 480px) { .py-space-bar button:first-child { flex: 1.25 1 0 !important; } }
 @media (max-width: 480px) { html[lang="en"] .py-space-bar button > span:nth-of-type(2), [lang="en"] .py-space-bar button > span:nth-of-type(2) { font-size: 10px !important; letter-spacing: -0.2px; white-space: nowrap; } }
+
+/* one line with dots at the end, in both languages */
+.py-one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.py-space-bar button { flex: 1 1 0 !important; }
+.py-space-bar button svg { width: 23px; height: 23px; }
+/* a conversation fills the screen on phones and the content area on desktop; --kb = height of the phone's keyboard */
+.py-space main > section.py-thread { position: fixed; left: 0; right: 0; top: 0; bottom: var(--kb, 0px); z-index: 75; background: #0B3D20; padding: env(safe-area-inset-top) 0 0 !important; box-sizing: border-box; }
+.py-space main > section.py-chat-list { padding: 0 !important; }
+.py-thread-in { height: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; background: #F4F9F5; overflow: hidden; }
+@media (min-width: 960px) { .py-space main > section.py-thread { left: 232px; top: 72px; background: transparent; padding: 16px 28px !important; z-index: 65; } .py-thread-in { border: 1px solid #D7ECDD; border-radius: 16px; } }
+html[data-theme="dark"] .py-thread-in { background: #141D18; border-color: var(--py-line); }
