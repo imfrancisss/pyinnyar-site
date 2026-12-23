@@ -29,7 +29,9 @@ class Component extends DCLogic {
   constructor(props) { super(props); this._bindLang(); let mode = 'signup';
     try { const sp = new URLSearchParams(window.location.search); if (sp.get('mode') === 'login') mode = 'login'; } catch (e) {}
     this.state = { lang: this._readLang(), langOpen: false, occupation: '', occOther: '', studyLevel: '', qualification: '', mode: mode, step: 'form', name: '', username: '', birthday: '', bdayPublic: false, phone: '', email: '', grades: [], subjects: [], other: false, otherText: '', idName: '', idData: '', avatarData: '', goal: '', addSchool: false, tried: false, code: '', codeErr: '', info: '', busy: false, sending: false, sendErr: '' };
-    if (this._user()) { try { window.location.replace('Profile' + this._lq()); } catch (e) {} } }
+    if (this._user()) { try { window.location.replace(this._after('Profile' + this._lq())); } catch (e) {} } }
+  // someone who was sent here from an application goes back to it
+  _after(def) { try { const a = window.sessionStorage.getItem('py.after') || ''; window.sessionStorage.removeItem('py.after'); if (/^Apply\?[\w=&-]+$/.test(a)) return a; } catch (e) {} return def; }
   _readLang() {
     try {
       const q = new URLSearchParams(window.location.search).get('lang');
@@ -163,7 +165,7 @@ class Component extends DCLogic {
           if (!r.ok) { this.setState({ busy: false, codeErr: r.error === 'exists' ? t.eExists : t.wrongCode }); return; }
           if (!api.demo) {
             if (r.admin) { try { window.localStorage.setItem('pyinnyar.admin', '1'); } catch (e) {} }
-            const go = (u2) => { finish(u2 || r.user); window.location.href = 'Profile' + lq; };
+            const go = (u2) => { finish(u2 || r.user); window.location.href = this._after('Profile' + lq); };
             if (s.mode !== 'signup') { go(); return; }
             let last = null; const jobs = [];
             if (s.idData) jobs.push(this._post('/api/me/id-card', { image: s.idData, docType: s.docType || 'id' }).then((j) => { if (j && j.user) last = j.user; }));

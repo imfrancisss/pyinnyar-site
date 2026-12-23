@@ -12,11 +12,12 @@ export async function onRequestPost({ request, env }) {
   const email = normEmail(b.email); if (!email) return json({ ok: false, error: 'bad_email' }, 400);
   if (b.action === 'remove') {
     await env.DB.prepare("DELETE FROM listing_members WHERE listing_id = ? AND email = ? AND role IN ('manager', 'secretary')").bind(row.id, email).run();
-    for (const t of ['class_teachers', 'subject_teachers']) await env.DB.prepare(`DELETE FROM ${t} WHERE listing_id = ? AND email = ?`).bind(row.id, email).run(); return json({ ok: true });
+    for (const t of ['class_teachers', 'subject_teachers', 'applications']) await env.DB.prepare(`DELETE FROM ${t} WHERE listing_id = ? AND email = ?`).bind(row.id, email).run(); return json({ ok: true });
   }
   if (b.action === 'approve' || b.action === 'reject') {   // someone who asked to join as a teacher
     const p = await env.DB.prepare("SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'manager' AND status = 'pending'").bind(row.id, email).first(); if (!p) return json({ ok: false, error: 'not_found' }, 404);
     await env.DB.prepare('UPDATE listing_members SET status = ? WHERE listing_id = ? AND email = ?').bind(b.action === 'approve' ? 'active' : 'rejected', row.id, email).run();
+    if (b.action === 'reject') await env.DB.prepare('DELETE FROM applications WHERE listing_id = ? AND email = ?').bind(row.id, email).run();
     if (b.action === 'approve') await sendMail(env, email, `You are now a teacher of ${row.name}`, `Hello,\n\n${row.name} accepted your request to teach there. Open pyinnyar.app, log in with this email (${email}) and tap School.`);
     return json({ ok: true });
   }

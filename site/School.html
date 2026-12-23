@@ -150,7 +150,7 @@ class Component extends DCLogic {
     const sendCm = () => { const v = (this.C.cm || '').trim(); if (!v || this._cmBusy) return; this._cmBusy = true; rvPost({ action: 'add', body: v }).then((j) => { this._cmBusy = false; if (j && j.ok) { this.C.cm = ''; this.setState({ cmErr: '' }); this._rvLoad(); } else this.setState({ cmErr: j && j.error === 'rate_limited' ? R.t.cmRate : R.t.cmErr }); }); };
     Object.assign(R, { hasLogoImg: !!(live && live.hasLogo), noLogoImg: !(live && live.hasLogo), logoSrc: live && live.hasLogo ? '/api/listings/photo?id=' + lid + '&n=logo&v=' + (live.v || 0) : '', noTalk: !!rvd && !talk.length, talk: talk, replyText: this.C.reply || '', setReply: (e) => { this.C.reply = e.target.value; }, canComment: !!(rvd && rvd.signedIn), mustLogin: !!rvd && !rvd.signedIn, loginHref: 'Login?mode=login&lang=' + (my ? 'my' : 'en'), cmText: this.C.cm || '', setCm: (e) => { this.C.cm = e.target.value; }, cmErr: this.state.cmErr || '', sendCm: sendCm, canEditProfile: !!(rvd && rvd.canEditProfile), editHref: 'EditSchool?id=' + lid + '&lang=' + (my ? 'my' : 'en') });
     Object.assign(R, { notLive: !live, isLive: !!live, hasPhotos: pl.length > 0, photoList: pl, hasAnn: annL.length > 0, annList: annL, hasLink: !!(live && live.link), linkHref: live && live.link ? live.link : '#', linkText: live && live.link ? live.link.replace(/^https?:\/\//, '').slice(0, 60) : '' });
-    if (live) { R.lk.apply = 'Space?id=' + lid + '&join=1&lang=' + (my ? 'my' : 'en'); if (ph) R.lk.callMsg = 'tel:' + ph; }
+    if (live) { R.lk.apply = 'Apply?id=' + lid + '&lang=' + (my ? 'my' : 'en'); if (ph) R.lk.callMsg = 'tel:' + ph; }
     return R;
   }
 }

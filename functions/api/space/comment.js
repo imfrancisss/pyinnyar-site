@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (!AD_ID.test(String(b.aid || ''))) return json({ ok: false, error: 'bad_request' }, 400);
   const a = await env.DB.prepare('SELECT id, audience FROM announcements WHERE id = ? AND listing_id = ?').bind(b.aid, row.id).first(); if (!a) return json({ ok: false, error: 'not_found' }, 404);
-  const ctx = await classCtx(env, row, u, acc.role); const aud = parseAud(a.audience); if (!audVisible(aud.length ? aud : ['*'], acc.role, ctx.mine)) return json({ ok: false, error: 'forbidden' }, 403);
+  const ctx = await classCtx(env, row, u, acc.role); const aud = parseAud(a.audience); if (!audVisible(aud.length ? aud : ['*'], acc.role, ctx.see)) return json({ ok: false, error: 'forbidden' }, 403);
   const body = cleanText(b.body, 600); const img = b.image ? dataImage(b.image, 1400000) : '';
   const parentId = AD_ID.test(String(b.parentId || '')) ? String(b.parentId) : '';
   if (b.image && !img) return json({ ok: false, error: 'bad_photos' }, 400);

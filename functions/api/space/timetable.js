@@ -1,5 +1,6 @@
 import { json, readJson, userFromSession, spaceRole, sameOrigin, classCtx, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
 const hhmm = (v) => { const t = String(v || '').trim(); const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t); return m ? String(m[1]).padStart(2, '0') + ':' + m[2] : ''; };
+// POST { id, action: 'copy', from, to } copies a whole week into a class that has no lessons yet.
 // POST { id, action: add|remove, key, weekday, start, end?, title, note? | tid }
 // The owner and manager can edit every class's weekly timetable, a teacher only the classes they run. Students only read it (in /api/space/get).
 export async function onRequestPost({ request, env }) {
@@ -15,12 +16,19 @@ export async function onRequestPost({ request, env }) {
     if (!ctx.mine.has(it.class_key)) return json({ ok: false, error: 'forbidden' }, 403);
     await env.DB.prepare('DELETE FROM timetable WHERE id = ?').bind(b.tid).run(); return json({ ok: true });
   }
+  if (b.action === 'copy') {
+    const from = String(b.from || ''), to = String(b.to || ''); if (from === to || !ctx.mine.has(from) || !ctx.mine.has(to)) return json({ ok: false, error: 'forbidden' }, 403);
+    if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM timetable WHERE listing_id = ? AND class_key = ?').bind(row.id, to).first()).n) return json({ ok: false, error: 'not_empty' }, 409);
+    if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM timetable WHERE listing_id = ?').bind(row.id).first()).n > 1500) return json({ ok: false, error: 'too_many' }, 400);
+    await env.DB.prepare("INSERT INTO timetable (id, listing_id, class_key, weekday, start_time, end_time, title, note, created_at) SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-' || hex(randomblob(2)) || '-' || hex(randomblob(2)) || '-' || hex(randomblob(6))), listing_id, ?1, weekday, start_time, end_time, title, note, ?2 FROM timetable WHERE listing_id = ?3 AND class_key = ?4").bind(to, Date.now(), row.id, from).run();
+    return json({ ok: true });
+  }
   if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);
   const key = String(b.key || ''); if (!ctx.mine.has(key)) return json({ ok: false, error: 'forbidden' }, 403);
   const wd = parseInt(b.weekday, 10); const start = hhmm(b.start); const end = b.end ? hhmm(b.end) : ''; const title = cleanText(b.title, 60);
   if (!(wd >= 1 && wd <= 7) || !start || (b.end && !end) || !title) return json({ ok: false, error: 'bad_text' }, 400);
   if (end && end <= start) return json({ ok: false, error: 'bad_time' }, 400);
-  const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM timetable WHERE listing_id = ?').bind(row.id).first()).n; if (n >= 400) return json({ ok: false, error: 'too_many' }, 400);
+  const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM timetable WHERE listing_id = ?').bind(row.id).first()).n; if (n >= 2000) return json({ ok: false, error: 'too_many' }, 400);
   const rk = 'tt:' + u.id; if (await rateLimited(env, rk, 200, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, rk);
   await env.DB.prepare('INSERT INTO timetable (id, listing_id, class_key, weekday, start_time, end_time, title, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, key, wd, start, end, title, cleanText(b.note, 60), Date.now()).run();
   return json({ ok: true });

@@ -300,17 +300,21 @@ export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toL
 export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
 // What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
 export async function classCtx(env, row, u, role) {
-  const cs = await env.DB.prepare('SELECT key, name FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 200').bind(row.id).all();
-  const classes = cs.results || []; const me = String((u && u.email) || '').toLowerCase(); const mine = new Set(), full = new Set(), subj = {};
+  const cs = (await env.DB.prepare('SELECT key, name, parent FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 400').bind(row.id).all()).results || [];
+  // grades in order, each followed by its sections; a section is shown as "Grade 10 A"
+  const grades = cs.filter((c) => !c.parent), classes = [];
+  for (const g of grades) { classes.push({ key: g.key, name: g.name, parent: '', label: g.name }); cs.filter((c) => c.parent === g.key).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).forEach((c) => classes.push({ key: c.key, name: g.name + ' ' + c.name, parent: g.key, label: c.name })); }
+  const parentOf = Object.fromEntries(classes.map((c) => [c.key, c.parent])); const me = String((u && u.email) || '').toLowerCase(); const mine = new Set(), full = new Set(), subj = {};
   if (isLead(role)) classes.forEach((c) => { mine.add(c.key); full.add(c.key); });
   else if (role === 'manager') {
-    // class teacher: the whole class. Subject teacher: sees the class, but only their own subjects can be marked
+    // class teacher: the whole class. Subject teacher: sees the class, but only their own subjects can be marked. Whoever teaches a grade teaches all its sections.
     const r = await env.DB.prepare("SELECT class_key, '' AS subject FROM class_teachers WHERE listing_id = ?1 AND email = ?2 UNION ALL SELECT class_key, subject FROM subject_teachers WHERE listing_id = ?1 AND email = ?2").bind(row.id, me).all();
-    (r.results || []).forEach((x) => { mine.add(x.class_key); if (x.subject) (subj[x.class_key] = subj[x.class_key] || new Set()).add(x.subject); else full.add(x.class_key); });
+    (r.results || []).forEach((x) => { for (const c of classes) if (c.key === x.class_key || c.parent === x.class_key) { mine.add(c.key); if (x.subject) (subj[c.key] = subj[c.key] || new Set()).add(x.subject); else full.add(c.key); } });
   }
   else if (role === 'student') { const r = await env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
   const teaches = (key, subject) => full.has(key) || !!(subj[key] && subj[key].has(subject));
-  return { classes, mine, full, teaches, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
+  const see = new Set(mine); mine.forEach((k) => { if (parentOf[k]) see.add(parentOf[k]); });   // what is sent to a grade is also read by the teachers of its sections
+  return { classes, mine, see, full, teaches, parentOf, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
 }
 // Can this person see something sent to `aud`?
 export const audVisible = (aud, role, mine) => isLead(role) || aud.includes('*') || aud.some((k) => mine.has(k));
@@ -359,7 +363,7 @@ export async function dmUnread(env, listingId, me) {
 // A child's profile with no guardian left has nobody who can open it: remove it with its places, marks and lists.
 export async function removeChildProfile(env, child) {
   const e = child.email;
-  for (const q of ['DELETE FROM listing_members WHERE email = ?', 'DELETE FROM class_students WHERE email = ?', 'DELETE FROM subject_skips WHERE email = ?', 'DELETE FROM exam_marks WHERE email = ?', 'DELETE FROM dm_messages WHERE student_email = ?']) await env.DB.prepare(q).bind(e).run();
+  for (const q of ['DELETE FROM listing_members WHERE email = ?', 'DELETE FROM class_students WHERE email = ?', 'DELETE FROM applications WHERE email = ?', 'DELETE FROM subject_skips WHERE email = ?', 'DELETE FROM exam_marks WHERE email = ?', 'DELETE FROM dm_messages WHERE student_email = ?']) await env.DB.prepare(q).bind(e).run();
   await env.DB.prepare('DELETE FROM users WHERE id = ? AND is_child = 1').bind(child.id).run();
 }
 export async function removeOrphanChildren(env, guardianId) {

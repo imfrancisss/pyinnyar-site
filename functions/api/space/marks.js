@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
   const key = old.length ? old[0].class_key : String(b.key || ''); if (!c.ctx.mine.has(key)) return json({ ok: false, error: 'forbidden' }, 403);
   const title = cleanText(b.title, 60); if (!title) return json({ ok: false, error: 'bad_text' }, 400);
   const kind = b.kind === 'grade' ? 'grade' : 'number'; const max = kind === 'grade' ? 100 : parseInt(b.max, 10); if (!(max >= 1 && max <= 1000)) return json({ ok: false, error: 'bad_max' }, 400);
-  const className = c.ctx.names[key] || key; const known = new Set([className]); ((await env.DB.prepare('SELECT name FROM class_subjects WHERE listing_id = ? AND class_key = ?').bind(c.row.id, key).all()).results || []).forEach((x) => known.add(x.name));   // a class without subjects (Chess) is its own subject
+  const className = c.ctx.names[key] || key; const known = new Set([className]); ((await env.DB.prepare('SELECT name FROM class_subjects WHERE listing_id = ? AND class_key = ?').bind(c.row.id, c.ctx.parentOf[key] || key).all()).results || []).forEach((x) => known.add(x.name));   // a class without subjects (Chess) is its own subject
   const active = ((await env.DB.prepare("SELECT email FROM class_students WHERE listing_id = ? AND class_key = ? AND status = 'active'").bind(c.row.id, key).all()).results || []).map((x) => x.email);
   const have = {}; if (old.length) (await marksOf(env, old)).forEach((m) => { (have[m.exam_id] = have[m.exam_id] || {})[m.email] = m; });
   const now = Date.now(); const sheet = old.length ? old[0].sheet : crypto.randomUUID(); const date = validDay(b.date); const exams = [], put = [], del = [], told = {}; const bySub = Object.fromEntries(old.map((e) => [e.subject, e]));
