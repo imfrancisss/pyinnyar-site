@@ -1,5 +1,5 @@
 import { json, readJson, userFromSession, isAdmin, sameOrigin, AD_ID } from '../../../src/lib.js';
-// POST { user, action: approve|reject, note? }  (admins only). Either decision deletes the photo.
+// POST { user, action: approve|reject, note? }  (admins only). Either decision deletes both photos.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
@@ -11,5 +11,6 @@ export async function onRequestPost({ request, env }) {
   const note = String(b.note == null ? '' : b.note).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 300);
   await env.DB.prepare('UPDATE users SET id_status = ?, id_note = ? WHERE id = ?').bind(status, status === 'rejected' ? note : '', target.id).run();
   await env.DB.prepare('DELETE FROM id_cards WHERE user_id = ?').bind(target.id).run();
+  await env.DB.prepare('DELETE FROM id_cards_parent WHERE user_id = ?').bind(target.id).run();
   return json({ ok: true, status });
 }

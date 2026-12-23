@@ -1,6 +1,6 @@
-import { json, readJson, userFromSession, spaceRole, sameOrigin, validDay, classCtx, checkAudience, parseAud, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, spaceRole, sameOrigin, validDay, classCtx, checkAudience, parseAud, isLead, AD_ID } from '../../../src/lib.js';
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
-// POST { id, action: add|remove, day, time, title, note | sid }  (owner or manager)
+// POST { id, action: add|remove, day, time, title, note | sid }  (owner, manager, or a teacher for their classes)
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
     if (!AD_ID.test(String(b.sid || ''))) return json({ ok: false, error: 'bad_request' }, 400);
     const it = await env.DB.prepare('SELECT audience FROM schedule_items WHERE id = ? AND listing_id = ?').bind(b.sid, row.id).first(); if (!it) return json({ ok: false, error: 'not_found' }, 404);
     const aud = parseAud(it.audience);
-    if (role !== 'owner' && !(aud.length && !aud.includes('*') && aud.every((k) => ctx.mine.has(k)))) return json({ ok: false, error: 'forbidden' }, 403);
+    if (!isLead(role) && !(aud.length && !aud.includes('*') && aud.every((k) => ctx.mine.has(k)))) return json({ ok: false, error: 'forbidden' }, 403);
     await env.DB.prepare('DELETE FROM schedule_items WHERE id = ?').bind(b.sid).run(); return json({ ok: true });
   }
   if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);

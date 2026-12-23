@@ -87,7 +87,7 @@ html[data-theme="dark"] [style*="color:#FFFFFF"] { color: #FFFFFF !important; }
 html[data-theme="dark"] [style*="background:#167A3C"] * { color: inherit; }
 
 /* ---- lines ---- */
-html[data-theme="dark"] [style*="#D5E6DA"], html[data-theme="dark"] [style*="#BFE0CA"],
+html[data-theme="dark"] [style*="#D5E6DA"], html[data-theme="dark"] [style*="solid #D7ECDD"], html[data-theme="dark"] [style*="solid #EEF5F0"], html[data-theme="dark"] [style*="#BFE0CA"],
 html[data-theme="dark"] [style*="#E6F0E9"], html[data-theme="dark"] [style*="#E3EFE7"],
 html[data-theme="dark"] [style*="#DCE8DF"], html[data-theme="dark"] [style*="#C2E5CD"],
 html[data-theme="dark"] [style*="#CFE3D6"] { border-color: var(--py-line) !important; }

@@ -1,6 +1,6 @@
-import { json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, dataImage, classCtx, checkAudience, parseAud, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, dataImage, classCtx, checkAudience, parseAud, isLead, AD_ID } from '../../../src/lib.js';
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
-// POST { id, action: add|remove, title, body | aid }  (owner or manager)
+// POST { id, action: add|remove, title, body | aid }  (owner, manager, or a teacher for their classes)
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
     const a = await env.DB.prepare('SELECT author_email, audience FROM announcements WHERE id = ? AND listing_id = ?').bind(b.aid, row.id).first(); if (!a) return json({ ok: false, error: 'not_found' }, 404);
     const aud = parseAud(a.audience);
     const mineOnly = !aud.includes('*') && aud.length > 0 && aud.every((k) => ctx.mine.has(k));
-    if (role !== 'owner' && a.author_email !== String(u.email).toLowerCase() && !mineOnly) return json({ ok: false, error: 'forbidden' }, 403);
+    if (!isLead(role) && a.author_email !== String(u.email).toLowerCase() && !mineOnly) return json({ ok: false, error: 'forbidden' }, 403);
     await env.DB.prepare('DELETE FROM announcements WHERE id = ?').bind(b.aid).run(); return json({ ok: true });
   }
   if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);

@@ -1,5 +1,5 @@
-import { json, userFromSession, spaceRole, normEmail, AD_ID } from '../../../src/lib.js';
-// GET ?id=<listingId>&email=<studentEmail> -> student's personal info + ID card (owner or teacher only).
+import { json, userFromSession, spaceRole, isLead, normEmail, AD_ID } from '../../../src/lib.js';
+// GET ?id=<listingId>&email=<studentEmail> -> student's personal info + ID card (owner, manager or teacher). The ID photo is only sent to the owner and managers, and a parent's ID never leaves the admins.
 export async function onRequestGet({ request, env }) {
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const sp = new URL(request.url).searchParams;
@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   if (!mem) return json({ ok: false, error: 'not_found' }, 404);
   const st = await env.DB.prepare('SELECT id, name, username, email, phone, city, role, grades, subjects, learn_other, goal, avatar, id_status FROM users WHERE lower(email) = ?').bind(email).first();
   if (!st) return json({ ok: false, error: 'not_found' }, 404);
-  const card = await env.DB.prepare('SELECT image, doc_type FROM id_cards WHERE user_id = ?').bind(st.id).first();
+  const card = !isLead(staff) ? null : await env.DB.prepare('SELECT image, doc_type FROM id_cards WHERE user_id = ?').bind(st.id).first();
   let grades = [], subjects = [];
   try { grades = JSON.parse(st.grades || '[]'); } catch (e) {}
   try { subjects = JSON.parse(st.subjects || '[]'); } catch (e) {}
@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
       name: st.name || '', username: st.username || '', email: st.email || email, phone: st.phone || '',
       city: st.city || '', role: st.role || 'student', grades, subjects, learnOther: st.learn_other || '',
       goal: st.goal || '', avatar: st.avatar || '', idStatus: st.id_status || 'none',
-      idCard: card ? { image: card.image, docType: card.doc_type || 'id' } : null
+      canSeeId: isLead(staff), idCard: card ? { image: card.image, docType: card.doc_type || 'id' } : null
     }
   }, 200, { 'Cache-Control': 'no-store' });
 }

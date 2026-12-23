@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, isAdmin, sameOrigin, validListing, listingView, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, isAdmin, sameOrigin, validListing, listingView, countPhotos, AD_ID } from '../../../src/lib.js';
 // POST { id, ...all the listing fields, removePhotos?: [index,...] }   (admins only) -> an admin can change every detail
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
@@ -7,9 +7,10 @@ export async function onRequestPost({ request, env }) {
   const b = await readJson(request, 60000); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
   const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const v = validListing(b); if (v.error) return json({ ok: false, error: v.error }, 400);
-  const l = v.listing; let photos = []; try { photos = JSON.parse(row.photos || '[]'); } catch (e) {}
-  if (Array.isArray(b.removePhotos)) { const rm = new Set(b.removePhotos.filter((n) => Number.isInteger(n))); photos = photos.filter((_, i) => !rm.has(i)); }
-  await env.DB.prepare('UPDATE listings SET kind = ?, name = ?, city = ?, address = ?, phone = ?, email = ?, link = ?, role = ?, details = ?, owner_name = ?, owner_email = ?, photos = ?, photo_n = ?, updated_at = ? WHERE id = ?')
-    .bind(l.kind, l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, JSON.stringify(photos), photos.length, Date.now(), row.id).run();
+  const l = v.listing;
+  if (Array.isArray(b.removePhotos) && b.removePhotos.length) { const rm = new Set(b.removePhotos.filter((n) => Number.isInteger(n))); const ps = (await env.DB.prepare('SELECT id FROM listing_photos WHERE listing_id = ? ORDER BY pos ASC').bind(row.id).all()).results || []; for (let i = 0; i < ps.length; i++) if (rm.has(i)) await env.DB.prepare('DELETE FROM listing_photos WHERE id = ?').bind(ps[i].id).run(); }
+  await env.DB.prepare('UPDATE listings SET kind = ?, name = ?, city = ?, address = ?, phone = ?, email = ?, link = ?, role = ?, details = ?, owner_name = ?, owner_email = ?, updated_at = ? WHERE id = ?')
+    .bind(l.kind, l.name, l.city, l.address, l.phone, l.email, l.link, l.role, JSON.stringify(l.details), l.ownerName, l.ownerEmail, Date.now(), row.id).run();
+  await countPhotos(env, row.id);
   return json({ ok: true, listing: listingView(await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(row.id).first()) });
 }

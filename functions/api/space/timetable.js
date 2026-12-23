@@ -1,7 +1,7 @@
 import { json, readJson, userFromSession, spaceRole, sameOrigin, classCtx, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
 const hhmm = (v) => { const t = String(v || '').trim(); const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t); return m ? String(m[1]).padStart(2, '0') + ':' + m[2] : ''; };
 // POST { id, action: add|remove, key, weekday, start, end?, title, note? | tid }
-// The owner can edit every class's weekly timetable, a teacher only the classes they run. Students only read it (in /api/space/get).
+// The owner and manager can edit every class's weekly timetable, a teacher only the classes they run. Students only read it (in /api/space/get).
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);

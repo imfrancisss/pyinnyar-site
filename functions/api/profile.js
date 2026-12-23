@@ -21,8 +21,8 @@ export async function onRequestGet({ request, env }) {
       const ve = String(viewer.email).toLowerCase(); const te = String(row.email || '').toLowerCase();
       if (viewer.id === row.id || ve === te) phoneVisible = true;
       else if (!phoneVisible) {
-        const sh = await env.DB.prepare(`SELECT 1 AS x FROM listing_members m JOIN listings l ON l.id = m.listing_id WHERE m.email = ? AND l.status = 'approved' AND (l.owner_email = ? OR EXISTS (SELECT 1 FROM listing_members v WHERE v.listing_id = m.listing_id AND v.email = ? AND v.role = 'manager' AND v.status = 'active')) LIMIT 1`).bind(te, ve, ve).first();
-        const own = sh ? null : await env.DB.prepare("SELECT 1 AS x FROM listings l JOIN listing_members v ON v.listing_id = l.id WHERE l.owner_email = ? AND v.email = ? AND v.role = 'manager' AND v.status = 'active' AND l.status = 'approved' LIMIT 1").bind(te, ve).first();
+        const sh = await env.DB.prepare(`SELECT 1 AS x FROM listing_members m JOIN listings l ON l.id = m.listing_id WHERE m.email = ? AND l.status = 'approved' AND (l.owner_email = ? OR EXISTS (SELECT 1 FROM listing_members v WHERE v.listing_id = m.listing_id AND v.email = ? AND v.role IN ('manager', 'secretary') AND v.status = 'active')) LIMIT 1`).bind(te, ve, ve).first();
+        const own = sh ? null : await env.DB.prepare("SELECT 1 AS x FROM listings l JOIN listing_members v ON v.listing_id = l.id WHERE l.owner_email = ? AND v.email = ? AND v.role IN ('manager', 'secretary') AND v.status = 'active' AND l.status = 'approved' LIMIT 1").bind(te, ve).first();
         if (sh || own) phoneVisible = true;
       }
     }

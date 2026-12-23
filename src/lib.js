@@ -207,12 +207,12 @@ export function validListing(b) {
   }
   return { listing: { kind, name, city, address, phone, email: email || '', link: link || '', role, details: d, ownerName, ownerEmail } };
 }
-// photos: up to 4 small images (data URLs) or an error
+// photos: up to 10 pictures (data URLs) or an error
 export function validPhotos(v) {
   if (v == null) return { photos: [] };
   if (!Array.isArray(v) || v.length > 10) return { error: 'bad_photos' };
   const out = []; let total = 0; for (const x of v) { const img = dataImage(x, 1400000); if (!img) return { error: 'bad_photos' }; total += img.length; out.push(img); }
-  if (total > 5600000) return { error: 'bad_photos' };
+  if (total > 9000000) return { error: 'bad_photos' };
   return { photos: out };
 }
 // Automatic checks run when a school or tuition is sent in. They do not decide anything by themselves:
@@ -248,15 +248,18 @@ export function listingView(r) {
   return { id: r.id, kind: r.kind, status: r.status, name: r.name, city: r.city, address: r.address, phone: r.phone, email: r.email, link: r.link, role: r.role, details: d,
     checks: (() => { try { return JSON.parse(r.checks || '{}'); } catch (e) { return {}; } })(), ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
 }
-// The person's role inside a listing: owner (sent it, by email), manager (added by the owner) or null.
+// The person's role inside a listing: 'owner', 'secretary' (shown as Manager), 'manager' (shown as Teacher) or null.
+// 'manager' has meant teacher in the database since the beginning, so the newer Manager role is stored as 'secretary'.
+export const isLead = (role) => role === 'owner' || role === 'secretary';   // sees and runs the whole school
+export const isStaffRole = (role) => isLead(role) || role === 'manager';
 export async function spaceRole(env, u, row) {
   if (!u || !row) return null;
   const em = String(u.email || '').toLowerCase();
   if ((row.owner_email && row.owner_email === em) || (row.user_id && row.user_id === u.id)) return 'owner';
-  const m = await env.DB.prepare("SELECT 1 AS x FROM listing_members WHERE listing_id = ? AND email = ? AND role = 'manager' AND status = 'active'").bind(row.id, em).first();
-  return m ? 'manager' : null;
+  const m = await env.DB.prepare("SELECT role FROM listing_members WHERE listing_id = ? AND email = ? AND role IN ('manager', 'secretary') AND status = 'active'").bind(row.id, em).first();
+  return m ? m.role : null;
 }
-// Everyone who belongs to a school: owner, manager (teacher) or student. Returns { role, member } or null.
+// Everyone who belongs to a school: staff (see spaceRole) or student. Returns { role, member } or null.
 export async function spaceAccess(env, u, row) {
   const staff = await spaceRole(env, u, row); if (staff) return { role: staff, member: null };
   if (!u || !row) return null;
@@ -280,22 +283,55 @@ export function dataImage(v, max = 1400000) {
 // ---- classes (grades, subjects, groups inside one school) ----
 export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); return t || ''; };
 export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
-// What this person may see or touch in this school: every class (owner), the assigned classes (teacher) or the classes they joined (student).
+// What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
 export async function classCtx(env, row, u, role) {
   const cs = await env.DB.prepare('SELECT key, name FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 200').bind(row.id).all();
   const classes = cs.results || []; const me = String((u && u.email) || '').toLowerCase(); const mine = new Set();
-  if (role === 'owner') classes.forEach((c) => mine.add(c.key));
+  if (isLead(role)) classes.forEach((c) => mine.add(c.key));
   else if (role === 'manager') { const r = await env.DB.prepare('SELECT class_key FROM class_teachers WHERE listing_id = ? AND email = ?').bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
   else if (role === 'student') { const r = await env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
   return { classes, mine, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };
 }
 // Can this person see something sent to `aud`?
-export const audVisible = (aud, role, mine) => role === 'owner' || aud.includes('*') || aud.some((k) => mine.has(k));
-// Check the audience a person picked when posting. Owner: everyone or any class. Teacher: only their own classes.
+export const audVisible = (aud, role, mine) => isLead(role) || aud.includes('*') || aud.some((k) => mine.has(k));
+// Check the audience a person picked when posting. Owner and manager: everyone or any class. Teacher: only their own classes.
 export function checkAudience(raw, role, ctx) {
   const a = Array.isArray(raw) ? [...new Set(raw.filter((x) => typeof x === 'string'))] : []; if (!a.length) return null;
-  if (a.includes('*')) return role === 'owner' ? ['*'] : null;
+  if (a.includes('*')) return isLead(role) ? ['*'] : null;
   const ok = new Set(ctx.classes.map((c) => c.key));
-  for (const k of a) { if (!ok.has(k)) return null; if (role !== 'owner' && !ctx.mine.has(k)) return null; }
+  for (const k of a) { if (!ok.has(k)) return null; if (!ctx.mine.has(k)) return null; }
   return a;
+}
+
+// ---- pictures of a school (table listing_photos, one row each)
+export async function savePhotos(env, listingId, photos, from = 0) {
+  for (let i = 0; i < photos.length; i++) await env.DB.prepare('INSERT INTO listing_photos (id, listing_id, pos, image) VALUES (?, ?, ?, ?)').bind(crypto.randomUUID(), listingId, from + i, photos[i]).run();
+}
+export async function countPhotos(env, listingId) {
+  const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id = ?').bind(listingId).first()).n;
+  await env.DB.prepare('UPDATE listings SET photo_n = ?, updated_at = ? WHERE id = ?').bind(n, Date.now(), listingId).run(); return n;
+}
+// ---- messages: always between ONE student and ONE member of staff, never two students.
+export const pairOf = (a, b) => [a, b].sort().join('|');
+export const personId = async (listingId, email) => (await sha256('dm|' + listingId + '|' + email)).slice(0, 24);   // so students never receive staff emails
+// Everyone this person may write to in this school -> Map(email -> { email, name, role })
+export async function dmPartners(env, row, u, role) {
+  const out = new Map(); const me = String(u.email || '').toLowerCase(); const add = (email, name, r) => { if (email && email !== me && !out.has(email)) out.set(email, { email, name: name || email.split('@')[0], role: r }); };
+  if (role === 'student') {
+    const oe = String(row.owner_email || '').toLowerCase(); const o = await env.DB.prepare('SELECT name FROM users WHERE lower(email) = ?').bind(oe).first(); add(oe, (o && o.name) || row.owner_name || 'Owner', 'owner');
+    const r = await env.DB.prepare("SELECT m.email, m.role, u.name FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ?1 AND m.status = 'active' AND (m.role = 'secretary' OR (m.role = 'manager' AND m.email IN (SELECT t.email FROM class_teachers t JOIN class_students s ON s.listing_id = t.listing_id AND s.class_key = t.class_key WHERE t.listing_id = ?1 AND s.email = ?2 AND s.status = 'active')))").bind(row.id, me).all();
+    (r.results || []).forEach((x) => add(x.email, x.name, x.role));
+  } else if (isLead(role)) {
+    const r = await env.DB.prepare("SELECT m.email, u.name FROM listing_members m LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ? AND m.role = 'student' AND m.status = 'active' LIMIT 600").bind(row.id).all();
+    (r.results || []).forEach((x) => add(x.email, x.name, 'student'));
+  } else if (role === 'manager') {
+    const r = await env.DB.prepare("SELECT DISTINCT m.email, u.name FROM listing_members m JOIN class_students s ON s.listing_id = m.listing_id AND s.email = m.email AND s.status = 'active' JOIN class_teachers t ON t.listing_id = s.listing_id AND t.class_key = s.class_key AND t.email = ?2 LEFT JOIN users u ON lower(u.email) = m.email WHERE m.listing_id = ?1 AND m.role = 'student' AND m.status = 'active' LIMIT 600").bind(row.id, me).all();
+    (r.results || []).forEach((x) => add(x.email, x.name, 'student'));
+  }
+  return out;
+}
+// Unread messages per sender for this person -> { email: n }
+export async function dmUnread(env, listingId, me) {
+  const r = await env.DB.prepare("SELECT d.sender_email AS e, COUNT(*) AS n FROM dm_messages d LEFT JOIN dm_reads r ON r.listing_id = d.listing_id AND r.pair = d.pair AND r.email = ?2 WHERE d.listing_id = ?1 AND d.sender_email != ?2 AND instr('|' || d.pair || '|', '|' || ?2 || '|') > 0 AND d.created_at > COALESCE(r.read_at, 0) GROUP BY d.sender_email").bind(listingId, me).all();
+  return Object.fromEntries((r.results || []).map((x) => [x.e, x.n]));
 }
