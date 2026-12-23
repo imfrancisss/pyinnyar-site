@@ -11,7 +11,7 @@ async function ctx(request, env, id) {
   const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(id).first(); if (!row) return { err: json({ ok: false, error: 'not_found' }, 404) };
   const acc = await spaceAccess(env, u, row); if (!acc || !(isStaffRole(acc.role) || acc.role === 'student')) return { err: json({ ok: false, error: 'forbidden' }, 403) };
   const people = []; for (const p of (await dmPartners(env, row, u, acc.role)).values()) people.push({ ...p, pid: await personId(row.id, p.email) });
-  return { u, row, me: String(u.email).toLowerCase(), people };
+  return { u, row, role: acc.role, me: String(u.email).toLowerCase(), people };
 }
 const pub = (p) => ({ pid: p.pid, name: p.name, role: p.role });
 export async function onRequestGet({ request, env }) {
@@ -25,10 +25,13 @@ export async function onRequestGet({ request, env }) {
       if (!m) return new Response('not found', { status: 404 });
       return new Response(Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0)), { headers: { 'Content-Type': m[1], 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
     }
-    const r = await env.DB.prepare('SELECT * FROM (SELECT id, sender_email, body, length(image) > 0 AS pic, created_at FROM dm_messages WHERE listing_id = ? AND pair = ? ORDER BY created_at DESC LIMIT 60) ORDER BY created_at ASC').bind(row.id, pair).all();
+    const r = await env.DB.prepare('SELECT * FROM (SELECT id, sender_email, body, length(image) > 0 AS pic, created_at, exam_id FROM dm_messages WHERE listing_id = ? AND pair = ? ORDER BY created_at DESC LIMIT 60) ORDER BY created_at ASC').bind(row.id, pair).all();
     const list = r.results || []; const last = list.length ? list[list.length - 1].created_at : 0;
     if (last) await env.DB.prepare('INSERT INTO dm_reads (listing_id, pair, email, read_at) VALUES (?, ?, ?, ?) ON CONFLICT (listing_id, pair, email) DO UPDATE SET read_at = excluded.read_at WHERE excluded.read_at > dm_reads.read_at').bind(row.id, pair, me, last).run();
-    return json({ ok: true, with: pub(w), messages: list.map((x) => ({ id: x.id, mine: x.sender_email === me, body: x.body, hasImage: !!x.pic, createdAt: x.created_at })) }, 200, { 'Cache-Control': 'no-store' });
+    // automatic messages about a mark carry the exam, with the mark as it is now
+    const student = c.role === 'student' ? me : w.email; const ex = {}; const ids = [...new Set(list.map((x) => x.exam_id).filter(Boolean))];
+    if (ids.length) ((await env.DB.prepare("SELECT e.id, e.subject, e.title, e.kind, e.max_score, m.score FROM exams e JOIN exam_marks m ON m.exam_id = e.id AND m.email = ? WHERE e.status = 'sent' AND e.id IN (SELECT value FROM json_each(?))").bind(student, JSON.stringify(ids)).all()).results || []).forEach((x) => { ex[x.id] = { id: x.id, subject: x.subject, title: x.title, kind: x.kind, max: x.max_score, score: x.score }; });
+    return json({ ok: true, with: pub(w), messages: list.map((x) => ({ id: x.id, mine: x.sender_email === me, body: x.body, hasImage: !!x.pic, exam: ex[x.exam_id] || null, createdAt: x.created_at })) }, 200, { 'Cache-Control': 'no-store' });
   }
   const r = await env.DB.prepare("SELECT pair, substr(body, 1, 90) AS body, created_at, sender_email, MAX(created_at) AS mx FROM dm_messages WHERE listing_id = ?1 AND instr('|' || pair || '|', '|' || ?2 || '|') > 0 GROUP BY pair").bind(row.id, me).all();
   const last = {}; (r.results || []).forEach((x) => { last[x.pair] = x; }); const un = await dmUnread(env, row.id, me);

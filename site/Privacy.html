@@ -11,7 +11,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 input,textarea{font-family:inherit}
 </style>
-<script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#0B3D20");}}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=d1b51d44"><link rel="stylesheet" href="/dark.css?v=b5ad1638" id="py-dark" media="not all"><script>try{if(document.documentElement.getAttribute("data-theme")==="dark")document.getElementById("py-dark").media="all"}catch(e){}</script></head><body><div id="root"></div><script type="text/x-template" id="tpl"><div aria-hidden="true" style="position:fixed;left:0;top:0;right:0;height:env(safe-area-inset-top);background:#0B3D20;z-index:90;pointer-events:none"></div>
+<script>try{if(localStorage.getItem("pyinnyar.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content","#0B3D20");}}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=8e442fd0"><link rel="stylesheet" href="/dark.css?v=b5ad1638" id="py-dark" media="not all"><script>try{if(document.documentElement.getAttribute("data-theme")==="dark")document.getElementById("py-dark").media="all"}catch(e){}</script></head><body><div id="root"></div><script type="text/x-template" id="tpl"><div aria-hidden="true" style="position:fixed;left:0;top:0;right:0;height:env(safe-area-inset-top);background:#0B3D20;z-index:90;pointer-events:none"></div>
 
 <div lang="{{lang}}" style="width:100%;min-height:100vh;background:#FFFFFF;color:#1A2B20;font-family:'Inter','Noto Sans Myanmar',sans-serif;font-size:14px;line-height:28px">
 <header style="background:#0B3D20;padding-top:env(safe-area-inset-top)">
@@ -76,7 +76,7 @@ class Component extends DCLogic {
             "paras": [
               "When you create an account as a student or teacher, we collect your full name, username, email address, city, telephone number, selected role, education levels, academic subjects, and optional profile details such as a profile photograph or learning goal. For identity verification, we also collect an image of a government-issued identity document (or, for students without an ID, a parent or legal guardian's identity document submitted with their consent).",
               "When you submit a school or tuition listing, we collect the institution's name, category, delivery mode, grade levels, subjects, city, street address, public telephone number, optional public email and website link, fee and schedule details, programme description, up to four listing photographs, and the submitting owner's name, role, and administrative email address.",
-              "For approved school workspaces, we store manager assignments, published announcements, class comments, messages, timetables, and student enrolment records. Your browser also stores local preferences for display language, theme, and selected city."
+              "For approved school workspaces, we store manager assignments, published announcements, class comments, messages, exam marks, timetables, and student enrolment records. Your browser also stores local preferences for display language, theme, and selected city."
             ],
             "items": []
           },
@@ -101,6 +101,7 @@ class Component extends DCLogic {
               "A parent or guardian's identity photo is never shown to a school. Only Pyin Nyar administrators can open it.",
               "Comments on a school's page are public and appear with your name. The school's owner or managers can answer or delete them.",
               "Messages inside a school are only possible between a student and the school's staff. A conversation is shown only to the two people in it.",
+              "Exam marks are shown to the student they belong to, the teachers of that class, and the school's owner and managers. Other students never see them.",
               "When a school or tuition listing is approved, its public educational details are published in the directory. The submitting owner's administrative email address is kept private unless separately designated as the institution's public contact address."
             ],
             "items": []
@@ -178,6 +179,7 @@ class Component extends DCLogic {
               "မိဘ သို့မဟုတ် အုပ်ထိန်းသူ၏ သက်သေခံကတ်ပြားဓာတ်ပုံကို ကျောင်းများသို့ မည်သည့်အခါမျှ မပြပါ။ Pyin Nyar စီမံခန့်ခွဲသူများသာ ဖွင့်ကြည့်နိုင်ပါသည်။",
               "ကျောင်းစာမျက်နှာရှိ မှတ်ချက်များကို သင့်အမည်ဖြင့် လူတိုင်း မြင်ရပါသည်။ ကျောင်းပိုင်ရှင် သို့မဟုတ် မန်နေဂျာက ပြန်ဖြေနိုင်၊ ဖျက်နိုင်ပါသည်။",
               "ကျောင်းအတွင်း မက်ဆေ့ချ်များကို ကျောင်းသားနှင့် ကျောင်းဝန်ထမ်းအကြားသာ ပို့နိုင်ပါသည်။ ထိုစကားဝိုင်းရှိ နှစ်ဦးသာ မြင်ရပါသည်။",
+              "စာမေးပွဲအမှတ်များကို သက်ဆိုင်ရာ ကျောင်းသား၊ ထိုအတန်း၏ ဆရာ/ဆရာမများ၊ ကျောင်းပိုင်ရှင်နှင့် မန်နေဂျာများသာ မြင်ရပါသည်။ အခြားကျောင်းသားများ မမြင်ရပါ။",
               "ကျောင်းစာရင်းတစ်ခု အတည်ပြုပြီးသည့်အခါ အများပြည်သူသိရှိရန် လိုအပ်သော ကျောင်းအချက်အလက်များကိုသာ ဖော်ပြပြီး ပိုင်ရှင်၏ ကိုယ်ပိုင်စီမံခန့်ခွဲမှု အီးမေးလ်လိပ်စာကို အများပြည်သူဆက်သွယ်ရန် အီးမေးလ်အဖြစ် သီးခြားထည့်သွင်းထားခြင်း မရှိပါက အများမြင်သာအောင် ဖော်ပြခြင်း မပြုပါ။"
             ],
             "items": []

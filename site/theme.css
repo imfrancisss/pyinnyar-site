@@ -636,7 +636,7 @@ html[lang="my"] #root button, html[lang="my"] #root [role="tab"] { padding-left:
 
 .py-mob-dl{display:inline-flex;align-items:center;justify-content:center}
 @media (min-width:900px){.py-mob-dl{display:none!important}}
-/* four school tabs: the longest label ("Announcements") must fit a quarter of a small phone */
-.py-space-bar button { min-width: 0 !important; padding: 0 2px !important; }
+/* five school tabs: every label must fit a fifth of a small phone */
+.py-space-bar button { min-width: 0 !important; padding: 0 2px !important; overflow: visible !important; }
 @media (max-width: 480px) { .py-space-bar button:first-child { flex: 1.25 1 0 !important; } }
 @media (max-width: 480px) { html[lang="en"] .py-space-bar button > span:nth-of-type(2), [lang="en"] .py-space-bar button > span:nth-of-type(2) { font-size: 10px !important; letter-spacing: -0.2px; white-space: nowrap; } }
