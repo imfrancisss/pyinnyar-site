@@ -20,6 +20,6 @@ export async function onRequestPost({ request, env }) {
   const aud = checkAudience(b.audience, role, ctx); if (!aud) return json({ ok: false, error: 'bad_audience' }, 403);
   const ed = validDay(b.date); const day = clean(b.day, 30) || ed, title = clean(b.title, 80); if (!day || !title) return json({ ok: false, error: 'bad_text' }, 400);
   const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM schedule_items WHERE listing_id = ?').bind(row.id).first()).n; if (n >= 100) return json({ ok: false, error: 'too_many' }, 400);
-  await env.DB.prepare('INSERT INTO schedule_items (id, listing_id, day, start_time, title, note, event_date, grade, audience, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, day, clean(b.time, 30), title, clean(b.note, 200), ed, '', JSON.stringify(aud), Date.now()).run();
-  return json({ ok: true });
+  const sid = crypto.randomUUID(); await env.DB.prepare('INSERT INTO schedule_items (id, listing_id, day, start_time, title, note, event_date, grade, audience, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(sid, row.id, day, clean(b.time, 30), title, clean(b.note, 200), ed, '', JSON.stringify(aud), Date.now()).run();
+  return json({ ok: true, sid });
 }

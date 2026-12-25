@@ -2,6 +2,10 @@ name = "pyinnyar"
 pages_build_output_dir = "site"
 compatibility_date = "2025-07-01"
 
+# run the server code near the database instead of near the visitor: many short trips become one long one
+[placement]
+mode = "smart"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "pyinnyar"

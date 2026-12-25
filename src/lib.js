@@ -265,9 +265,10 @@ export async function spaceRole(env, u, row) {
 }
 // Everyone who belongs to a school: staff (see spaceRole) or student. Returns { role, member } or null.
 export async function spaceAccess(env, u, row) {
-  const staff = await spaceRole(env, u, row); if (staff) return { role: staff, member: null };
-  if (!u || !row) return null;
-  const m = await env.DB.prepare('SELECT * FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, String(u.email || '').toLowerCase()).first();
+  if (!u || !row) return null; const em = String(u.email || '').toLowerCase();
+  if ((row.owner_email && row.owner_email === em) || (row.user_id && row.user_id === u.id)) return { role: 'owner', member: null };
+  const m = await env.DB.prepare('SELECT * FROM listing_members WHERE listing_id = ? AND email = ?').bind(row.id, em).first();   // one question instead of two
+  if (m && m.status === 'active' && (m.role === 'manager' || m.role === 'secretary')) return { role: m.role, member: null };
   return m ? { role: m.status === 'active' ? 'student' : m.status === 'rejected' ? 'rejected' : 'pending', member: m } : null;   // active staff were returned above
 }
 // ---- guardians. A child without an account of their own is a users row with an address under CHILD_DOMAIN, so classes, marks and lists work for them like for anyone else.
@@ -299,8 +300,11 @@ export function dataImage(v, max = 1400000) {
 export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); return t || ''; };
 export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
 // What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
-export async function classCtx(env, row, u, role) {
-  const cs = (await env.DB.prepare('SELECT key, name, parent FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 400').bind(row.id).all()).results || [];
+export const CLASS_SQL = 'SELECT key, name, parent FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 400';
+export async function classCtx(env, row, u, role, csReady = null) {
+  const my = String((u && u.email) || '').toLowerCase();   // both questions travel to the database together
+  const own = role === 'manager' ? env.DB.prepare("SELECT class_key, '' AS subject FROM class_teachers WHERE listing_id = ?1 AND email = ?2 UNION ALL SELECT class_key, subject FROM subject_teachers WHERE listing_id = ?1 AND email = ?2").bind(row.id, my).all() : role === 'student' ? env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, my).all() : null;
+  const [csR, r] = await Promise.all([csReady || env.DB.prepare(CLASS_SQL).bind(row.id).all(), own]); const cs = csR.results || [];
   // grades in order, each followed by its sections; a section is shown as "Grade 10 A"
   const grades = cs.filter((c) => !c.parent), classes = [];
   for (const g of grades) { classes.push({ key: g.key, name: g.name, parent: '', label: g.name }); cs.filter((c) => c.parent === g.key).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).forEach((c) => classes.push({ key: c.key, name: g.name + ' ' + c.name, parent: g.key, label: c.name })); }
@@ -308,10 +312,9 @@ export async function classCtx(env, row, u, role) {
   if (isLead(role)) classes.forEach((c) => { mine.add(c.key); full.add(c.key); });
   else if (role === 'manager') {
     // class teacher: the whole class. Subject teacher: sees the class, but only their own subjects can be marked. Whoever teaches a grade teaches all its sections.
-    const r = await env.DB.prepare("SELECT class_key, '' AS subject FROM class_teachers WHERE listing_id = ?1 AND email = ?2 UNION ALL SELECT class_key, subject FROM subject_teachers WHERE listing_id = ?1 AND email = ?2").bind(row.id, me).all();
     (r.results || []).forEach((x) => { for (const c of classes) if (c.key === x.class_key || c.parent === x.class_key) { mine.add(c.key); if (x.subject) (subj[c.key] = subj[c.key] || new Set()).add(x.subject); else full.add(c.key); } });
   }
-  else if (role === 'student') { const r = await env.DB.prepare("SELECT class_key FROM class_students WHERE listing_id = ? AND email = ? AND status = 'active'").bind(row.id, me).all(); (r.results || []).forEach((x) => mine.add(x.class_key)); }
+  else if (role === 'student') { (r.results || []).forEach((x) => mine.add(x.class_key)); }
   const teaches = (key, subject) => full.has(key) || !!(subj[key] && subj[key].has(subject));
   const see = new Set(mine); mine.forEach((k) => { if (parentOf[k]) see.add(parentOf[k]); });   // what is sent to a grade is also read by the teachers of its sections
   return { classes, mine, see, full, teaches, parentOf, names: Object.fromEntries(classes.map((c) => [c.key, c.name])) };

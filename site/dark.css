@@ -194,3 +194,7 @@ html[data-theme="dark"] [style*="background:#C9D6CD"], html[data-theme="dark"] [
 html[data-theme="dark"] [style*="background:#D5E6DA"] { background: #2C3B32 !important; }
 html[data-theme="dark"] [style*="background:#EAF3ED"], html[data-theme="dark"] [style*="background:#F1F5F2"], html[data-theme="dark"] [style*="background:#EEEEEE"] { background: var(--py-raised) !important; }
 html[data-theme="dark"] [style*="color:#444444"] { color: var(--py-text) !important; }
+
+/* online lessons (Space.html) */
+html[data-theme="dark"] [style*="background:#E3EEFB"]{background:#17293F!important;color:#A9CBF5!important}
+html[data-theme="dark"] [style*="background: rgb(227, 238, 251)"]{background:#17293F!important;color:#A9CBF5!important}
