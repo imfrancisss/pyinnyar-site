@@ -23,7 +23,8 @@ export async function onRequestPost({ request, env }) {
   if (!f.title) return json({ ok: false, error: 'bad_title' }, 400); if (!topics.length) return json({ ok: false, error: 'bad_topic' }, 400);
   f.section = Object.keys(LIBRARY).find((k) => LIBRARY[k].includes(f.topic));
   const cover = b.cover ? dataImage(b.cover, 400000) : ''; if (cover === null) return json({ ok: false, error: 'bad_image' }, 400);
-  if (!f.permission || !f.author || (f.permission !== 'own' && f.permission !== 'link' && !f.proof)) return json({ ok: false, error: 'bad_permission' }, 400);
+  if (!f.author) return json({ ok: false, error: 'bad_author' }, 400);
+  if (!f.permission || (f.permission !== 'own' && f.permission !== 'link' && !f.proof)) return json({ ok: false, error: 'bad_permission' }, 400);
   if (b.action === 'update') { if (cover) { f.cover = cover; f.cover_v = Date.now(); } const k = Object.keys(f); await db.prepare(`UPDATE library_books SET ${k.map((x) => x + ' = ?').join(', ')} WHERE id = ?`).bind(...k.map((x) => f[x]), old.id).run(); return json({ ok: true, book: await one(old.id) }); }
   const link = f.permission === 'link' ? httpUrl(b.link) : ''; if (f.permission === 'link' && !link) return json({ ok: false, error: 'bad_link' }, 400);
   const size = link ? 0 : parseInt(b.size, 10); if (!link && !(size > 100 && size <= LIB_MAX_FILE)) return json({ ok: false, error: 'too_big' }, 400);
