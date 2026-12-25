@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, sameOrigin, classKey, rateLimited, noteEvent, actingAs, cleanText, STUDY_LEVELS, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, sameOrigin, classKey, rateLimited, noteEvent, actingAs, cleanText, STUDY_LEVELS, AD_ID } from '../../../src/lib.js';
 const STYLES = ['explain', 'discuss', 'practice', 'group', 'single', 'games', 'tech', 'exam'], YEARS = ['0', '1', '3', '6', '10'];
 const pick = (v, ok, max = 20) => (Array.isArray(v) ? [...new Set(v.map(String))] : []).filter((x) => ok.includes(x)).slice(0, max);
 // What the form sent, cleaned. Class names are added by the server.
@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const act = await actingAs(env, u, b.as); if (!act) return json({ ok: false, error: 'forbidden' }, 403);
   const teacher = b.role === 'teacher' && !act.guardian; const me = String(act.user.email).toLowerCase(); if (me === row.owner_email) return json({ ok: false, error: 'is_owner' }, 400);
   const key = 'enroll:' + u.id; if (await rateLimited(env, key, 40, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, key);

@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceRole, isLead, isAdmin, sameOrigin, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceRole, isLead, isAdmin, sameOrigin, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
 // Public comments on a school's page. There are deliberately NO star ratings: a number can ruin a school's reputation.
 // GET ?id=  -> every comment with the school's replies, and what the signed-in person may do
 // POST { id, action: 'add', body }             any signed-in person
@@ -6,7 +6,7 @@ import { json, readJson, userFromSession, spaceRole, isLead, isAdmin, sameOrigin
 // POST { id, action: 'remove', commentId }     the writer, the owner, a manager or an admin (a comment goes together with its replies)
 export async function onRequestGet({ request, env }) {
   const id = new URL(request.url).searchParams.get('id') || ''; if (!AD_ID.test(id)) return json({ ok: false, error: 'not_found' }, 404);
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const u = await userFromSession(request, env); const lead = isLead(u ? await spaceRole(env, u, row) : null); const mod = lead || isAdmin(env, u);
   const all = (await env.DB.prepare('SELECT id, user_id, author_name, author_role, parent_id, body, created_at FROM school_comments WHERE listing_id = ? ORDER BY created_at DESC LIMIT 300').bind(id).all()).results || [];
   const view = (x) => ({ id: x.id, name: x.author_name, role: x.author_role, body: x.body, createdAt: x.created_at, canDelete: !!u && (x.user_id === u.id || mod) });
@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const role = await spaceRole(env, u, row); const lead = isLead(role);
   if (b.action === 'remove') {
     const c = await env.DB.prepare('SELECT id, user_id FROM school_comments WHERE id = ? AND listing_id = ?').bind(String(b.commentId || ''), row.id).first(); if (!c) return json({ ok: false, error: 'not_found' }, 404);

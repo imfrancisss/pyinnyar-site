@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceRole, isLead, sameOrigin, validListing, dataImage, listingView, countPhotos, savePhotos, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceRole, isLead, sameOrigin, validListing, dataImage, listingView, countPhotos, savePhotos, cleanText, rateLimited, noteEvent, AD_ID } from '../../../src/lib.js';
 // The school's public profile, edited by its owner or manager after approval.
 // GET ?id=  -> details + picture ids
 // POST { id, action: save, ...listing fields } | { action: addPhoto, image } | { action: removePhoto, photoId } | { action: logo, image|'' }
@@ -6,7 +6,7 @@ import { json, readJson, userFromSession, spaceRole, isLead, sameOrigin, validLi
 async function open(request, env, id) {
   const u = await userFromSession(request, env); if (!u) return { err: json({ ok: false, error: 'signin' }, 401) };
   if (!AD_ID.test(String(id || ''))) return { err: json({ ok: false, error: 'bad_request' }, 400) };
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(id).first(); if (!row) return { err: json({ ok: false, error: 'not_found' }, 404) };
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(id).first(); if (!row) return { err: json({ ok: false, error: 'not_found' }, 404) };
   const role = await spaceRole(env, u, row); if (!isLead(role)) return { err: json({ ok: false, error: 'forbidden' }, 403) };
   return { u, row, role };
 }
@@ -14,7 +14,7 @@ const photoIds = async (env, id) => ((await env.DB.prepare('SELECT id FROM listi
 export async function onRequestGet({ request, env }) {
   const c = await open(request, env, new URL(request.url).searchParams.get('id')); if (c.err) return c.err;
   const l = listingView(c.row);
-  return json({ ok: true, role: c.role, hasLogo: !!c.row.logo, photos: await photoIds(env, c.row.id), listing: { id: l.id, kind: l.kind, name: l.name, city: l.city, address: l.address, phone: l.phone, email: l.email, link: l.link, details: l.details, updatedAt: l.updatedAt } }, 200, { 'Cache-Control': 'no-store' });
+  return json({ ok: true, role: c.role, hasLogo: !!c.row.haslogo, photos: await photoIds(env, c.row.id), listing: { id: l.id, kind: l.kind, name: l.name, city: l.city, address: l.address, phone: l.phone, email: l.email, link: l.link, details: l.details, updatedAt: l.updatedAt } }, 200, { 'Cache-Control': 'no-store' });
 }
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);

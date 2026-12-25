@@ -17,13 +17,14 @@ export async function onRequestPost({ request, env }) {
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const ipKey = 'ip:' + (await sha256(ip)).slice(0, 24); const emailKey = 'email:' + (await sha256(email)).slice(0, 24);
-  if (await rateLimited(env, emailKey, 5, 3600 * 1000) || await rateLimited(env, ipKey, 20, 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  if (await rateLimited(env, emailKey, 5, 3600 * 1000) || await rateLimited(env, ipKey, 60, 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429);
 
+  await noteEvent(env, ipKey);   // also when the email is unknown, so nobody can test long lists of addresses
   const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (mode === 'signup' && existing) return json({ ok: false, error: 'exists' }, 409);
   if (mode === 'login' && !existing) return json({ ok: false, error: 'no_account' }, 404);
 
-  await noteEvent(env, emailKey); await noteEvent(env, ipKey);
+  await noteEvent(env, emailKey);
   const code = randomCode(); const now = Date.now();
   // one live code per email+purpose: invalidate older ones
   await env.DB.prepare('UPDATE email_codes SET used_at = ? WHERE email = ? AND purpose = ? AND used_at IS NULL').bind(now, email, mode).run();

@@ -109,6 +109,11 @@
       if (p[2] && +p[2] % 5) ms.push({ v: p[2], label: p[2] });
       return { h: p[1], m: p[2], hs: hs, ms: ms, setH: function (e) { var h = e.target.value; set(h ? h + ':' + (p[2] || '00') : ''); }, setM: function (e) { var m = e.target.value; set(m && p[1] ? p[1] + ':' + m : p[1] ? p[1] + ':00' : ''); } };
     },
+    // keeps a page fresh by itself: runs fn again `ms` after the last answer, only while the page is on screen, and at once when it is opened again
+    live: function (fn, ms) {
+      var last = Date.now(), busy = false, go = function () { if (busy || document.hidden) return; busy = true; last = Date.now(); var end = function () { busy = false; last = Date.now(); }; try { var r = fn(); if (r && r.then) r.then(end, end); else end(); } catch (e) { end(); } };
+      setInterval(function () { if (Date.now() - last >= ms) go(); }, 1000); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 3000) go(); });
+    },
     cityOpts: function (my, cur) { var me = this, l = this.cities.map(function (c) { return { v: c[0], label: me.city(c[0], my) }; }); if (cur && !l.some(function (o) { return o.v === cur; })) l.unshift({ v: cur, label: cur }); return l; },
     // library: main tabs and what is inside each (same keys as LIBRARY in src/lib.js)
     lib: [
@@ -125,20 +130,20 @@
   /* Burmese for the few strings that live in page templates as plain English (sidebar, Admin page).
      Runs after every render, only when the page language is Burmese. Exact words are replaced; numbers and names are kept. */
   var MY = {
-    'Settings': 'ဆက်တင်များ', '+ Add your school': '+ ကျောင်း (သို့) သင်တန်း ထည့်မယ်', 'About': 'အကြောင်း', 'Contact': 'ဆက်သွယ်ရန်', 'Privacy': 'ကိုယ်ရေးအချက်အလက်',
+    'Settings': 'ဆက်တင်များ', '+ Add your school': '+ ကျောင်း (သို့) သင်တန်း ထည့်မည်', 'About': 'အကြောင်း', 'Contact': 'ဆက်သွယ်ရန်', 'Privacy': 'ကိုယ်ရေးအချက်အလက်',
     'Home': 'ပင်မ', 'School': 'ကျောင်း', 'Profile': 'ပရိုဖိုင်', 'Admin': 'စီမံခန့်ခွဲရေး', 'Teacher': 'ဆရာ/ဆရာမ', 'Student': 'ကျောင်းသား/ကျောင်းသူ', 'Tuition': 'သင်တန်း',
-    'Pyinnyar Admin': 'Pyinnyar စီမံခန့်ခွဲရေး', 'Pyin Nyar Admin': 'Pyin Nyar စီမံခန့်ခွဲရေး', 'Sign in with your admin email first.': 'စီမံခန့်ခွဲသူ အီးမေးလ်ဖြင့် အရင်ဝင်ပါ။', 'Go to Profile': 'ပရိုဖိုင်သို့ သွားမယ်',
-    'This account is not an admin.': 'ဤအကောင့်သည် စီမံခန့်ခွဲသူ မဟုတ်ပါ။', 'Log out': 'ထွက်မယ်', 'Could not load. Check your connection.': 'မဖွင့်နိုင်ပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ပါ။',
-    'Overview': 'အနှစ်ချုပ်', 'Schools & tuition': 'ကျောင်းနှင့် သင်တန်းများ', 'ID cards': 'မှတ်ပုံတင်ကတ်များ', 'Accounts': 'အကောင့်များ',
+    'Pyinnyar Admin': 'Pyinnyar စီမံခန့်ခွဲရေး', 'Pyin Nyar Admin': 'Pyin Nyar စီမံခန့်ခွဲရေး', 'Sign in with your admin email first.': 'စီမံခန့်ခွဲသူ အီးမေးလ်ဖြင့် အရင်ဝင်ပါ။', 'Go to Profile': 'ပရိုဖိုင်သို့ သွားမည်',
+    'This account is not an admin.': 'ဤအကောင့်သည် စီမံခန့်ခွဲသူ မဟုတ်ပါ။', 'Log out': 'ထွက်မည်', 'Could not load. Check your connection.': 'မဖွင့်နိုင်ပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ပါ။',
+    'Overview': 'အနှစ်ချုပ်', 'Schools & tuition': 'ကျောင်းနှင့် သင်တန်းများ', 'ID cards': 'မှတ်ပုံတင်ကတ်များ', 'Accounts': 'အကောင့်များ', 'Children': 'ကလေးများ',
     'Schools & tuition waiting': 'စောင့်ဆိုင်းနေသော ကျောင်း/သင်တန်းများ', 'ID cards waiting': 'စစ်ရန်စောင့်နေသော မှတ်ပုံတင်ကတ်များ', 'Approved schools & tuition': 'အတည်ပြုပြီး ကျောင်း/သင်တန်းများ',
     'Teachers': 'ဆရာ/ဆရာမများ', 'Students': 'ကျောင်းသား/ကျောင်းသူများ', 'New accounts this week': 'ဤအပတ် အကောင့်သစ်များ', 'Rejected schools & tuition': 'ငြင်းပယ်ထားသော ကျောင်း/သင်တန်းများ',
     'Waiting': 'စောင့်ဆိုင်းနေသည်', 'Approved': 'အတည်ပြုပြီး', 'Rejected': 'ငြင်းပယ်ပြီး', 'All': 'အားလုံး', 'waiting': 'စောင့်နေသည်', 'approved': 'အတည်ပြုပြီး', 'rejected': 'ငြင်းပယ်ပြီး',
     'Note to the owner (sent by email if you reject)': 'ပိုင်ရှင်သို့ မှတ်ချက် (ငြင်းပယ်ပါက အီးမေးလ်ဖြင့် ပို့မည်)', 'Note to the person (shown to them if you reject)': 'သူတို့သို့ မှတ်ချက် (ငြင်းပယ်ပါက ပြမည်)',
     'Nothing here.': 'ဤနေရာတွင် မရှိသေးပါ။', 'No photo on file.': 'ဓာတ်ပုံ မရှိပါ။', 'The newest 200 accounts.': 'နောက်ဆုံး အကောင့် ၂၀၀ ခု။',
     'ID photos are private. Open one only when you are about to decide. After you approve or reject, the photos are deleted from our database.': 'မှတ်ပုံတင်ကတ် ဓာတ်ပုံများသည် ကိုယ်ပိုင်အချက်အလက် ဖြစ်သည်။ ဆုံးဖြတ်ရန်ရှိမှသာ ဖွင့်ကြည့်ပါ။ အတည်ပြု (သို့) ငြင်းပယ်ပြီးနောက် ဓာတ်ပုံကို ဒေတာဘေ့စ်မှ ဖျက်ပစ်မည်။',
-    'Show details': 'အသေးစိတ် ပြမယ်', 'Hide details': 'အသေးစိတ် ဖျောက်မယ်', 'Hide pictures': 'ဓာတ်ပုံ ဖျောက်မယ်', 'Edit details': 'အသေးစိတ် ပြင်မယ်', 'Approve and email': 'အတည်ပြုပြီး အီးမေးလ်ပို့မယ်',
-    'Reject': 'ငြင်းပယ်မယ်', 'Move back to waiting': 'စောင့်ဆိုင်းရန် ပြန်ထားမယ်', 'Save changes': 'ပြင်ဆင်ချက် သိမ်းမယ်', 'Cancel': 'မလုပ်တော့ပါ', 'Show ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ပြမယ်',
-    'Hide ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ဖျောက်မယ်', 'Approve': 'အတည်ပြုမယ်', 'Saved.': 'သိမ်းပြီးပါပြီ။', 'Moved back to waiting.': 'စောင့်ဆိုင်းရန် ပြန်ထားပြီးပါပြီ။', 'Could not update.': 'မပြင်နိုင်ပါ။',
+    'Show details': 'အသေးစိတ် ပြမည်', 'Hide details': 'အသေးစိတ် ဖျောက်မည်', 'Hide pictures': 'ဓာတ်ပုံ ဖျောက်မည်', 'Edit details': 'အသေးစိတ် ပြင်မည်', 'Approve and email': 'အတည်ပြုပြီး အီးမေးလ်ပို့မည်',
+    'Reject': 'ငြင်းပယ်မည်', 'Move back to waiting': 'စောင့်ဆိုင်းရန် ပြန်ထားမည်', 'Save changes': 'ပြင်ဆင်ချက် သိမ်းမည်', 'Cancel': 'မလုပ်တော့ပါ', 'Show ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ပြမည်',
+    'Hide ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ဖျောက်မည်', 'Approve': 'အတည်ပြုမည်', 'Saved.': 'သိမ်းပြီးပါပြီ။', 'Moved back to waiting.': 'စောင့်ဆိုင်းရန် ပြန်ထားပြီးပါပြီ။', 'Could not update.': 'မပြင်နိုင်ပါ။',
     'Approved. The owner was emailed.': 'အတည်ပြုပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Approved. Email could not be sent, tell them yourself.': 'အတည်ပြုပြီးပါပြီ။ အီးမေးလ် မပို့နိုင်ပါ၊ ကိုယ်တိုင် အသိပေးပါ။',
     'Rejected. The owner was emailed.': 'ငြင်းပယ်ပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Rejected.': 'ငြင်းပယ်ပြီးပါပြီ။',
     'Owner name': 'ပိုင်ရှင်အမည်', 'Owner sign-in email': 'ပိုင်ရှင် ဝင်သည့် အီးမေးလ်', 'Name': 'အမည်', 'City': 'မြို့', 'Address': 'လိပ်စာ', 'Phone': 'ဖုန်း', 'Public email': 'အများမြင် အီးမေးလ်',
@@ -153,7 +158,7 @@
     if (/^Pyin ?[Nn]yar ပညာ/.test(t)) return null;
     var m;
     if ((m = /^(.*) \((\d+)\)$/.exec(t)) && MY[m[1]]) return MY[m[1]] + ' (' + m[2] + ')';
-    if ((m = /^Approve all ready \((\d+)\)$/.exec(t))) return 'အဆင်သင့်ဖြစ်သည်များ အားလုံး အတည်ပြုမယ် (' + m[1] + ')';
+    if ((m = /^Approve all ready \((\d+)\)$/.exec(t))) return 'အဆင်သင့်ဖြစ်သည်များ အားလုံး အတည်ပြုမည် (' + m[1] + ')';
     if (/^Auto-check: /.test(t)) {
       var yn = { yes: 'ဟုတ်', no: 'မဟုတ်', 'n/a': 'မရှိ' };
       return t.replace('Auto-check: ', 'အလိုအလျောက် စစ်ဆေးမှု: ').replace('READY TO APPROVE', 'အတည်ပြုရန် အဆင်သင့်').replace('needs a look', 'ကိုယ်တိုင် ကြည့်ရန်လို')
@@ -161,8 +166,8 @@
         .replace('address', 'လိပ်စာ').replace('registration photo', 'မှတ်ပုံတင် ဓာတ်ပုံ').replace('website opens', 'ဝက်ဘ်ဆိုက် ဖွင့်လို့ရ').replace('duplicate name', 'အမည်ထပ်နေ')
         .replace(/: (yes|no|n\/a)/g, function (x, k) { return ': ' + yn[k]; });
     }
-    if ((m = /^Show pictures \((\d+)\)$/.exec(t))) return 'ဓာတ်ပုံ ပြမယ် (' + m[1] + ')';
-    if ((m = /^Approve (\d+) days$/.exec(t))) return m[1] + ' ရက် အတည်ပြုမယ်';
+    if ((m = /^Show pictures \((\d+)\)$/.exec(t))) return 'ဓာတ်ပုံ ပြမည် (' + m[1] + ')';
+    if ((m = /^Approve (\d+) days$/.exec(t))) return m[1] + ' ရက် အတည်ပြုမည်';
     if ((m = /^Could not save: (.+)\. Check the fields\.$/.exec(t))) return 'မသိမ်းနိုင်ပါ: ' + m[1] + '။ ကွက်လပ်များကို စစ်ပါ။';
     if ((m = /^Note sent: (.*)$/.exec(t))) return 'ပို့ထားသော မှတ်ချက်: ' + m[1];
     if ((m = /^([A-Za-z ]+): (.*)$/.exec(t)) && MYKEYS[m[1]]) return MYKEYS[m[1]] + ': ' + m[2];
@@ -193,7 +198,7 @@
     if (/^\/api\/(auth|ads|visit)|\/space\/messages$|\/me\/email-send-code$/.test(p) || a === 'part' || a === 'code' || (/\/admin\/library$/.test(p) && a === 'create')) return '';
     if (/\/admin\/library$/.test(p) && /^(publish|hide)$/.test(a)) return a === 'publish' ? 'add' : 'done';
     if (/^(approve|accept|publish)$/.test(a)) return 'ok'; if (/^(reject|decline)$/.test(a)) return 'no'; if (a === 'delete' || /-delete$/.test(p)) return 'del'; if (/^(remove|removePhoto|removeGuardian|leave|studentRemove)$/.test(a)) return 'remove';
-    if (/enroll$/.test(p) || a === 'join') return 'applied'; if (/listings\/submit$/.test(p)) return 'sent'; if (/timetable$/.test(p)) return 'tt'; if (/schedule$/.test(p)) return 'cal'; if (/announce$|comments?$/.test(p)) return 'posted'; if (/marks$/.test(p)) return b && b.send ? 'sent' : 'save';
+    if (/enroll$/.test(p) || a === 'join') return 'applied'; if (/listings\/submit$|\/contact$/.test(p)) return 'sent'; if (/timetable$/.test(p)) return 'tt'; if (/schedule$/.test(p)) return 'cal'; if (/announce$|comments?$/.test(p)) return 'posted'; if (/marks$/.test(p)) return b && b.send ? 'sent' : 'save';
     if (/^(add|addPhoto|subjectAdd|sectionAdd|student)$/.test(a) && !(b && b.on === false)) return 'add'; if (/\/(classes|member)$/.test(p)) return 'done'; return 'save';
   }
   function toast(text) {
@@ -213,6 +218,10 @@
     window.addEventListener('pagehide', function () { var x = window.__pyToast; if (x && Date.now() - x.at < 1500) try { sessionStorage.setItem('py.toast', x.t); } catch (e) {} });
     window.addEventListener('pageshow', function () { try { var x = sessionStorage.getItem('py.toast'); if (x) { sessionStorage.removeItem('py.toast'); setTimeout(function () { toast(x); }, 300); } } catch (e) {} });
   } catch (e) {}
+  var got = {};
+  function ahead(u) { try { u = new URL(u, location.href); if (u.origin !== location.origin || /\/api\/|\.[a-z0-9]+$/i.test(u.pathname) || u.pathname === location.pathname || got[u.href]) return; got[u.href] = 1; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.appendChild(l); } catch (e) {} }
+  ['pointerover', 'touchstart'].forEach(function (n) { document.addEventListener(n, function (e) { var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (a && a.target !== '_blank') ahead(a.href); }, { passive: true, capture: true }); });
+  window.addEventListener('load', function () { var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return; setTimeout(function () { [].forEach.call(document.querySelectorAll('nav[aria-label="Main"] a[href]'), function (a, i) { if (i < 4) ahead(a.href); }); }, 2500); });
   function DCLogic(props) { this.props = props || {}; this.state = {}; this.__mounted = false; }
   DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render && !this.__quiet) this.__render(); };
   window.DCLogic = DCLogic;

@@ -7,7 +7,7 @@
  */
 
 /* Identical, synchronized horizontal swipe cards for ALL Tuition rows (mobile + desktop, in-person + online) */
-#row-schools,
+#row-schools, #row-other,
 #row-tgrade,
 #row-tsub,
 #row-texam,
@@ -21,7 +21,7 @@
   padding: 0 0 10px !important;
   margin: 0 !important;
 }
-#row-schools > div,
+#row-schools > div, #row-other > div,
 #row-tgrade > div,
 #row-tsub > div,
 #row-texam > div,
@@ -38,7 +38,7 @@
   box-sizing: border-box !important;
   scroll-snap-align: start !important;
 }
-#row-schools > div > a,
+#row-schools > div > a, #row-other > div > a,
 #row-tgrade > div > a,
 #row-tsub > div > a,
 #row-texam > div > a,
@@ -301,7 +301,7 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
 
   /* Full-width main container instead of narrow 560px/640px phone column */
   main {
-    max-width: 1120px !important;
+    max-width: 832px !important;
     margin: 0 auto !important;
     padding: 28px 36px 56px !important;
     box-sizing: border-box !important;
@@ -383,7 +383,7 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
   }
 
   /* Compact, synchronized horizontal swipe rows for ALL Tuition class sections */
-  #row-schools,
+  #row-schools, #row-other,
   #row-tgrade,
   #row-tsub,
   #row-texam,
@@ -395,7 +395,7 @@ html:not([data-theme="dark"]) [style*="border:1px solid #D5E6DA"] {
     scroll-snap-type: x mandatory !important;
     padding-bottom: 10px !important;
   }
-  #row-schools > div,
+  #row-schools > div, #row-other > div,
   #row-tgrade > div,
   #row-tsub > div,
   #row-texam > div,
@@ -466,15 +466,15 @@ button[style*="width:68px;height:68px"] { overflow: visible !important; }
 /* Gentle, fluid motion */
 html { scroll-behavior: smooth; }
 a, button, input, textarea, select { transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease; }
-#row-schools > div, #row-tgrade > div, #row-tsub > div, #row-texam > div, #row-thobby > div,
+#row-schools > div, #row-other > div, #row-tgrade > div, #row-tsub > div, #row-texam > div, #row-thobby > div,
 #sponsored-schools button, #sponsored-classes button { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
 @media (hover: hover) {
-  #row-schools > div:hover, #row-tgrade > div:hover, #row-tsub > div:hover, #row-texam > div:hover, #row-thobby > div:hover {
+  #row-schools > div:hover, #row-other > div:hover, #row-tgrade > div:hover, #row-tsub > div:hover, #row-texam > div:hover, #row-thobby > div:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 24px rgba(11, 61, 32, 0.12);
     border-color: #A8D8B8 !important;
   }
-  html[data-theme="dark"] #row-schools > div:hover, html[data-theme="dark"] #row-tgrade > div:hover, html[data-theme="dark"] #row-tsub > div:hover,
+  html[data-theme="dark"] #row-schools > div:hover, html[data-theme="dark"] #row-other > div:hover, html[data-theme="dark"] #row-tgrade > div:hover, html[data-theme="dark"] #row-tsub > div:hover,
   html[data-theme="dark"] #row-texam > div:hover, html[data-theme="dark"] #row-thobby > div:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); border-color: #3E9F64 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -509,22 +509,22 @@ html[lang="my"] #root :is(a, button)[style*="height:52px"], html[lang="my"] #roo
   height: auto !important; min-height: 48px; padding-top: 8px !important; padding-bottom: 8px !important; white-space: normal !important; text-align: center;
 }
 /* cards: names and details may wrap, card grows (all cards in a row stay equal) */
-html[lang="my"] #row-schools > div, html[lang="my"] #row-tgrade > div, html[lang="my"] #row-tsub > div,
+html[lang="my"] #row-schools > div, html[lang="my"] #row-other > div, html[lang="my"] #row-tgrade > div, html[lang="my"] #row-tsub > div,
 html[lang="my"] #row-texam > div, html[lang="my"] #row-thobby > div { height: auto !important; min-height: 228px !important; }
-html[lang="my"] #row-schools > div *, html[lang="my"] #row-tgrade > div *, html[lang="my"] #row-tsub > div *,
+html[lang="my"] #row-schools > div *, html[lang="my"] #row-other > div *, html[lang="my"] #row-tgrade > div *, html[lang="my"] #row-tsub > div *,
 html[lang="my"] #row-texam > div *, html[lang="my"] #row-thobby > div *, html[lang="my"] #sponsored-schools button *, html[lang="my"] #sponsored-classes button * { white-space: normal !important; }
 /* bottom bar / sidebar labels */
 html[lang="my"] nav[aria-label="Main"] a { height: auto !important; min-height: 62px; padding-top: 6px; padding-bottom: 6px; text-align: center; }
 html[lang="my"] nav[aria-label="Main"] a span { font-size: 12px !important; line-height: 1.5 !important; }
 html[lang="my"] input, html[lang="my"] textarea { font-size: 16px !important; }
-html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-tgrade *):not(#row-tsub *):not(#row-texam *):not(#row-thobby *) { white-space: normal !important; }
+html[lang="my"] [style*="white-space:nowrap"]:not(#row-schools *):not(#row-other *):not(.py-chips *):not(#row-tgrade *):not(#row-tsub *):not(#row-texam *):not(#row-thobby *) { white-space: normal !important; }
 
 /* About / Contact / Privacy / Admin in the sidebar: text centred in its row */
 .py-desk-meta a { display: flex !important; align-items: center !important; height: auto !important; min-height: 38px !important; box-sizing: border-box; text-align: left !important; }
 
 /* School space bar: full-width tabs on phones, a floating pill on desktop */
 @media (min-width: 960px) {
-  .py-space-bar { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(620px, calc(100vw - 48px)); bottom: 20px !important; border: 1px solid #D7ECDD !important; border-radius: 22px; box-shadow: 0 12px 36px rgba(11, 61, 32, 0.22); overflow: hidden; padding-bottom: 0 !important; }
+  .py-space-bar { left: 50% !important; right: auto !important; transform: translateX(-50%); width: min(620px, calc(100vw - 48px)); bottom: 20px !important; border: 1px solid #DCE8DF !important; border-radius: 22px; box-shadow: 0 12px 36px rgba(11, 61, 32, 0.22); overflow: hidden; padding-bottom: 0 !important; }
   .py-space-bar > div { max-width: none !important; }
 }
 html[data-theme="dark"] .py-space-bar { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55); }
@@ -535,8 +535,8 @@ html[data-theme="dark"] .py-space-bar { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.
 }
 @media (min-width: 960px) {
   .py-space-top { position: sticky !important; top: 0 !important; }
-  .py-space main { max-width: 860px !important; padding: 16px 28px 130px !important; margin: 0 auto !important; }
-  .py-space .py-space-top > div { max-width: 860px !important; padding: 8px 28px !important; }
+  .py-space main { max-width: 832px !important; padding: 20px 36px 130px !important; margin: 0 auto !important; }
+  .py-space .py-space-top > div { max-width: 832px !important; padding: 8px 36px !important; }
   .py-space-bar { left: calc(50% + 116px) !important; }
 }
 
@@ -569,7 +569,6 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
    upper half is the colour of the page end. Pulling past the TOP therefore shows green (like the header) and pulling past the BOTTOM shows the
    page or footer colour. Inside the page none of this is visible: the page covers it completely. */
 html { --py-end: #F6F9F7; background-color: var(--py-end) !important; background-image: linear-gradient(var(--py-end) 0, var(--py-end) 50%, #0B3D20 50%, #0B3D20 100%) !important; background-size: 100% 100% !important; background-repeat: repeat-y !important; background-position: top !important; }
-html:has(.py-space) { --py-end: #F4FBF6; }
 #root > div[lang] { min-height: 100vh !important; min-height: calc(100vh + 60px) !important; min-height: calc(100lvh + 60px) !important; box-sizing: border-box; }
 /* The gap that keeps content clear of the bottom tab bar lives INSIDE the page, in the page's own colour (it used to be a separate strip that showed the green behind the page). */
 #root > div[lang] div[style*="height:78px"], #root > div[lang] ~ div[style*="height:78px"] { display: none !important; }
@@ -591,7 +590,7 @@ html:has(.py-space) { --py-end: #F4FBF6; }
 
 /* Floating pill ONLY for the school tabs (Announcements / Calendar / People). Home / School / Profile keep the original full-width bar. */
 @media (max-width: 959px) {
-  .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; transform: none !important; border: 1px solid #D7ECDD !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.20); padding: 6px !important; overflow: hidden; box-sizing: border-box; }
+  .py-space-bar { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; transform: none !important; border: 1px solid #DCE8DF !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(11, 61, 32, 0.20); padding: 6px !important; overflow: hidden; box-sizing: border-box; }
   .py-space-bar > div { max-width: none !important; margin: 0 !important; gap: 4px; }
   .py-space-bar button { height: 54px !important; }
   .py-space main { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
@@ -648,10 +647,41 @@ html[lang="my"] #root button, html[lang="my"] #root [role="tab"] { padding-left:
 .py-space main > section.py-thread { position: fixed; left: 0; right: 0; top: 0; bottom: var(--kb, 0px); z-index: 75; background: #0B3D20; padding: env(safe-area-inset-top) 0 0 !important; box-sizing: border-box; }
 .py-space main > section.py-chat-list { padding: 0 !important; }
 .py-thread-in { height: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; background: #F4F9F5; overflow: hidden; }
-@media (min-width: 960px) { .py-space main > section.py-thread { left: 232px; top: 72px; background: transparent; padding: 16px 28px !important; z-index: 65; } .py-thread-in { border: 1px solid #D7ECDD; border-radius: 16px; } }
+@media (min-width: 960px) { .py-space main > section.py-thread { left: 232px; top: 72px; background: transparent; padding: 16px 28px !important; z-index: 65; } .py-thread-in { border: 1px solid #DCE8DF; border-radius: 16px; } }
 html[data-theme="dark"] .py-thread-in { background: #141D18; border-color: var(--py-line); }
 
 /* "Done" message after an action (runtime.js) */
 #py-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 84px);transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:12px 18px;border-radius:14px;background:#0B3D20;color:#FFFFFF;border:1px solid #A8E6BC;font-size:15px;line-height:24px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;animation:pyToast .22s ease-out;transition:opacity .35s}
 #py-toast svg{flex:0 0 auto;color:#A8E6BC}#py-toast.out{opacity:0}
 @keyframes pyToast{from{opacity:0;transform:translate(-50%,-12px)}}
+
+/* ---- one look for every page (Dec 2026) ---- */
+@media (min-width: 960px) {
+  /* forms, lists and texts keep a comfortable width; books and the admin tables may use more */
+  main.py-lib { max-width: 1120px !important; }
+  .py-space main { padding-left: 36px !important; padding-right: 36px !important; }
+  .py-space .py-space-top > div { padding: 8px 36px !important; }
+  #root section:has(> h2), #root section > div:has(> h1) { box-sizing: border-box; }
+  /* every icon in the sidebar has the same box, so the words line up */
+  nav[aria-label="Main"] a > svg { width: 24px !important; height: 24px !important; flex: 0 0 24px !important; }
+}
+/* choices are pills everywhere; two big either-or buttons stay buttons */
+#root button[aria-pressed][style*="border-radius:8px"]:not([style*="flex:1"]):not([style*="width:100%"]) { border-radius: 999px !important; }
+/* a row of choices that scrolls sideways: one line, never stretched */
+.py-chips { align-items: center !important; scrollbar-width: none; }
+.py-chips::-webkit-scrollbar { display: none; }
+html[lang="my"] #root .py-chips button { white-space: nowrap !important; min-height: 40px; }
+/* cards in the school pages have the same corners as cards elsewhere */
+.py-space main > section, .py-space main > article { border-radius: 14px !important; }
+.py-set-card, #root main > section[style*="border-radius:12px"] { border-radius: 14px !important; }
+#root main > .py-set-card .py-set-row:last-child { border-bottom: 0 !important; }
+/* Settings and Admin belong to Profile: on phones that tab is marked */
+@media (max-width: 959px) {
+  nav[aria-label="Main"] a.py-cur-mob { color: #167A3C !important; font-weight: 700 !important; border-top-color: #167A3C !important; }
+  html[data-theme="dark"] nav[aria-label="Main"] a.py-cur-mob { color: var(--py-accent) !important; border-top-color: var(--py-accent) !important; }
+}
+#root input:disabled { opacity: .75; }
+.py-admin-tabs { background: #F6F9F7; }
+html[data-theme="dark"] .py-admin-tabs { background: var(--py-bg, #0C1410); }
+/* title sits close under its back link */
+#root main > :is(a, button):first-child + h1 { margin-top: -10px !important; }

@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceAccess, sameOrigin, normEmail, classKey, CLASS_NAME_MAX, classCtx, cleanText, rateLimited, noteEvent, sendMail, isLead, isStaffRole, actingAs, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceAccess, sameOrigin, normEmail, classKey, CLASS_NAME_MAX, classCtx, cleanText, rateLimited, noteEvent, sendMail, isLead, isStaffRole, actingAs, AD_ID } from '../../../src/lib.js';
 // POST { id, action, ... }  everything about classes
 //  owner or manager: add {name,key?} | rename {key,name} | assign {key,email,on}     owner only: delete {key}
 //  owner, manager or the teacher of that class:  student {key,email,on} | approve {key,email} | reject {key,email}
@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const who = await actingAs(env, u, b.as); if (!who || (who.guardian && b.action !== 'join' && b.action !== 'leave')) return json({ ok: false, error: 'forbidden' }, 403);
   const me = String(who.user.email).toLowerCase(); const act = b.action;
   const key = 'classes:' + u.id; if (await rateLimited(env, key, 300, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, key);

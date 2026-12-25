@@ -1,11 +1,11 @@
-import { json, userFromSession, spaceRole, isLead, normEmail, AD_ID } from '../../../src/lib.js';
+import { LROW, json, userFromSession, spaceRole, isLead, normEmail, AD_ID } from '../../../src/lib.js';
 // GET ?id=<listingId>&email=<studentEmail> -> student's personal info + ID card (owner, manager or teacher). The ID photo is only sent to the owner and managers, and a parent's ID never leaves the admins.
 export async function onRequestGet({ request, env }) {
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const sp = new URL(request.url).searchParams;
   const id = sp.get('id') || ''; const email = normEmail(sp.get('email'));
   if (!AD_ID.test(id) || !email) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(id).first();
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ?`).bind(id).first();
   if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const staff = await spaceRole(env, u, row);
   if (!staff) return json({ ok: false, error: 'forbidden' }, 403);

@@ -1,11 +1,11 @@
-import { json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, dataImage, classCtx, checkAudience, parseAud, isLead, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceRole, sameOrigin, rateLimited, noteEvent, dataImage, classCtx, checkAudience, parseAud, isLead, AD_ID } from '../../../src/lib.js';
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 // POST { id, action: add|remove, title, body | aid }  (owner, manager, or a teacher for their classes)
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request, 1600000); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ?`).bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   const role = await spaceRole(env, u, row); if (!role) return json({ ok: false, error: 'forbidden' }, 403);
   if (row.status !== 'approved') return json({ ok: false, error: 'not_approved' }, 409);
   const ctx = await classCtx(env, row, u, role);

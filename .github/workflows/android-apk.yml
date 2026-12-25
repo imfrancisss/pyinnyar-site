@@ -28,19 +28,28 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon -Pvc=$(( ${{ github.run_number }} + 100 ))
 
+      # Phones only accept an update signed with the SAME key. With the two secrets below set once, updates install over the old app.
+      # Without them a new key is made each time, and people must remove the old app before installing a new one.
       - name: Sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
-          KEYSTORE=/tmp/pyinnyar-release.jks
-          keytool -genkeypair -v -keystore "$KEYSTORE" -alias pyinnyar \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass pyinnyar2026 -keypass pyinnyar2026 \
-            -dname "CN=Pyin Nyar, O=Victoria, L=Yangon, C=MM"
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
-          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass pass:pyinnyar2026 \
-            --key-pass pass:pyinnyar2026 --out PyinNyar.apk "$UNSIGNED"
+          KEYSTORE="$RUNNER_TEMP/pyinnyar.jks"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"; export PASS="$KEYSTORE_PASS"
+          else
+            export PASS="$(openssl rand -hex 24)"
+            keytool -genkeypair -keystore "$KEYSTORE" -alias pyinnyar -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Pyin Nyar, O=VICTORIA'S EMPEROR, L=Yangon, C=MM"
+          fi
+          TOOLS=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)")
+          "$TOOLS/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias pyinnyar --ks-pass env:PASS --key-pass env:PASS --out PyinNyar.apk aligned.apk
+          "$TOOLS/apksigner" verify --verbose PyinNyar.apk | head -5
+          rm -f "$KEYSTORE"
 
       - name: Publish PyinNyar.apk to GitHub Releases (latest)
         uses: softprops/action-gh-release@v2

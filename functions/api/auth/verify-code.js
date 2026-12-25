@@ -8,13 +8,12 @@ export async function onRequestPost({ request, env }) {
   if (!email || !/^\d{6}$/.test(code)) return json({ ok: false, error: 'bad_code' }, 400);
   const now = Date.now();
   const row = await env.DB.prepare('SELECT * FROM email_codes WHERE email = ? AND purpose = ? AND used_at IS NULL AND expires_at > ? ORDER BY id DESC LIMIT 1').bind(email, mode, now).first();
-  if (!row || row.attempts >= MAX_ATTEMPTS) return json({ ok: false, error: 'bad_code' }, 400);
+  if (!row) return json({ ok: false, error: 'bad_code' }, 400);
+  // count this guess first, in one step: many guesses sent at the same moment cannot get past the limit
+  if (!(await env.DB.prepare('UPDATE email_codes SET attempts = attempts + 1 WHERE id = ? AND used_at IS NULL AND attempts < ? RETURNING id').bind(row.id, MAX_ATTEMPTS).first())) return json({ ok: false, error: 'bad_code' }, 400);
   const given = await sha256(`${env.CODE_PEPPER || ''}:${email}:${code}`);
-  if (!safeEqual(given, row.code_hash)) {
-    await env.DB.prepare('UPDATE email_codes SET attempts = attempts + 1 WHERE id = ?').bind(row.id).run();
-    return json({ ok: false, error: 'bad_code' }, 400);
-  }
-  await env.DB.prepare('UPDATE email_codes SET used_at = ? WHERE id = ?').bind(now, row.id).run();
+  if (!safeEqual(given, row.code_hash)) return json({ ok: false, error: 'bad_code' }, 400);
+  if (!(await env.DB.prepare('UPDATE email_codes SET used_at = ? WHERE id = ? AND used_at IS NULL RETURNING id').bind(now, row.id).first())) return json({ ok: false, error: 'bad_code' }, 400);   // a code works once
 
   let user;
   if (mode === 'signup') {
@@ -30,6 +29,7 @@ export async function onRequestPost({ request, env }) {
     if (!user) return json({ ok: false, error: 'no_account' }, 404);
   }
   const token = randomToken();
-  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').bind(await sha256(token), user.id, now + SESSION_TTL_MS, now).run();
+  await env.DB.batch([env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').bind(await sha256(token), user.id, now + SESSION_TTL_MS, now),
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now), env.DB.prepare('DELETE FROM email_codes WHERE expires_at < ?').bind(now - 24 * 3600 * 1000)]);   // old sign-ins and codes are not kept
   return json({ ok: true, user: userView(user), isAdmin: isAdmin(env, user) }, 200, { 'Set-Cookie': sessionCookie(token, Math.floor(SESSION_TTL_MS / 1000)) });
 }

@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceRole, sameOrigin, normEmail, rateLimited, noteEvent, sendMail, teacherPlan, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceRole, sameOrigin, normEmail, rateLimited, noteEvent, sendMail, teacherPlan, AD_ID } from '../../../src/lib.js';
 // POST { id, action: add|remove|approve|reject, email, role? }  (owner only) -> adds or removes a TEACHER (role 'manager', default) or a MANAGER (role 'secretary').
 // Adding someone who already has the other staff role switches them.
 // Which classes a teacher runs is set with /api/space/classes (assign). Students are handled there too.
@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ?`).bind(b.id).first(); if (!row) return json({ ok: false, error: 'not_found' }, 404);
   if ((await spaceRole(env, u, row)) !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);
   if (row.status !== 'approved') return json({ ok: false, error: 'not_approved' }, 409);
   const email = normEmail(b.email); if (!email) return json({ ok: false, error: 'bad_email' }, 400);

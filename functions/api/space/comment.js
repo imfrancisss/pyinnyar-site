@@ -1,10 +1,10 @@
-import { json, readJson, userFromSession, spaceAccess, sameOrigin, rateLimited, noteEvent, cleanText, dataImage, classCtx, parseAud, audVisible, isStaffRole, AD_ID } from '../../../src/lib.js';
+import { LROW, json, readJson, userFromSession, spaceAccess, sameOrigin, rateLimited, noteEvent, cleanText, dataImage, classCtx, parseAud, audVisible, isStaffRole, AD_ID } from '../../../src/lib.js';
 // POST { id, aid, action: add|remove, body?, image?, cid? }  (anyone inside the school: owner, teacher or student)
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401);
   const b = await readJson(request, 1600000); if (!b || !AD_ID.test(String(b.id || ''))) return json({ ok: false, error: 'bad_request' }, 400);
-  const row = await env.DB.prepare('SELECT * FROM listings WHERE id = ?').bind(b.id).first(); if (!row || row.status !== 'approved') return json({ ok: false, error: 'not_found' }, 404);
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ?`).bind(b.id).first(); if (!row || row.status !== 'approved') return json({ ok: false, error: 'not_found' }, 404);
   const acc = await spaceAccess(env, u, row); if (!acc || acc.role === 'pending' || acc.role === 'rejected') return json({ ok: false, error: 'forbidden' }, 403);
   const me = String(u.email).toLowerCase(); const staff = isStaffRole(acc.role);
   if (b.action === 'remove') {

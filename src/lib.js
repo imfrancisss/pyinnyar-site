@@ -254,7 +254,7 @@ export async function verifyListing(env, l, photoCount, user, ignoreId) {
 export function listingView(r) {
   let d = {}; try { d = JSON.parse(r.details || '{}'); } catch (e) {}
   return { id: r.id, kind: r.kind, status: r.status, name: r.name, city: r.city, address: r.address, phone: r.phone, email: r.email, link: r.link, role: r.role, details: d,
-    checks: (() => { try { return JSON.parse(r.checks || '{}'); } catch (e) { return {}; } })(), ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
+    checks: (() => { try { return JSON.parse(r.checks || '{}'); } catch (e) { return {}; } })(), ownerName: r.owner_name || '', ownerEmail: r.owner_email || '', photoCount: r.photo_n || 0, hasLogo: !!(r.haslogo || r.logo), note: r.admin_note || '', createdAt: r.created_at, updatedAt: r.updated_at };
 }
 // The person's role inside a listing: 'owner', 'secretary' (shown as Manager), 'manager' (shown as Teacher) or null.
 // 'manager' has meant teacher in the database since the beginning, so the newer Manager role is stored as 'secretary'.
@@ -303,6 +303,19 @@ export function dataImage(v, max = 1400000) {
 // ---- classes (grades, subjects, groups inside one school) ----
 export const CLASS_NAME_MAX = 100; // letters in a class name (also maxlength in site/Space.html)
 export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); return t || ''; };
+// A school or tuition without its logo picture (that is only read by /api/listings/photo). LROWL is the same for a table called l.
+export const LROW = 'id, user_id, kind, status, checks, name, city, address, phone, email, link, role, details, owner_name, owner_email, photo_n, admin_note, created_at, updated_at, length(logo) > 0 AS haslogo';
+export const LROWL = 'l.id, l.user_id, l.kind, l.status, l.checks, l.name, l.city, l.address, l.phone, l.email, l.link, l.role, l.details, l.owner_name, l.owner_email, l.photo_n, l.admin_note, l.created_at, l.updated_at, length(l.logo) > 0 AS haslogo';
+// For pages that refresh by themselves: the browser sends the mark (h) of what it already has, and gets a tiny 'same' answer when nothing changed.
+export async function jsonIfNew(request, out) {
+  const h = (await sha256(JSON.stringify(out))).slice(0, 16); const same = new URL(request.url).searchParams.get('h') === h;
+  return json(same ? { ok: true, same: true } : { ...out, h });
+}
+// a stored picture as a normal, cacheable image answer
+export function picture(data, cache) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(data || ''); if (!m) return new Response('not found', { status: 404 });
+  return new Response(Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)), { headers: { 'Content-Type': m[1], 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' } });
+}
 export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
 // What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
 export const CLASS_SQL = 'SELECT key, name, parent FROM classes WHERE listing_id = ? ORDER BY created_at ASC, name ASC LIMIT 400';

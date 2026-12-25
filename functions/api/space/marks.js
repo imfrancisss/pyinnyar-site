@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceAccess, isStaffRole, isLead, classCtx, actingAs, isChildMail, sameOrigin, rateLimited, noteEvent, cleanText, validDay, pairOf, AD_ID } from '../../../src/lib.js';
+import { jsonIfNew, LROW, json, readJson, userFromSession, spaceAccess, isStaffRole, isLead, classCtx, actingAs, isChildMail, sameOrigin, rateLimited, noteEvent, cleanText, validDay, pairOf, AD_ID } from '../../../src/lib.js';
 // Exam marks inside a school. A "sheet" is one exam of one class ("Monthly test") with separate marks for every subject; each subject is one `exams` row.
 // GET ?id=&as=      staff: the sheets they may see. Student (or their guardian with as=childId): their OWN marks from subjects that were sent.
 // GET ?id=&sheet=   staff: every subject of a sheet they teach, with every student's mark
@@ -10,7 +10,7 @@ import { json, readJson, userFromSession, spaceAccess, isStaffRole, isLead, clas
 async function open(request, env, id, as) {
   const u = await userFromSession(request, env); if (!u) return { err: json({ ok: false, error: 'signin' }, 401) };
   if (!AD_ID.test(String(id || ''))) return { err: json({ ok: false, error: 'bad_request' }, 400) };
-  const row = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'approved'").bind(id).first(); if (!row) return { err: json({ ok: false, error: 'not_found' }, 404) };
+  const row = await env.DB.prepare(`SELECT ${LROW} FROM listings WHERE id = ? AND status = 'approved'`).bind(id).first(); if (!row) return { err: json({ ok: false, error: 'not_found' }, 404) };
   const who = await actingAs(env, u, as); if (!who) return { err: json({ ok: false, error: 'forbidden' }, 403) };
   const acc = await spaceAccess(env, who.user, row); if (!acc || !((isStaffRole(acc.role) && !who.guardian) || acc.role === 'student')) return { err: json({ ok: false, error: 'forbidden' }, 403) };
   return { u, row, role: acc.role, me: String(who.user.email).toLowerCase(), staff: isStaffRole(acc.role), ctx: await classCtx(env, row, who.user, acc.role) };
@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams; const c = await open(request, env, q.get('id'), q.get('as')); if (c.err) return c.err;
   if (!c.staff) {
     const r = await env.DB.prepare("SELECT e.*, m.score, m.note, m.created_at AS mc, m.updated_at AS mu FROM exam_marks m JOIN exams e ON e.id = m.exam_id WHERE e.listing_id = ? AND e.status = 'sent' AND m.email = ? ORDER BY CASE WHEN e.exam_date = '' THEN date(e.created_at / 1000, 'unixepoch') ELSE e.exam_date END DESC, e.created_at DESC LIMIT 300").bind(c.row.id, c.me).all();
-    return json({ ok: true, marks: (r.results || []).map((e) => ({ ...view(e), score: e.score, note: e.note, updated: e.mu > e.sent_at && e.mu > e.mc })) }, 200, nostore);
+    return jsonIfNew(request, { ok: true, marks: (r.results || []).map((e) => ({ ...view(e), score: e.score, note: e.note, updated: e.mu > e.sent_at && e.mu > e.mc })) });
   }
   if (q.get('sheet')) {
     const es = await sheetOf(env, c, q.get('sheet')); if (!es.length) return json({ ok: false, error: 'not_found' }, 404); const ms = await marksOf(env, es);
@@ -34,7 +34,7 @@ export async function onRequestGet({ request, env }) {
   }
   const r = await env.DB.prepare('SELECT e.*, (SELECT COUNT(*) FROM exam_marks m WHERE m.exam_id = e.id) AS n FROM exams e WHERE e.listing_id = ? ORDER BY e.created_at DESC LIMIT 600').bind(c.row.id).all(); const by = new Map();
   for (const e of (r.results || []).filter((x) => runs(c, x))) { const s = by.get(e.sheet) || { id: e.sheet, key: e.class_key, className: e.class_name, title: e.title, date: e.exam_date, subjects: [] }; s.subjects.unshift({ name: e.subject, status: e.status, count: e.n }); by.set(e.sheet, s); }
-  return json({ ok: true, sheets: [...by.values()].slice(0, 200) }, 200, nostore);
+  return jsonIfNew(request, { ok: true, sheets: [...by.values()].slice(0, 200) });
 }
 
 function cleanScore(v, kind, max) {
