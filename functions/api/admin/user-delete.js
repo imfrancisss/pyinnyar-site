@@ -10,7 +10,6 @@ export async function onRequestPost({ request, env }) {
   await removeOrphanChildren(env, id);
   await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
   await env.DB.prepare('DELETE FROM id_cards WHERE user_id = ?').bind(id).run();
-  await env.DB.prepare('DELETE FROM id_cards_parent WHERE user_id = ?').bind(id).run();
   await env.DB.prepare('DELETE FROM certificates WHERE user_id = ?').bind(id).run();
   const r = await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
   if (!r.meta || !r.meta.changes) return json({ ok: false, error: 'not_found' }, 404);

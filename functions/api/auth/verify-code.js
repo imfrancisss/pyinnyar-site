@@ -21,8 +21,8 @@ export async function onRequestPost({ request, env }) {
     const p = JSON.parse(row.payload || 'null'); if (!p) return json({ ok: false, error: 'bad_request' }, 400);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare("INSERT INTO users (id, email, role, name, phone, username, birthday, username_changed_at, occupation, occupation_other, study_level, qualification, goal, id_status, email_verified_at, created_at) VALUES (?, ?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'none', ?, ?)")
-        .bind(id, email, p.name, p.phone, p.username || '', p.birthday || '', p.username ? now : 0, p.occupation, p.occupationOther, p.studyLevel, p.qualification, p.goal, now, now).run();
+      await env.DB.prepare("INSERT INTO users (id, email, role, name, phone, username, birthday, username_changed_at, occupation, occupation_other, study_level, qualification, goal, city, id_status, email_verified_at, created_at) VALUES (?, ?, 'student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'none', ?, ?)")
+        .bind(id, email, p.name, p.phone, p.username || '', p.birthday || '', p.username ? now : 0, p.occupation, p.occupationOther, p.studyLevel, p.qualification, p.goal, p.city || '', now, now).run();
     } catch (e) { const taken = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(p.username || '').first(); return json({ ok: false, error: taken ? 'username_taken' : 'exists' }, 409); }
     user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
   } else {

@@ -53,9 +53,9 @@ export function validProfile(p, signup = false) {
   if (phone.replace(/\D/g, '').length < 7 || phone.length > 30) return null;
   const occupation = OCCUPATIONS.includes(p.occupation) ? p.occupation : ''; const studyLevel = occupation === 'student' && STUDY_LEVELS.includes(p.studyLevel) ? p.studyLevel : '';
   const birthday = validBirthday(p.birthday); if (birthday === null) return null;
-  if (signup && (!birthday || !occupation || (occupation === 'student' && !studyLevel))) return null;
+  if (signup && (!birthday || !cleanText(p.city, 60) || !occupation || (occupation === 'student' && !studyLevel))) return null;
   const un = validUsername(p.username); if (un === null) return null;
-  return { name, phone, username: un, birthday, occupation, occupationOther: occupation === 'other' ? cleanText(p.occupationOther, 60) : '', studyLevel, qualification: cleanText(p.qualification, 160), goal: cleanText(p.goal, 500) };
+  return { name, phone, username: un, birthday, occupation, occupationOther: occupation === 'other' ? cleanText(p.occupationOther, 60) : '', studyLevel, qualification: cleanText(p.qualification, 160), goal: cleanText(p.goal, 500), city: cleanText(p.city, 60) };
 }
 // What a person shows on the public profile. Address and certificates start hidden; an address is never public for anyone under 18.
 export const PUBLIC_DEFAULTS = { about: true, interests: true, qualification: true, goal: true, address: false, certificates: false };
@@ -297,6 +297,7 @@ export function dataImage(v, max = 1400000) {
 }
 
 // ---- classes (grades, subjects, groups inside one school) ----
+export const CLASS_NAME_MAX = 100; // letters in a class name (also maxlength in site/Space.html)
 export const classKey = (v) => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); return t || ''; };
 export const parseAud = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } };
 // What this person may see or touch in this school: every class (owner, manager), the assigned classes (teacher) or the classes they joined (student).
@@ -402,4 +403,16 @@ export function moveEmail(env, userId, from, to, now) {
   const other = "CASE WHEN substr(pair, 1, length(?1) + 1) = ?1 || '|' THEN substr(pair, length(?1) + 2) ELSE substr(pair, 1, length(pair) - length(?1) - 1) END";
   for (const t of ['dm_messages', 'dm_reads']) out.push(q(`UPDATE OR REPLACE ${t} SET pair = min(?2, ${other}) || '|' || max(?2, ${other}) WHERE substr(pair, 1, length(?1) + 1) = ?1 || '|' OR substr(pair, -length(?1) - 1) = '|' || ?1`));
   return out;
+}
+// ---- library. Keep LIBRARY the same as PY.lib in site/runtime.js.
+export const LIBRARY = { school: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'], lang: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'], hobby: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'], exam: ['ielts', 'sat', 'ged', 'igcse', 'alevel'], story: ['kids', 'folk', 'novel', 'poem'] };
+// Files sit in the database in pieces, so there is a limit on all books together (the free database holds 500 MB and must keep room for the schools).
+export const LIB_PART = 245760, LIB_MAX_FILE = 25 * 1024 * 1024, LIB_MAX_ALL = 250 * 1024 * 1024;
+export const libView = (r) => ({ id: r.id, section: r.section, topic: r.topic, subject: r.subject, title: r.title, author: r.author, about: r.about, lang: r.lang, permission: r.permission, proof: r.proof, link: r.link, pages: r.pages, size: r.size, hasCover: !!r.hc, live: r.status === 'live', createdAt: r.created_at });
+
+// The email an owner gets when their school or tuition is approved. One normal account does everything: no "owner account".
+export function approvedMail(l) {
+  const page = `https://pyinnyar.app/${l.kind === 'tuition' ? 'Class' : 'School'}?id=${l.id}`, my = l.kind === 'tuition' ? 'သင်တန်း' : 'ကျောင်း', en = l.kind === 'tuition' ? 'tuition' : 'school';
+  return [`အတည်ပြုပြီးပါပြီ / Approved: ${l.name}`,
+    `မင်္ဂလာပါ ${l.ownerName || ''}၊\n\nသတင်းကောင်းပါ။ "${l.name}" (${my}) ကို အတည်ပြုပြီးပါပြီ။ ယခု pyinnyar.app ၏ ပင်မစာမျက်နှာတွင် လူတိုင်း မြင်နိုင်ပါပြီ။\n\nသင့်${my} စာမျက်နှာ - ${page}\n\nစီမံခန့်ခွဲရန် -\n၁။ pyinnyar.app တွင် ဤအီးမေးလ် (${l.ownerEmail}) ဖြင့် ဝင်ပါ။ အကောင့်မရှိသေးပါက ဤအီးမေးလ်ဖြင့် ပုံမှန်အကောင့် တစ်ခု ဖွင့်ပါ။ ပိုင်ရှင်အတွက် သီးသန့်အကောင့် မလိုပါ။\n၂။ "ပညာရေး" ကို နှိပ်ပြီး "${l.name}" ကို ဖွင့်ပါ။\n၃။ အတန်းများ ထည့်ပါ၊ မန်နေဂျာနှင့် ဆရာများ ထည့်ပါ၊ လျှောက်ထားသူများကို လက်ခံပါ၊ ကြေညာချက် တင်ပါ။\n\nအကောင့်တစ်ခုတည်းဖြင့် အခြားကျောင်းများတွင် တက်ရောက်ခြင်း၊ သင်ကြားခြင်းလည်း ပြုလုပ်နိုင်ပါသည်။\n\nPyin Nyar\n\n---\n\nHello ${l.ownerName || ''},\n\nGood news: "${l.name}" is approved. Everyone can now see it on the pyinnyar.app home page.\n\nYour ${en}'s page: ${page}\n\nTo manage it:\n1. Log in at pyinnyar.app with this email (${l.ownerEmail}). No account yet? Create a normal one with this email. There is no separate owner account.\n2. Tap Learning and open "${l.name}".\n3. Add classes, add managers and teachers, accept people who apply, and post news.\n\nThe same account also lets you study or teach at other places.\n\nPyin Nyar`];
 }

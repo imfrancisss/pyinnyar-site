@@ -70,7 +70,7 @@
 </div>
 </div>
 </sc-if>
-</div></script><script src="/runtime.js?v=fa58a0fa"></script><script>
+</div></script><script src="/runtime.js?v=653879ae"></script><script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -90,7 +90,7 @@ class Component extends DCLogic {
       .then((x) => { if (x.s === 200 && x.j.ok) this.setState({ data: x.j, loaded: true }); else if (!quiet) this.setState({ data: null, loaded: true }); })
       .catch(() => { if (!quiet) this.setState({ loaded: true }); });
   }
-  _when(ts) { if (!ts) return ''; const d = new Date(ts); const my = this.state.lang === 'my'; const now = new Date(); const p = (n) => String(n).padStart(2, '0'); const dg = (s) => my ? String(s).replace(/\d/g, (x) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+x)) : String(s); if (d.toDateString() === now.toDateString()) return dg(p(d.getHours()) + ':' + p(d.getMinutes())); return dg(d.toLocaleDateString(my ? 'my-MM' : 'en-GB', { day: 'numeric', month: 'short' })); }
+  _when(ts) { if (!ts) return ''; const d = new Date(ts); const my = this.state.lang === 'my'; const now = new Date(); const p = (n) => String(n).padStart(2, '0'); const dg = (s) => my ? String(s).replace(/\d/g, (x) => '၀၁၂၃၄၅၆၇၈၉'.charAt(+x)) : String(s); if (d.toDateString() === now.toDateString()) return window.PY.now(d, my); return dg(d.toLocaleDateString(my ? 'my-MM' : 'en-GB', { day: 'numeric', month: 'short' })); }
   _tint(name) { const cols = ['#167A3C', '#2F6FA8', '#B25E1F', '#7A4BA0', '#A83A5B', '#2A8A8A']; let h = 0; const s = String(name || '?'); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return cols[h % cols.length]; }
   _av(name, size) { return 'flex:0 0 auto;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + this._tint(name) + ';color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:' + Math.round(size * 0.42) + 'px;line-height:1'; }
   renderVals() {

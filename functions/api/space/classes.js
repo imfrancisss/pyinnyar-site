@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, spaceAccess, sameOrigin, normEmail, classKey, classCtx, cleanText, rateLimited, noteEvent, sendMail, isLead, isStaffRole, actingAs, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, spaceAccess, sameOrigin, normEmail, classKey, CLASS_NAME_MAX, classCtx, cleanText, rateLimited, noteEvent, sendMail, isLead, isStaffRole, actingAs, AD_ID } from '../../../src/lib.js';
 // POST { id, action, ... }  everything about classes
 //  owner or manager: add {name,key?} | rename {key,name} | assign {key,email,on}     owner only: delete {key}
 //  owner, manager or the teacher of that class:  student {key,email,on} | approve {key,email} | reject {key,email}
@@ -45,14 +45,15 @@ export async function onRequestPost({ request, env }) {
 
   if (act === 'add') {
     if (!lead) return json({ ok: false, error: 'forbidden' }, 403);
-    const name = cleanText(b.name, 40); const k = classKey(b.key || name) || 'c' + crypto.randomUUID().slice(0, 8); if (!name) return json({ ok: false, error: 'bad_text' }, 400);
+    const name = cleanText(b.name, CLASS_NAME_MAX); let k = classKey(b.key || name) || 'c' + crypto.randomUUID().slice(0, 8); if (!name) return json({ ok: false, error: 'bad_text' }, 400);
     if (ctx.classes.filter((c) => !c.parent).length >= 60) return json({ ok: false, error: 'too_many' }, 400);
-    if (await has(k) || ctx.classes.some((c) => c.name.toLowerCase() === name.toLowerCase())) return json({ ok: false, error: 'exists' }, 409);
+    if (ctx.classes.some((c) => c.name.toLowerCase() === name.toLowerCase()) || (b.key && await has(k))) return json({ ok: false, error: 'exists' }, 409);
+    if (await has(k)) k = 'c' + crypto.randomUUID().slice(0, 12); // two long names can start the same way
     await env.DB.prepare('INSERT INTO classes (id, listing_id, key, name, created_at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, k, name, now).run(); return json({ ok: true, key: k });
   }
   if (act === 'sectionAdd') {
     if (!lead) return json({ ok: false, error: 'forbidden' }, 403); if (row.kind !== 'school') return json({ ok: false, error: 'only_school' }, 400);
-    const g = classKey(b.key), name = cleanText(b.name, 20); const grade = ctx.classes.find((c) => c.key === g && !c.parent); if (!grade || !name) return json({ ok: false, error: 'bad_text' }, 400);
+    const g = classKey(b.key), name = cleanText(b.name, CLASS_NAME_MAX); const grade = ctx.classes.find((c) => c.key === g && !c.parent); if (!grade || !name) return json({ ok: false, error: 'bad_text' }, 400);
     const sib = ctx.classes.filter((c) => c.parent === g); if (sib.length >= 26) return json({ ok: false, error: 'too_many' }, 400); if (sib.some((c) => c.label.toLowerCase() === name.toLowerCase())) return json({ ok: false, error: 'exists' }, 409);
     let k = (g.slice(0, 11) + '--' + classKey(name).slice(0, 10)).replace(/-+$/, ''); if (!classKey(name) || (await has(k))) k = 's' + crypto.randomUUID().slice(0, 12);
     await env.DB.prepare('INSERT INTO classes (id, listing_id, key, name, created_at, parent) VALUES (?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), row.id, k, name, now, g).run(); return json({ ok: true, key: k });
@@ -63,7 +64,7 @@ export async function onRequestPost({ request, env }) {
     if (!(await env.DB.prepare("SELECT 1 AS x FROM class_students WHERE listing_id = ? AND class_key = ? AND email = ? AND status = 'active'").bind(row.id, g, email).first())) return json({ ok: false, error: 'not_student' }, 400);
     await inSection(g, email, s); return json({ ok: true });
   }
-  if (act === 'rename') { if (!lead) return json({ ok: false, error: 'forbidden' }, 403); const name = cleanText(b.name, 40); if (!name) return json({ ok: false, error: 'bad_text' }, 400); await env.DB.prepare('UPDATE classes SET name = ? WHERE listing_id = ? AND key = ?').bind(name, row.id, classKey(b.key)).run(); return json({ ok: true }); }
+  if (act === 'rename') { if (!lead) return json({ ok: false, error: 'forbidden' }, 403); const name = cleanText(b.name, CLASS_NAME_MAX); if (!name) return json({ ok: false, error: 'bad_text' }, 400); await env.DB.prepare('UPDATE classes SET name = ? WHERE listing_id = ? AND key = ?').bind(name, row.id, classKey(b.key)).run(); return json({ ok: true }); }
   if (act === 'delete') {
     if (!owner) return json({ ok: false, error: 'forbidden' }, 403);   // only the owner can delete a class
     const k = classKey(b.key);

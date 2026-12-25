@@ -73,6 +73,52 @@
     occ: { student: ['Student', 'ကျောင်းသား/ကျောင်းသူ'], teacher: ['Teacher or tutor', 'ဆရာ/ဆရာမ'], guardian: ['Parent or guardian', 'မိဘ (သို့) အုပ်ထိန်းသူ'], business: ['Business owner', 'လုပ်ငန်းရှင်'], office: ['Office or company', 'ကုမ္ပဏီ ဝန်ထမ်း'], government: ['Government', 'အစိုးရ ဝန်ထမ်း'], engineer: ['Engineering or IT', 'အင်ဂျင်နီယာ/IT'], health: ['Health care', 'ကျန်းမာရေး'], freelance: ['Freelancer', 'အလွတ်တန်း'], other: ['Other', 'အခြား'] },
     study: { preschool: ['Preschool or KG', 'မူကြို/သူငယ်တန်း'], primary: ['Primary school', 'မူလတန်း'], middle: ['Middle school', 'အလယ်တန်း'], high: ['High school', 'အထက်တန်း'], college: ['College', 'ကောလိပ်'], university: ['University', 'တက္ကသိုလ်'] },
     occText: function (u, my) { if (!u || !u.occupation) return ''; var i = my ? 1 : 0, o = this.occ[u.occupation], t = u.occupation === 'other' && u.occupationOther ? u.occupationOther : (o ? o[i] : ''); return u.occupation === 'student' && this.study[u.studyLevel] ? t + ' · ' + this.study[u.studyLevel][i] : t; },
+    // every city box on the site uses this one list (cities only, no townships)
+    cities: [['Bagan', 'ပုဂံ'], ['Bago', 'ပဲခူး'], ['Bhamo', 'ဗန်းမော်'], ['Chauk', 'ချောက်'], ['Dawei', 'ထားဝယ်'], ['Hakha', 'ဟားခါး'], ['Hinthada', 'ဟင်္သာတ'], ['Hpa-An', 'ဘားအံ'], ['Hpakant', 'ဖားကန့်'], ['Insein', 'အင်းစိန်'], ['Kale', 'ကလေး'], ['Kalaw', 'ကလော'], ['Kawthaung', 'ကော့သောင်း'], ['Kengtung', 'ကျိုင်းတုံ'], ['Kyaikto', 'ကျိုက်ထို'], ['Kyaukme', 'ကျောက်မဲ'], ['Kyaukpyu', 'ကျောက်ဖြူ'], ['Lashio', 'လားရှိုး'], ['Loikaw', 'လွိုင်ကော်'], ['Magway', 'မကွေး'], ['Mandalay', 'မန္တလေး'], ['Mawlamyine', 'မော်လမြိုင်'], ['Meiktila', 'မိတ္ထီလာ'], ['Minbu', 'မင်းဘူး'], ['Mogok', 'မိုးကုတ်'], ['Monywa', 'မုံရွာ'], ['Myawaddy', 'မြဝတီ'], ['Myeik', 'မြိတ်'], ['Myingyan', 'မြင်းခြံ'], ['Myitkyina', 'မြစ်ကြီးနား'], ['Naypyitaw', 'နေပြည်တော်'], ['Nyaung-U', 'ညောင်ဦး'], ['Nyaungshwe', 'ညောင်ရွှေ'], ['Pakokku', 'ပခုက္ကူ'], ['Pathein', 'ပုသိမ်'], ['Pyay', 'ပြည်'], ['Pyin Oo Lwin', 'ပြင်ဦးလွင်'], ['Sagaing', 'စစ်ကိုင်း'], ['Sittwe', 'စစ်တွေ'], ['Tachileik', 'တာချီလိတ်'], ['Tamu', 'တမူး'], ['Taunggyi', 'တောင်ကြီး'], ['Taungoo', 'တောင်ငူ'], ['Thandwe', 'သံတွဲ'], ['Thanlyin', 'သန်လျင်'], ['Thaton', 'သထုံ'], ['Wakema', 'ဝါးခယ်မ'], ['Ye', 'ရေး'], ['Yenangyaung', 'ရေနံချောင်း'], ['Yangon', 'ရန်ကုန်']].sort(function (a, b) { return a[0].localeCompare(b[0]); }).concat([['Other', 'အခြားမြို့']]),
+    city: function (k, my) { for (var i = 0; i < this.cities.length; i++) if (this.cities[i][0].toLowerCase() === String(k || '').trim().toLowerCase() || this.cities[i][1] === k) return my ? this.cities[i][1] : (this.cities[i][0] === 'Other' ? 'Other city' : this.cities[i][0]); return k || ''; },
+    cityKey: function (k) { for (var i = 0; i < this.cities.length; i++) if (this.cities[i][0].toLowerCase() === String(k || '').trim().toLowerCase() || this.cities[i][1] === k) return this.cities[i][0]; return k || ''; },
+    // older places typed their city by hand, often a township: this finds the city it belongs to ('' when we cannot tell)
+    towns: { Mandalay: 'chanaye chanayay aungmyaytha aungmyetha mahaaungmy chanmyatha pyigyi amarapura patheingyi', Yangon: 'sanchaung kamayut kamaryut hlaing bahan tamwe yankin mayangon okkalapa thingangyun thingangkuun dagon shwepyith mingaladon mingalardon kyauktada pabedan lanmadaw latha ahlone kyimyindaing kyeemyindaing botahtaung botataung pazundaung mingalartaung mingalataung dawbon thaketa thakayta', Naypyitaw: 'zabuthiri ottarathiri pyinmana lewe tatkon dekkhinathiri pobbathiri zeyathiri zeyarthiri' },
+    cityOf: function (text) {
+      var k = this.cityKey(text), i, me = this; if (this.cities.some(function (c) { return c[0] === k; })) return k === 'Other' ? '' : k;
+      var words = ' ' + String(text || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim() + ' ', flat = words.replace(/ /g, '');
+      for (i = 0; i < this.cities.length; i++) if (this.cities[i][0] !== 'Other' && (words.indexOf(' ' + this.cities[i][0].toLowerCase().replace(/[^a-z]+/g, ' ') + ' ') >= 0 || String(text || '').indexOf(this.cities[i][1]) >= 0 && this.cities[i][1].length > 3)) return this.cities[i][0];
+      return Object.keys(this.towns).filter(function (c) { return me.towns[c].split(' ').some(function (t) { return flat.indexOf(t) === 0 || flat.indexOf(t) > 0 && t.length > 6; }); })[0] || '';
+    },
+    // is a place shown to someone who chose this city? A place whose city we cannot tell is shown to everyone rather than hidden.
+    inCity: function (x, sel) { if (!sel || /^(all|other)$/i.test(sel)) return true; var c = this.cityOf(x.city) || this.cityOf(x.address); return !c || c === this.cityKey(sel); },
+    // Times are stored and chosen as 24-hour 'HH:MM'. People SEE them the way they like: Settings > Appearance, or automatically as their device shows times.
+    clockPref: function () { try { var v = window.localStorage.getItem('pyinnyar.clock'); return v === '12' || v === '24' ? v : 'auto'; } catch (e) { return 'auto'; } },
+    h12: function () {
+      var v = this.clockPref(); if (v !== 'auto') return v === '12';
+      if (this._h12 === undefined) { try { this._h12 = !/1[35]/.test(new Date(2026, 0, 5, 15, 0).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/[\u0660-\u0669\u1040-\u1049]/g, function (c) { return String(c.charCodeAt(0) & 15); })); } catch (e) { this._h12 = false; } }
+      return this._h12;
+    },
+    time: function (t, my) {
+      var m = /^(\d{1,2}):(\d\d)/.exec(String(t || '')); if (!m) return String(t || ''); var h = +m[1], dg = function (s) { return my ? String(s).replace(/\d/g, function (d) { return '\u1040\u1041\u1042\u1043\u1044\u1045\u1046\u1047\u1048\u1049'.charAt(+d); }) : String(s); };
+      if (!this.h12()) return dg(('0' + h).slice(-2) + ':' + m[2]);
+      var x = dg((h % 12 || 12) + ':' + m[2]); return my ? (h < 4 || h >= 19 ? 'ည ' : h < 12 ? 'မနက် ' : h < 16 ? 'နေ့လယ် ' : 'ညနေ ') + x : x + (h < 12 ? ' AM' : ' PM');
+    },
+    now: function (ts, my) { var q = new Date(ts); return this.time(q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2), my); },
+    // the same for times written inside a sentence, such as 'Weekdays 16:00-18:00'
+    timeText: function (s, my) { var me = this; return this.h12() ? String(s || '').replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]\.?m)/gi, function (x) { return me.time(x, my); }) : String(s || ''); },
+    // hour and minute lists for a 24-hour time box; box(value, set) -> what the template needs
+    timeBox: function (v, set) {
+      var p = /^(\d\d):(\d\d)$/.exec(v || '') || ['', '', ''], two = function (n) { return ('0' + n).slice(-2); }, hs = [{ v: '', label: '--' }], ms = [{ v: '', label: '--' }], i;
+      for (i = 0; i < 24; i++) hs.push({ v: two(i), label: two(i) }); for (i = 0; i < 60; i += 5) ms.push({ v: two(i), label: two(i) });
+      if (p[2] && +p[2] % 5) ms.push({ v: p[2], label: p[2] });
+      return { h: p[1], m: p[2], hs: hs, ms: ms, setH: function (e) { var h = e.target.value; set(h ? h + ':' + (p[2] || '00') : ''); }, setM: function (e) { var m = e.target.value; set(m && p[1] ? p[1] + ':' + m : p[1] ? p[1] + ':00' : ''); } };
+    },
+    cityOpts: function (my, cur) { var me = this, l = this.cities.map(function (c) { return { v: c[0], label: me.city(c[0], my) }; }); if (cur && !l.some(function (o) { return o.v === cur; })) l.unshift({ v: cur, label: cur }); return l; },
+    // library: main tabs and what is inside each (same keys as LIBRARY in src/lib.js)
+    lib: [
+      { k: 'school', en: 'School', my: 'ကျောင်းစာ', items: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'] },
+      { k: 'lang', en: 'Languages', my: 'ဘာသာစကား', items: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'] },
+      { k: 'hobby', en: 'Hobbies', my: 'ဝါသနာ', items: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'] },
+      { k: 'exam', en: 'Exams', my: 'စာမေးပွဲ', items: ['ielts', 'sat', 'ged', 'igcse', 'alevel'] },
+      { k: 'story', en: 'Stories', my: 'ပုံပြင်', items: ['kids', 'folk', 'novel', 'poem'] }
+    ],
+    libLabel: function (k, my) { var X = { preschool: ['Preschool', 'မူကြို'], kg: ['KG', 'သူငယ်တန်း'], uni: ['University', 'တက္ကသိုလ်'], myanmar: ['Burmese', 'မြန်မာ'], english: ['English', 'အင်္ဂလိပ်'], korean: ['Korean', 'ကိုရီးယား'], kids: ["Children's stories", 'ကလေးပုံပြင်'], folk: ['Folk tales', 'ရိုးရာပုံပြင်'], novel: ['Novels', 'ဝတ္ထု'], poem: ['Poems', 'ကဗျာ'] }; if (X[k]) return X[k][my ? 1 : 0]; var g = /^g(\d+)$/.exec(k); if (g) return my ? 'အတန်း ' + g[1].replace(/\d/g, function (d) { return '၀၁၂၃၄၅၆၇၈၉'.charAt(+d); }) : 'Grade ' + g[1]; return this.label(k, my); },
     label: function (k, my) { var v = PYL[k]; return v ? v[my ? 1 : 0] : String(k); },
     has: function (k) { return !!PYL[k]; }
   };
@@ -83,7 +129,7 @@
     'Home': 'ပင်မ', 'School': 'ကျောင်း', 'Profile': 'ပရိုဖိုင်', 'Admin': 'စီမံခန့်ခွဲရေး', 'Teacher': 'ဆရာ/ဆရာမ', 'Student': 'ကျောင်းသား/ကျောင်းသူ', 'Tuition': 'သင်တန်း',
     'Pyinnyar Admin': 'Pyinnyar စီမံခန့်ခွဲရေး', 'Pyin Nyar Admin': 'Pyin Nyar စီမံခန့်ခွဲရေး', 'Sign in with your admin email first.': 'စီမံခန့်ခွဲသူ အီးမေးလ်ဖြင့် အရင်ဝင်ပါ။', 'Go to Profile': 'ပရိုဖိုင်သို့ သွားမယ်',
     'This account is not an admin.': 'ဤအကောင့်သည် စီမံခန့်ခွဲသူ မဟုတ်ပါ။', 'Log out': 'ထွက်မယ်', 'Could not load. Check your connection.': 'မဖွင့်နိုင်ပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ပါ။',
-    'Overview': 'အနှစ်ချုပ်', 'Own ID': 'ကိုယ်ပိုင် ကတ်', 'Parent or guardian ID': 'မိဘ (သို့) အုပ်ထိန်းသူ၏ ကတ်', 'Schools & tuition': 'ကျောင်းနှင့် သင်တန်းများ', 'ID cards': 'မှတ်ပုံတင်ကတ်များ', 'Accounts': 'အကောင့်များ',
+    'Overview': 'အနှစ်ချုပ်', 'Schools & tuition': 'ကျောင်းနှင့် သင်တန်းများ', 'ID cards': 'မှတ်ပုံတင်ကတ်များ', 'Accounts': 'အကောင့်များ',
     'Schools & tuition waiting': 'စောင့်ဆိုင်းနေသော ကျောင်း/သင်တန်းများ', 'ID cards waiting': 'စစ်ရန်စောင့်နေသော မှတ်ပုံတင်ကတ်များ', 'Approved schools & tuition': 'အတည်ပြုပြီး ကျောင်း/သင်တန်းများ',
     'Teachers': 'ဆရာ/ဆရာမများ', 'Students': 'ကျောင်းသား/ကျောင်းသူများ', 'New accounts this week': 'ဤအပတ် အကောင့်သစ်များ', 'Rejected schools & tuition': 'ငြင်းပယ်ထားသော ကျောင်း/သင်တန်းများ',
     'Waiting': 'စောင့်ဆိုင်းနေသည်', 'Approved': 'အတည်ပြုပြီး', 'Rejected': 'ငြင်းပယ်ပြီး', 'All': 'အားလုံး', 'waiting': 'စောင့်နေသည်', 'approved': 'အတည်ပြုပြီး', 'rejected': 'ငြင်းပယ်ပြီး',
@@ -111,7 +157,7 @@
     if (/^Auto-check: /.test(t)) {
       var yn = { yes: 'ဟုတ်', no: 'မဟုတ်', 'n/a': 'မရှိ' };
       return t.replace('Auto-check: ', 'အလိုအလျောက် စစ်ဆေးမှု: ').replace('READY TO APPROVE', 'အတည်ပြုရန် အဆင်သင့်').replace('needs a look', 'ကိုယ်တိုင် ကြည့်ရန်လို')
-        .replace('owner email verified', 'ပိုင်ရှင် အီးမေးလ် အတည်ပြုပြီး').replace('teacher account', 'ဆရာ/ဆရာမ အကောင့်').replace('phone looks right', 'ဖုန်းနံပါတ် မှန်ပုံရ')
+        .replace('owner email verified', 'ပိုင်ရှင် အီးမေးလ် အတည်ပြုပြီး').replace('phone looks right', 'ဖုန်းနံပါတ် မှန်ပုံရ')
         .replace('address', 'လိပ်စာ').replace('registration photo', 'မှတ်ပုံတင် ဓာတ်ပုံ').replace('website opens', 'ဝက်ဘ်ဆိုက် ဖွင့်လို့ရ').replace('duplicate name', 'အမည်ထပ်နေ')
         .replace(/: (yes|no|n\/a)/g, function (x, k) { return ': ' + yn[k]; });
     }
@@ -145,6 +191,7 @@
   function doneKey(p, b) {
     var a = String((b && b.action) || '');
     if (/^\/api\/(auth|ads|visit)|\/space\/messages$|\/me\/email-send-code$/.test(p) || a === 'part' || a === 'code' || (/\/admin\/library$/.test(p) && a === 'create')) return '';
+    if (/\/admin\/library$/.test(p) && /^(publish|hide)$/.test(a)) return a === 'publish' ? 'add' : 'done';
     if (/^(approve|accept|publish)$/.test(a)) return 'ok'; if (/^(reject|decline)$/.test(a)) return 'no'; if (a === 'delete' || /-delete$/.test(p)) return 'del'; if (/^(remove|removePhoto|removeGuardian|leave|studentRemove)$/.test(a)) return 'remove';
     if (/enroll$/.test(p) || a === 'join') return 'applied'; if (/listings\/submit$/.test(p)) return 'sent'; if (/timetable$/.test(p)) return 'tt'; if (/schedule$/.test(p)) return 'cal'; if (/announce$|comments?$/.test(p)) return 'posted'; if (/marks$/.test(p)) return b && b.send ? 'sent' : 'save';
     if (/^(add|addPhoto|subjectAdd|sectionAdd|student)$/.test(a) && !(b && b.on === false)) return 'add'; if (/\/(classes|member)$/.test(p)) return 'done'; return 'save';
@@ -220,6 +267,13 @@
   }
   function fresh(n) { if (n.nodeType !== 1) return; var l = [n].concat([].slice.call(n.querySelectorAll('select[value],textarea[value]'))); for (var i = 0; i < l.length; i++) if (l[i].tagName === 'SELECT' || l[i].tagName === 'TEXTAREA') if (l[i].hasAttribute('value')) l[i].value = l[i].getAttribute('value'); }
 
+  /* While a finger or the mouse button is down, wait with redrawing: leaving a text box can redraw the page, and a button that moves under the finger loses the tap. */
+  var held = false, later = null;
+  function release() { held = false; var fn = later; later = null; if (fn) fn(); }
+  ['pointerdown', 'mousedown'].forEach(function (n) { document.addEventListener(n, function () { held = true; }, { capture: true, passive: true }); });
+  ['pointerup', 'mouseup', 'pointercancel', 'dragend'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(release, 80); }, { capture: true, passive: true }); });
+  window.addEventListener('blur', release); document.addEventListener('click', function () { held = false; }, true);
+
   window.DC = {
     mount: function (Comp, templateSrc) {
       var inst = new Comp({}), tree = parse(templateSrc), root = document.getElementById('root'), handlers = [];
@@ -231,6 +285,7 @@
         }
       }
       inst.__render = function () {
+        if (held) { later = inst.__render; return; } later = null;
         handlers = []; inst.__dirty = false; var vals = inst.renderVals();
         var next = document.createElement('div'); next.innerHTML = render(tree, vals, handlers); fixLinks(next); applyI18n(next, inst.state.lang);
         morph(root, next);
@@ -241,8 +296,10 @@
           var t = e.target.closest ? e.target.closest('[data-h-' + ev + ']') : null;
           if (t && root.contains(t)) {
             // Typing keys must stay cheap: only refresh the handlers (a full template pass) for real actions, not for every letter.
-            if (ev !== 'input' && inst.__dirty && (ev !== 'keydown' || e.key === 'Enter')) { var h2 = []; try { render(tree, inst.renderVals(), h2); handlers = h2; inst.__dirty = false; } catch (x) {} }
+            // The numbers in data-h-* belong to the page as it was drawn, so after typing redraw before a tap; a changed list keeps its value (no redraw) and its own handler.
             var fn = handlers[+t.getAttribute('data-h-' + ev)];
+            if (inst.__dirty && ev === 'change') { var h2 = []; try { render(tree, inst.renderVals(), h2); if (h2.length === handlers.length) { handlers = h2; fn = h2[+t.getAttribute('data-h-change')]; } } catch (x) {} }
+            else if (inst.__dirty && (ev === 'click' || (ev === 'keydown' && e.key === 'Enter'))) { try { held = false; inst.__render(); if (root.contains(t) && t.hasAttribute('data-h-' + ev)) fn = handlers[+t.getAttribute('data-h-' + ev)]; } catch (x) {} }
             if (fn) { if (ev === 'input') { inst.__quiet = true; inst.__dirty = true; } try { fn(e); } finally { inst.__quiet = false; } }
           }
         });

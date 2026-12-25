@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, isAdmin, sameOrigin, listingView, AD_ID, sendMail } from '../../../src/lib.js';
+import { json, readJson, userFromSession, isAdmin, sameOrigin, listingView, AD_ID, sendMail, approvedMail } from '../../../src/lib.js';
 // POST { id, action: approve|reject|pending, note? }   (admins only). Approve and reject email the owner.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
@@ -11,9 +11,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare('UPDATE listings SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?').bind(status, status === 'rejected' ? note : '', Date.now(), row.id).run();
   let mailed = false;
   if (row.owner_email && status !== row.status) {
-    const kindMy = row.kind === 'tuition' ? 'သင်တန်း' : 'ကျောင်း';
-    if (status === 'approved') mailed = await sendMail(env, row.owner_email, `အတည်ပြုပြီးပါပြီ / Approved: ${row.name}`,
-      `မင်္ဂလာပါ ${row.owner_name || ''}၊\n\nသတင်းကောင်းပါ။ သင်တင်သွင်းထားသော "${row.name}" (${kindMy}) ကို Pyin Nyar မှ စစ်ဆေးအတည်ပြုပြီးပါပြီ။\n\nစီမံခန့်ခွဲရန် pyinnyar.app ကိုဖွင့်ပြီး ပရိုဖိုင် (Profile) တွင် ဤအီးမေးလ် (${row.owner_email}) ဖြင့် ဝင်ရောက်ပါ။ အကောင့်မရှိသေးပါက ဤအီးမေးလ်ဖြင့် အကောင့်အသစ်ဖွင့်ပါ။ ထို့နောက် ကျောင်း (School) စာမျက်နှာတွင် "ပိုင်ရှင် (Owner)" အဖြစ် မြင်ရပါမည်။\n\nPyin Nyar\n\n---\n\nHello ${row.owner_name || ''},\n\nGood news. Pyin Nyar has reviewed "${row.name}" and it is now approved.\n\nTo manage it, open pyinnyar.app, go to Profile and log in with this same email (${row.owner_email}). If you do not have an account yet, create one with this email. Your ${row.kind} will then appear in the School tab with an Owner tag.\n\nPyin Nyar`);
+    if (status === 'approved') mailed = await sendMail(env, row.owner_email, ...approvedMail({ id: row.id, kind: row.kind, name: row.name, ownerName: row.owner_name, ownerEmail: row.owner_email }));
     if (status === 'rejected') mailed = await sendMail(env, row.owner_email, `သင်တင်သွင်းမှုအကြောင်း / About your ${row.kind}: ${row.name}`,
       `မင်္ဂလာပါ ${row.owner_name || ''}၊\n\n"${row.name}" ကို Pyin Nyar သို့ တင်သွင်းပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။ လက်ရှိတွင် အတည်မပြုနိုင်သေးပါ။${note ? '\n\nအကြောင်းရင်း - ' + note : ''}\n\nအချက်အလက်များကို ပြင်ဆင်ပြီး pyinnyar.app အောက်ခြေရှိ "ကျောင်း (သို့) သင်တန်း ထည့်ရန်" လင့်ခ်မှတစ်ဆင့် ထပ်မံတင်သွင်းနိုင်ပါသည်။\n\nPyin Nyar\n\n---\n\nHello ${row.owner_name || ''},\n\nThank you for submitting "${row.name}" to Pyin Nyar. We could not approve it yet.${note ? '\n\nReason: ' + note : ''}\n\nYou can submit it again with updated details from the "Add your school or tuition" link at the bottom of pyinnyar.app.\n\nPyin Nyar`);
   }
