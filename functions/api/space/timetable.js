@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (b.action !== 'add') return json({ ok: false, error: 'bad_action' }, 400);
   const key = String(b.key || ''); if (!ctx.mine.has(key)) return json({ ok: false, error: 'forbidden' }, 403);
-  const start = hhmm(b.start); const end = b.end ? hhmm(b.end) : ''; const title = cleanText(b.title, 60);
+  const start = hhmm(b.start); const end = b.end ? hhmm(b.end) : ''; const title = cleanText(b.title, 100);
   const day0 = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), dayN = new Date(Date.now() + 400 * 864e5).toISOString().slice(0, 10);
   const real = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x)) && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x && x >= day0 && x <= dayN;
   // one row per chosen day: a weekday that repeats every week, or one date

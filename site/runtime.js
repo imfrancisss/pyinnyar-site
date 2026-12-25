@@ -137,6 +137,35 @@
       var r = trMy(t); if (r && r !== t) node.nodeValue = raw.replace(t, r);
     }
   }
+  /* A small "Done" message after every action that was saved. It watches our own POST requests, so new buttons get it without extra code. */
+  var DONE = {
+    add: ['Added', 'ထည့်ပြီးပါပြီ'], remove: ['Removed', 'ဖယ်ရှားပြီးပါပြီ'], del: ['Deleted', 'ဖျက်ပြီးပါပြီ'], save: ['Saved', 'သိမ်းပြီးပါပြီ'], sent: ['Sent', 'ပို့ပြီးပါပြီ'], applied: ['Applied. Please wait for the answer.', 'လျှောက်ပြီးပါပြီ။ အဖြေကို စောင့်ပါ။'],
+    posted: ['Posted', 'တင်ပြီးပါပြီ'], tt: ['Added to the timetable', 'အချိန်ဇယားတွင် ထည့်ပြီးပါပြီ'], cal: ['Added to the calendar', 'ပြက္ခဒိန်တွင် ထည့်ပြီးပါပြီ'], ok: ['Approved', 'လက်ခံပြီးပါပြီ'], no: ['Declined', 'ငြင်းပယ်ပြီးပါပြီ'], done: ['Done', 'ပြီးပါပြီ']
+  };
+  function doneKey(p, b) {
+    var a = String((b && b.action) || '');
+    if (/^\/api\/(auth|ads|visit)|\/space\/messages$|\/me\/email-send-code$/.test(p) || a === 'part' || a === 'code' || (/\/admin\/library$/.test(p) && a === 'create')) return '';
+    if (/^(approve|accept|publish)$/.test(a)) return 'ok'; if (/^(reject|decline)$/.test(a)) return 'no'; if (a === 'delete' || /-delete$/.test(p)) return 'del'; if (/^(remove|removePhoto|removeGuardian|leave|studentRemove)$/.test(a)) return 'remove';
+    if (/enroll$/.test(p) || a === 'join') return 'applied'; if (/listings\/submit$/.test(p)) return 'sent'; if (/timetable$/.test(p)) return 'tt'; if (/schedule$/.test(p)) return 'cal'; if (/announce$|comments?$/.test(p)) return 'posted'; if (/marks$/.test(p)) return b && b.send ? 'sent' : 'save';
+    if (/^(add|addPhoto|subjectAdd|sectionAdd|student)$/.test(a) && !(b && b.on === false)) return 'add'; if (/\/(classes|member)$/.test(p)) return 'done'; return 'save';
+  }
+  function toast(text) {
+    var o = document.getElementById('py-toast'); if (o) o.remove(); o = document.createElement('div'); o.id = 'py-toast'; o.setAttribute('role', 'status');
+    o.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><span></span>'; o.lastChild.textContent = text; document.body.appendChild(o);
+    window.__pyToast = { t: text, at: Date.now() }; setTimeout(function () { o.classList.add('out'); }, 2200); setTimeout(function () { o.remove(); }, 2600);
+  }
+  try {
+    var realFetch = window.fetch;
+    window.fetch = function (u, o) {
+      var r = realFetch.apply(this, arguments);
+      try {
+        var p = typeof u === 'string' ? u.split('?')[0] : ''; if (o && String(o.method).toUpperCase() === 'POST' && /^\/api\//.test(p)) { var b = {}; try { b = JSON.parse(o.body); } catch (e) {} var k = doneKey(p, b); if (k) r.then(function (x) { return x.ok ? x.clone().json() : null; }).then(function (j) { if (j && j.ok !== false && !(j.error)) toast(DONE[k][document.documentElement.lang === 'my' ? 1 : 0]); }).catch(function () {}); }
+      } catch (e) {} return r;
+    };
+    // an action that opens another page: show the message there
+    window.addEventListener('pagehide', function () { var x = window.__pyToast; if (x && Date.now() - x.at < 1500) try { sessionStorage.setItem('py.toast', x.t); } catch (e) {} });
+    window.addEventListener('pageshow', function () { try { var x = sessionStorage.getItem('py.toast'); if (x) { sessionStorage.removeItem('py.toast'); setTimeout(function () { toast(x); }, 300); } } catch (e) {} });
+  } catch (e) {}
   function DCLogic(props) { this.props = props || {}; this.state = {}; this.__mounted = false; }
   DCLogic.prototype.setState = function (o) { Object.assign(this.state, o); if (this.__render && !this.__quiet) this.__render(); };
   window.DCLogic = DCLogic;
@@ -159,7 +188,7 @@
   /* Redraw by changing only what is different. The page used to be rebuilt from scratch on every refresh, which closed photo pickers,
      swallowed taps and made lists jump. Elements now stay in place, so an open picker, focus, scrolling and typing survive. */
   function alike(a, b) {
-    if (a.nodeType !== b.nodeType) return false; if (a.nodeType !== 1) return true;
+    if (a.nodeType !== b.nodeType) return false; if (a.nodeType !== 1) return true; if (a.className === 'py-ripple') return false; // the tap animation removes itself, never reuse it
     return a.tagName === b.tagName && a.id === b.id && a.getAttribute('type') === b.getAttribute('type') && a.getAttribute('placeholder') === b.getAttribute('placeholder') && a.getAttribute('aria-label') === b.getAttribute('aria-label') && a.getAttribute('data-k') === b.getAttribute('data-k');
   }
   function setVal(el, v) { if (v !== null && el.value !== v) { var f = document.activeElement === el, s = null, e = null; try { s = el.selectionStart; e = el.selectionEnd; } catch (x) {} el.value = v; if (f && s != null) try { el.setSelectionRange(s, e); } catch (x) {} } }
