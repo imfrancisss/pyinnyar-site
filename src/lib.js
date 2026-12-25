@@ -122,6 +122,10 @@ export const PLACEMENTS = ['banner', 'sponsored_school', 'sponsored_class'];
 export const AD_STATUSES = ['pending', 'active', 'paused', 'rejected', 'ended'];
 
 // Admins are the emails listed (comma separated) in the ADMIN_EMAILS secret.
+// May post and manage Library books: admins, plus the addresses in the secret LIBRARY_EMAILS. This gives nothing else.
+export function isLibrarian(env, user) {
+  return isAdmin(env, user) || !!(user && user.email && String((env && env.LIBRARY_EMAILS) || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(String(user.email).toLowerCase()));
+}
 export function isAdmin(env, user) {
   const list = String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
   return !!user && list.includes(String(user.email).toLowerCase());
@@ -177,7 +181,7 @@ export const LISTING_KINDS = ['school', 'tuition'];
 const SCHOOL_TYPES = ['public', 'private', 'intl'];
 const LEVELS = ['preschool', 'kg', 'primary', 'middle', 'high'];
 // one list for both schools and tuition (the old short keys stay valid)
-const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'geography', 'history', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'sat', 'ged', 'igcse', 'alevel', 'skills', 'arts', 'sports', 'exam', 'language'];
+const CATS = ['general', 'english', 'maths', 'science', 'myanmar', 'social', 'geography', 'history', 'chinese', 'japanese', 'korean', 'thai', 'french', 'computer', 'coding', 'music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance', 'football', 'basketball', 'badminton', 'swimming', 'chess', 'ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel', 'skills', 'arts', 'sports', 'exam', 'language'];
 const SCHOOL_CATS = CATS;
 const SUBJECTS = CATS;
 const MODES = ['person', 'online', 'both'];
@@ -405,7 +409,7 @@ export function moveEmail(env, userId, from, to, now) {
   return out;
 }
 // ---- library. Keep LIBRARY the same as PY.lib in site/runtime.js.
-export const LIBRARY = { school: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'], lang: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'], hobby: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'], exam: ['ielts', 'sat', 'ged', 'igcse', 'alevel'], story: ['kids', 'folk', 'novel', 'poem'] };
+export const LIBRARY = { school: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'], lang: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'], hobby: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'], exam: ['ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel'], story: ['kids', 'folk', 'novel', 'poem'] };
 // Files sit in the database in pieces, so there is a limit on all books together (the free database holds 500 MB and must keep room for the schools).
 export const LIB_PART = 245760, LIB_MAX_FILE = 25 * 1024 * 1024, LIB_MAX_ALL = 250 * 1024 * 1024;
 export const libView = (r) => ({ id: r.id, section: r.section, topic: r.topic, subject: r.subject, title: r.title, author: r.author, about: r.about, lang: r.lang, permission: r.permission, proof: r.proof, link: r.link, pages: r.pages, size: r.size, hasCover: !!r.hc, live: r.status === 'live', createdAt: r.created_at });

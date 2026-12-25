@@ -54,7 +54,7 @@
     chinese: ['Chinese', 'တရုတ်စာ'], japanese: ['Japanese', 'ဂျပန်စာ'], korean: ['Korean', 'ကိုရီးယားစာ'], thai: ['Thai', 'ထိုင်းစာ'], french: ['French', 'ပြင်သစ်စာ'],
     computer: ['Computer', 'ကွန်ပျူတာ'], coding: ['Coding', 'ကုဒ်ရေးသားခြင်း'], music: ['Music', 'ဂီတ'], violin: ['Violin', 'တယော'], guitar: ['Guitar', 'ဂစ်တာ'], piano: ['Piano', 'ပီယာနို'], drums: ['Drums', 'ဒရမ်'],
     art: ['Art', 'ပန်းချီ'], dance: ['Dance', 'ကခုန်ခြင်း'], football: ['Football', 'ဘောလုံး'], basketball: ['Basketball', 'ဘတ်စကက်ဘော'], badminton: ['Badminton', 'ကြက်တောင်ရိုက်'], swimming: ['Swimming', 'ရေကူး'], chess: ['Chess', 'စစ်တုရင်'],
-    ielts: ['IELTS', 'IELTS'], sat: ['SAT', 'SAT'], ged: ['GED', 'GED'], igcse: ['IGCSE', 'IGCSE'], alevel: ['A-Level', 'A-Level'], skills: ['Life & job skills', 'အသက်မွေးဝမ်းကျောင်း ကျွမ်းကျင်မှု'],
+    ielts: ['IELTS', 'IELTS'], toefl: ['TOEFL', 'TOEFL'], sat: ['SAT', 'SAT'], ged: ['GED', 'GED'], igcse: ['IGCSE', 'IGCSE'], alevel: ['A-Level', 'A-Level'], skills: ['Life & job skills', 'အသက်မွေးဝမ်းကျောင်း ကျွမ်းကျင်မှု'],
     arts: ['Music & arts', 'ဂီတနှင့် အနုပညာ'], sports: ['Sports', 'အားကစား'], exam: ['Exam preparation', 'စာမေးပွဲ ပြင်ဆင်ရေး'], language: ['Other languages', 'အခြား ဘာသာစကား'],
     person: ['In person', 'ကိုယ်တိုင်တက်'], online: ['Online', 'အွန်လိုင်း'], both: ['In person and online', 'ကိုယ်တိုင်နှင့် အွန်လိုင်း']
   };
@@ -67,7 +67,7 @@
       { en: 'Computer', my: 'ကွန်ပျူတာ', items: ['computer', 'coding'] },
       { en: 'Music and arts', my: 'ဂီတနှင့် အနုပညာ', items: ['music', 'violin', 'guitar', 'piano', 'drums', 'art', 'dance'] },
       { en: 'Sports and games', my: 'အားကစားနှင့် ဂိမ်းများ', items: ['football', 'basketball', 'badminton', 'swimming', 'chess'] },
-      { en: 'Exam preparation', my: 'စာမေးပွဲ ပြင်ဆင်ရေး', items: ['ielts', 'sat', 'ged', 'igcse', 'alevel'] },
+      { en: 'Exam preparation', my: 'စာမေးပွဲ ပြင်ဆင်ရေး', items: ['ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel'] },
       { en: 'Skills', my: 'လက်တွေ့ ကျွမ်းကျင်မှု', items: ['skills'] }
     ],
     occ: { student: ['Student', 'ကျောင်းသား/ကျောင်းသူ'], teacher: ['Teacher or tutor', 'ဆရာ/ဆရာမ'], guardian: ['Parent or guardian', 'မိဘ (သို့) အုပ်ထိန်းသူ'], business: ['Business owner', 'လုပ်ငန်းရှင်'], office: ['Office or company', 'ကုမ္ပဏီ ဝန်ထမ်း'], government: ['Government', 'အစိုးရ ဝန်ထမ်း'], engineer: ['Engineering or IT', 'အင်ဂျင်နီယာ/IT'], health: ['Health care', 'ကျန်းမာရေး'], freelance: ['Freelancer', 'အလွတ်တန်း'], other: ['Other', 'အခြား'] },
@@ -115,7 +115,7 @@
       { k: 'school', en: 'School', my: 'ကျောင်းစာ', items: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'] },
       { k: 'lang', en: 'Languages', my: 'ဘာသာစကား', items: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'] },
       { k: 'hobby', en: 'Hobbies', my: 'ဝါသနာ', items: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'] },
-      { k: 'exam', en: 'Exams', my: 'စာမေးပွဲ', items: ['ielts', 'sat', 'ged', 'igcse', 'alevel'] },
+      { k: 'exam', en: 'Exams', my: 'စာမေးပွဲ', items: ['ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel'] },
       { k: 'story', en: 'Stories', my: 'ပုံပြင်', items: ['kids', 'folk', 'novel', 'poem'] }
     ],
     libLabel: function (k, my) { var X = { preschool: ['Preschool', 'မူကြို'], kg: ['KG', 'သူငယ်တန်း'], uni: ['University', 'တက္ကသိုလ်'], myanmar: ['Burmese', 'မြန်မာ'], english: ['English', 'အင်္ဂလိပ်'], korean: ['Korean', 'ကိုရီးယား'], kids: ["Children's stories", 'ကလေးပုံပြင်'], folk: ['Folk tales', 'ရိုးရာပုံပြင်'], novel: ['Novels', 'ဝတ္ထု'], poem: ['Poems', 'ကဗျာ'] }; if (X[k]) return X[k][my ? 1 : 0]; var g = /^g(\d+)$/.exec(k); if (g) return my ? 'အတန်း ' + g[1].replace(/\d/g, function (d) { return '၀၁၂၃၄၅၆၇၈၉'.charAt(+d); }) : 'Grade ' + g[1]; return this.label(k, my); },

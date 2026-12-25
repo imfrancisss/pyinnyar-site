@@ -1,9 +1,9 @@
-import { json, readJson, userFromSession, isAdmin, sameOrigin, cleanText, httpUrl, dataImage, libView, LIBRARY, LIB_PART, LIB_MAX_FILE, LIB_MAX_ALL, AD_ID } from '../../../src/lib.js';
-// Admins only. POST { action: 'create'|'update', id?, ...fields, size?, pages?, cover? } | { action: 'part', id, n, data } | { action: 'publish'|'hide'|'delete', id }
+import { json, readJson, userFromSession, isLibrarian, sameOrigin, cleanText, httpUrl, dataImage, libView, LIBRARY, LIB_PART, LIB_MAX_FILE, LIB_MAX_ALL, AD_ID } from '../../../src/lib.js';
+// Admins and the LIBRARY_EMAILS accounts only. POST { action: 'create'|'update', id?, ...fields, size?, pages?, cover? } | { action: 'part', id, n, data } | { action: 'publish'|'hide'|'delete', id }
 // A new PDF: create -> part 0..n -> publish (refused until every piece is there). A book with a link is published at once.
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
-  const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401); if (!isAdmin(env, u)) return json({ ok: false, error: 'forbidden' }, 403);
+  const u = await userFromSession(request, env); if (!u) return json({ ok: false, error: 'signin' }, 401); if (!isLibrarian(env, u)) return json({ ok: false, error: 'forbidden' }, 403);
   const b = await readJson(request, 1500000); if (!b) return json({ ok: false, error: 'bad_request' }, 400); const db = env.DB;
   const one = async (id) => libView(await db.prepare("SELECT *, cover != '' AS hc FROM library_books WHERE id = ?").bind(id).first());
   const old = b.action === 'create' ? null : AD_ID.test(String(b.id || '')) ? await db.prepare('SELECT id, size, link, status FROM library_books WHERE id = ?').bind(b.id).first() : null; if (b.action !== 'create' && !old) return json({ ok: false, error: 'not_found' }, 404);
