@@ -93,3 +93,4 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Times:** stored and chosen as 24-hour `HH:MM` with `PY.timeBox` (never `<input type="time">`), shown with `PY.time` / `PY.now`: Settings > Appearance > Time format, automatic by default.
 - **Class names:** up to 100 letters (`CLASS_NAME_MAX`). Subject names are free text: no spelling marks, no "wrong subject" message.
 - **Redrawing (`runtime.js`):** it waits while a finger or mouse button is down, so a button never moves away under a tap.
+- **Library books:** a book has several categories (`topics`, JSON, migration 0025; `topic`/`section` = the first). The cover is a chosen picture or page 1 of the PDF. Saving a book to the device is members only: `canDownloadBooks` in `src/lib.js` returns false for everyone until a membership exists; reading stays free.

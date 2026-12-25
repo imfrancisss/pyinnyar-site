@@ -409,10 +409,14 @@ export function moveEmail(env, userId, from, to, now) {
   return out;
 }
 // ---- library. Keep LIBRARY the same as PY.lib in site/runtime.js.
-export const LIBRARY = { school: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'], lang: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'], hobby: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'], exam: ['ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel'], story: ['kids', 'folk', 'novel', 'poem'] };
+export const LIBRARY = { school: ['preschool', 'kg', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9', 'g10', 'g11', 'g12', 'uni'], lang: ['myanmar', 'english', 'chinese', 'japanese', 'thai', 'korean'], hobby: ['football', 'badminton', 'basketball', 'swimming', 'chess', 'music', 'guitar', 'piano', 'violin', 'art', 'dance', 'coding'], exam: ['ielts', 'toefl', 'sat', 'ged', 'igcse', 'alevel'], story: ['kids', 'folk', 'jataka', 'fantasy', 'horror', 'adventure', 'mystery', 'romance', 'comedy', 'scifi', 'historical', 'comic', 'short', 'novel', 'poem', 'bio', 'motive'] };
 // Files sit in the database in pieces, so there is a limit on all books together (the free database holds 500 MB and must keep room for the schools).
 export const LIB_PART = 245760, LIB_MAX_FILE = 25 * 1024 * 1024, LIB_MAX_ALL = 250 * 1024 * 1024;
-export const libView = (r) => ({ id: r.id, section: r.section, topic: r.topic, subject: r.subject, title: r.title, author: r.author, about: r.about, lang: r.lang, permission: r.permission, proof: r.proof, link: r.link, pages: r.pages, size: r.size, hasCover: !!r.hc, live: r.status === 'live', createdAt: r.created_at });
+export const LIB_TOPICS = Object.values(LIBRARY).flat();
+// Saving a book to the device will be for members only. There is no membership yet, so nobody has it: decide it here when there is.
+export const canDownloadBooks = (env, user) => false;
+export const libTopics = (r) => { const t = parseAud(r.topics).filter((x) => LIB_TOPICS.includes(x)); return t.length ? t : [r.topic]; };
+export const libView = (r) => ({ id: r.id, section: r.section, topic: r.topic, topics: libTopics(r), coverV: r.cover_v || 0, subject: r.subject, title: r.title, author: r.author, about: r.about, lang: r.lang, permission: r.permission, proof: r.proof, link: r.link, pages: r.pages, size: r.size, hasCover: !!r.hc, live: r.status === 'live', createdAt: r.created_at });
 
 // The email an owner gets when their school or tuition is approved. One normal account does everything: no "owner account".
 export function approvedMail(l) {

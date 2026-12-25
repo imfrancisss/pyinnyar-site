@@ -1,4 +1,4 @@
-import { json, readJson, userFromSession, isLibrarian, sameOrigin, cleanText, httpUrl, dataImage, libView, LIBRARY, LIB_PART, LIB_MAX_FILE, LIB_MAX_ALL, AD_ID } from '../../../src/lib.js';
+import { json, readJson, userFromSession, isLibrarian, sameOrigin, cleanText, httpUrl, dataImage, libView, LIBRARY, LIB_TOPICS, LIB_PART, LIB_MAX_FILE, LIB_MAX_ALL, AD_ID } from '../../../src/lib.js';
 // Admins and the LIBRARY_EMAILS accounts only. POST { action: 'create'|'update', id?, ...fields, size?, pages?, cover? } | { action: 'part', id, n, data } | { action: 'publish'|'hide'|'delete', id }
 // A new PDF: create -> part 0..n -> publish (refused until every piece is there). A book with a link is published at once.
 export async function onRequestPost({ request, env }) {
@@ -18,15 +18,18 @@ export async function onRequestPost({ request, env }) {
     await db.prepare('UPDATE library_books SET status = ? WHERE id = ?').bind(b.action === 'hide' ? 'draft' : 'live', old.id).run(); return json({ ok: true, book: await one(old.id) });
   }
   if (b.action !== 'create' && b.action !== 'update') return json({ ok: false, error: 'bad_action' }, 400);
-  const f = { section: String(b.section || ''), topic: String(b.topic || ''), subject: cleanText(b.subject, 40), title: cleanText(b.title, 120), author: cleanText(b.author, 120), about: cleanText(b.about, 600), lang: cleanText(b.lang, 20), permission: ['own', 'written', 'open', 'link'].includes(b.permission) ? b.permission : '', proof: cleanText(b.proof, 200) };
-  if (!f.title) return json({ ok: false, error: 'bad_title' }, 400); if (!(LIBRARY[f.section] || []).includes(f.topic)) return json({ ok: false, error: 'bad_topic' }, 400);
+  const topics = [...new Set((Array.isArray(b.topics) ? b.topics : [b.topic]).map(String))].filter((x) => LIB_TOPICS.includes(x)).slice(0, 12);
+  const f = { section: '', topic: topics[0] || '', topics: JSON.stringify(topics), subject: cleanText(b.subject, 40), title: cleanText(b.title, 120), author: cleanText(b.author, 120), about: cleanText(b.about, 600), lang: cleanText(b.lang, 20), permission: ['own', 'written', 'open', 'link'].includes(b.permission) ? b.permission : '', proof: cleanText(b.proof, 200) };
+  if (!f.title) return json({ ok: false, error: 'bad_title' }, 400); if (!topics.length) return json({ ok: false, error: 'bad_topic' }, 400);
+  f.section = Object.keys(LIBRARY).find((k) => LIBRARY[k].includes(f.topic));
+  const cover = b.cover ? dataImage(b.cover, 400000) : ''; if (cover === null) return json({ ok: false, error: 'bad_image' }, 400);
   if (!f.permission || !f.author || (f.permission !== 'own' && f.permission !== 'link' && !f.proof)) return json({ ok: false, error: 'bad_permission' }, 400);
-  if (b.action === 'update') { const k = Object.keys(f); await db.prepare(`UPDATE library_books SET ${k.map((x) => x + ' = ?').join(', ')} WHERE id = ?`).bind(...k.map((x) => f[x]), old.id).run(); return json({ ok: true, book: await one(old.id) }); }
+  if (b.action === 'update') { if (cover) { f.cover = cover; f.cover_v = Date.now(); } const k = Object.keys(f); await db.prepare(`UPDATE library_books SET ${k.map((x) => x + ' = ?').join(', ')} WHERE id = ?`).bind(...k.map((x) => f[x]), old.id).run(); return json({ ok: true, book: await one(old.id) }); }
   const link = f.permission === 'link' ? httpUrl(b.link) : ''; if (f.permission === 'link' && !link) return json({ ok: false, error: 'bad_link' }, 400);
   const size = link ? 0 : parseInt(b.size, 10); if (!link && !(size > 100 && size <= LIB_MAX_FILE)) return json({ ok: false, error: 'too_big' }, 400);
   if (size && ((await db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM library_books').first()).n + size) > LIB_MAX_ALL) return json({ ok: false, error: 'library_full' }, 400);
-  const cover = b.cover ? dataImage(b.cover, 400000) : ''; if (cover === null) return json({ ok: false, error: 'bad_image' }, 400); const id = crypto.randomUUID();
-  const row = { id, ...f, link, pages: Math.max(0, Math.min(5000, parseInt(b.pages, 10) || 0)), size, cover, status: link ? 'live' : 'draft', created_at: Date.now() }; const k = Object.keys(row);
+  const id = crypto.randomUUID();
+  const row = { id, ...f, link, pages: Math.max(0, Math.min(5000, parseInt(b.pages, 10) || 0)), size, cover, cover_v: Date.now(), status: link ? 'live' : 'draft', created_at: Date.now() }; const k = Object.keys(row);
   await db.prepare(`INSERT INTO library_books (${k.join(', ')}) VALUES (${k.map(() => '?').join(', ')})`).bind(...k.map((x) => row[x])).run();
   return json({ ok: true, book: await one(id), part: LIB_PART });
 }
