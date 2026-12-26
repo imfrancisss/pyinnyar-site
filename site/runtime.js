@@ -283,6 +283,12 @@
   ['pointerup', 'mouseup', 'pointercancel', 'dragend'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(release, 80); }, { capture: true, passive: true }); });
   window.addEventListener('blur', release); document.addEventListener('click', function () { held = false; }, true);
 
+  /* Every page and every screen inside a page (a tab, a class, a chat, a step) opens at the top, also after Back. A plain refresh of the same screen never moves the page. */
+  function toTop() { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }
+  try { window.history.scrollRestoration = 'manual'; } catch (e) {}
+  window.addEventListener('pageshow', function (e) { if (e.persisted) toTop(); });
+  function screenOf(s) { return ['tab', 'section', 'view', 'role', 'step', 'cp', 'withE', 'mk', 'book', 'form', 'kind', 'done', 'sent'].map(function (k) { var v = s[k]; return v && typeof v === 'object' ? '1' : v === undefined || v === null ? '' : String(v); }).join('|'); }
+
   window.DC = {
     mount: function (Comp, templateSrc) {
       var inst = new Comp({}), tree = parse(templateSrc), root = document.getElementById('root'), handlers = [];
@@ -298,6 +304,7 @@
         handlers = []; inst.__dirty = false; var vals = inst.renderVals();
         var next = document.createElement('div'); next.innerHTML = render(tree, vals, handlers); fixLinks(next); applyI18n(next, inst.state.lang);
         morph(root, next);
+        var scr = screenOf(inst.state); if (inst.__scr !== undefined && inst.__scr !== scr) toTop(); inst.__scr = scr;
         document.documentElement.lang = inst.state.lang || 'en';
       };
       ['click', 'change', 'input', 'keydown'].forEach(function (ev) {

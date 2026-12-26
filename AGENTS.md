@@ -101,3 +101,8 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Contact form:** `functions/api/contact.js` emails the first admin; nothing is stored. Account deletion requests arrive here (`Contact?topic=delete`) and are done in Admin > Accounts.
 - **Safety headers** live in `site/_headers` (Content-Security-Policy: only our own files; a new outside service must be added there).
 - **Android signing:** with the GitHub secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASS` (key alias `pyinnyar`) every build has the same key and installs as an update; without them people must uninstall first.
+
+## Scrolling, card text and unread numbers
+- **Every screen opens at the top.** `runtime.js` does this for all pages: scroll restoration is manual, and a change in one of the state names listed in `screenOf` (tab, section, view, role, step, cp, withE, mk, book, form, kind, done, sent) scrolls to the top. A new kind of in-page screen must use one of these names or be added there. Refreshes, filters and typing must never move the page.
+- **Home cards:** names wrap (three lines at most) and details wrap; never set `white-space:nowrap` or a fixed height on them.
+- **Unread numbers** in Learning (`space/mine.js`) and in the school (`space/get.js`) both count only people listed by `dmPartners`, so a number never points at a chat that cannot be opened.
