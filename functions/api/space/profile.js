@@ -23,7 +23,8 @@ export async function onRequestPost({ request, env }) {
   const key = 'schoolprofile:' + u.id; if (await rateLimited(env, key, 200, 24 * 3600 * 1000)) return json({ ok: false, error: 'rate_limited' }, 429); await noteEvent(env, key);
   if (b.action === 'save') {
     // the kind and the owner can never be changed from here
-    const v = validListing({ ...b, kind: row.kind, role: row.role, ownerName: row.owner_name || u.name, ownerEmail: row.owner_email || u.email }); if (v.error) return json({ ok: false, error: v.error }, 400);
+    let old = {}; try { old = JSON.parse(row.details || '{}'); } catch (e) {}   // a detail this form does not show is kept
+    const v = validListing({ teachers: old.teachers, schedule: old.schedule, other: old.other, ...b, kind: row.kind, role: row.role, ownerName: row.owner_name || u.name, ownerEmail: row.owner_email || u.email }); if (v.error) return json({ ok: false, error: v.error }, 400);
     const l = v.listing;
     await env.DB.prepare('UPDATE listings SET name = ?, city = ?, address = ?, phone = ?, email = ?, link = ?, details = ?, updated_at = ? WHERE id = ?').bind(l.name, l.city, l.address, l.phone, l.email, l.link, JSON.stringify(l.details), Date.now(), row.id).run();
     return json({ ok: true });

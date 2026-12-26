@@ -85,6 +85,12 @@
       for (i = 0; i < this.cities.length; i++) if (this.cities[i][0] !== 'Other' && (words.indexOf(' ' + this.cities[i][0].toLowerCase().replace(/[^a-z]+/g, ' ') + ' ') >= 0 || String(text || '').indexOf(this.cities[i][1]) >= 0 && this.cities[i][1].length > 3)) return this.cities[i][0];
       return Object.keys(this.towns).filter(function (c) { return me.towns[c].split(' ').some(function (t) { return flat.indexOf(t) === 0 || flat.indexOf(t) > 0 && t.length > 6; }); })[0] || '';
     },
+    // for the edit forms: the city from the list, and an old hand-typed township kept in the address instead
+    place: function (city, address) {
+      var me = this, k = this.cityKey(city), a = String(address || '').trim(), t = String(city || '').trim();
+      if (!t || this.cities.some(function (c) { return c[0] === k; })) return { city: t ? k : '', address: a };
+      return { city: me.cityOf(t) || me.cityOf(a), address: a.toLowerCase().indexOf(t.toLowerCase()) >= 0 ? a : (a ? a.replace(/[\s.,\u104a\u104b]+$/, '') + ', ' : '') + t };
+    },
     // is a place shown to someone who chose this city? A place whose city we cannot tell is shown to everyone rather than hidden.
     inCity: function (x, sel) { if (!sel || /^(all|other)$/i.test(sel)) return true; var c = this.cityOf(x.city) || this.cityOf(x.address); return !c || c === this.cityKey(sel); },
     // Times are stored and chosen as 24-hour 'HH:MM'. People SEE them the way they like: Settings > Appearance, or automatically as their device shows times.
@@ -146,7 +152,7 @@
     'Hide ID photo': 'မှတ်ပုံတင်ဓာတ်ပုံ ဖျောက်မည်', 'Approve': 'အတည်ပြုမည်', 'Saved.': 'သိမ်းပြီးပါပြီ။', 'Moved back to waiting.': 'စောင့်ဆိုင်းရန် ပြန်ထားပြီးပါပြီ။', 'Could not update.': 'မပြင်နိုင်ပါ။',
     'Approved. The owner was emailed.': 'အတည်ပြုပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Approved. Email could not be sent, tell them yourself.': 'အတည်ပြုပြီးပါပြီ။ အီးမေးလ် မပို့နိုင်ပါ၊ ကိုယ်တိုင် အသိပေးပါ။',
     'Rejected. The owner was emailed.': 'ငြင်းပယ်ပြီးပါပြီ။ ပိုင်ရှင်ထံ အီးမေးလ် ပို့ပြီးပါပြီ။', 'Rejected.': 'ငြင်းပယ်ပြီးပါပြီ။',
-    'Owner name': 'ပိုင်ရှင်အမည်', 'Owner sign-in email': 'ပိုင်ရှင် ဝင်သည့် အီးမေးလ်', 'Name': 'အမည်', 'City': 'မြို့', 'Address': 'လိပ်စာ', 'Phone': 'ဖုန်း', 'Public email': 'အများမြင် အီးမေးလ်',
+    'Owner name': 'ပိုင်ရှင်အမည်', 'Address and township': 'လိပ်စာနှင့် မြို့နယ်', 'Delete': 'ဖျက်မည်', 'Search': 'ရှာမည်', 'What it teaches': 'သင်ကြားသည်များ', 'How it is held': 'သင်ကြားပုံ', 'Type': 'အမျိုးအစား', 'Levels': 'အဆင့်များ', 'Subjects': 'ဘာသာရပ်များ', 'Grades': 'အတန်းများ', 'Teachers': 'ဆရာများ', 'Owner sign-in email': 'ပိုင်ရှင် ဝင်သည့် အီးမေးလ်', 'Name': 'အမည်', 'City': 'မြို့', 'Address': 'လိပ်စာ', 'Phone': 'ဖုန်း', 'Public email': 'အများမြင် အီးမေးလ်',
     'Website or Facebook': 'ဝက်ဘ်ဆိုက် (သို့) Facebook', 'Days and times': 'ရက်နှင့်အချိန်', 'Other (written by the owner)': 'အခြား (ပိုင်ရှင် ရေးထားသည်)', 'Fees': 'ကျောင်းလခ', 'Description': 'အကြောင်းအရာ',
     'Type (public or private)': 'အမျိုးအစား (public သို့ private)', 'Levels (kg, primary, middle, high)': 'အဆင့်များ (kg, primary, middle, high)', 'Held (person, online, both)': 'ပုံစံ (person, online, both)',
     'Grades (kg, 1 to 12)': 'အတန်းများ (kg, 1 မှ 12)'

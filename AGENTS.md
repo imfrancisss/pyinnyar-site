@@ -106,3 +106,9 @@ This repository (`https://github.com/imfrancisss/pyinnyar-site`) is a **public**
 - **Every screen opens at the top.** `runtime.js` does this for all pages: scroll restoration is manual, and a change in one of the state names listed in `screenOf` (tab, section, view, role, step, cp, withE, mk, book, form, kind, done, sent) scrolls to the top. A new kind of in-page screen must use one of these names or be added there. Refreshes, filters and typing must never move the page.
 - **Home cards:** names wrap (three lines at most) and details wrap; never set `white-space:nowrap` or a fixed height on them.
 - **Unread numbers** in Learning (`space/mine.js`) and in the school (`space/get.js`) both count only people listed by `dmPartners`, so a number never points at a chat that cannot be opened.
+
+## Editing a school or tuition
+- City is always a choice from `PY.cityOpts`, on the add page, the owner's edit page and the Admin edit form. The address field is called "Address and township". `PY.place()` turns an old hand-typed township into a listed city and keeps the township in the address.
+- The Admin edit form uses lists and chips for city, type, levels, subjects, mode and grades; never ask anyone to type codes.
+- `listings/public` and `listings/get` are sent with `no-cache`, so an edit shows at once. Home paints the last list from `sessionStorage` first and then the fresh one. Do not add a public max-age there.
+- Saving the owner's form keeps details that the form does not show (for example `teachers`).

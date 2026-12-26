@@ -19,5 +19,5 @@ export async function onRequestGet({ request, env }) {
       fees: d.fees || '', about: d.about || '', schedule: d.schedule || '', teachers: d.teachers || '', other: d.other || '' },
     announcements: (a.results || []).map((x) => ({ title: x.title, body: x.body, createdAt: x.created_at })),
     schedule: (s.results || []).map((x) => ({ day: x.day, time: x.start_time, title: x.title, note: x.note }))
-  }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }, 200, { 'Cache-Control': 'no-cache' });
 }

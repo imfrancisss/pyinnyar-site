@@ -26,12 +26,13 @@ export async function onRequestGet({ env }) {
         mode: d.mode || 'person',
         subjects: Array.isArray(d.subjects) ? d.subjects : [],
         grades: Array.isArray(d.grades) ? d.grades : [],
+        other: d.other || '',
         fees: d.fees || '',
         about: d.about || '',
         schedule: d.schedule || ''
       };
     });
-    return json({ ok: true, listings }, 200, { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' });
+    return json({ ok: true, listings }, 200, { 'Cache-Control': 'no-cache' });
   } catch (e) {
     return json({ ok: false, error: 'db_error' }, 500);
   }
